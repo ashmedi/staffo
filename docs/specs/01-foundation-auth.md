@@ -1,6 +1,6 @@
 # 01. Foundation, registration, login and session
 
-Status: **in progress**: implemented; tsc, lint and Jest pass; registration and login verified on a phone. Remaining: acceptance criteria 3, 6, 8 and 11 (session after restart, language switch, keyboard on a small phone, Maestro run).
+Status: **done** (2026-12-08). Acceptance criteria 1-10 verified (Jest, plus manual checks on a phone in Expo Go). Deferred: criterion 11, the Maestro run (the flow is written; the emulator on the dev machine was too slow, run it on a USB-connected Android phone).
 Read first: `AGENTS.md`, `docs/specs/00-overview.md`.
 
 ## 1. Goal

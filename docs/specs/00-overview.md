@@ -52,7 +52,7 @@ Backend items that iterations depend on are listed in each spec under **Backend 
 
 | # | Iteration | Spec | Backend prerequisite | Status |
 |---|---|---|---|---|
-| 1 | Foundation, registration, login, session | `01-foundation-auth.md` | profile trigger | in progress |
+| 1 | Foundation, registration, login, session | `01-foundation-auth.md` | profile trigger | done |
 | 2 | Role choice, consents (terms, privacy, 18+) and basic profile (phone) | `02-...` | none | not written |
 | 3 | Worker profile and availability | `03-...` | none | not written |
 | 4 | Employer: company, location, "awaiting verification" state | `04-...` | none | not written |
