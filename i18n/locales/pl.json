@@ -1,0 +1,61 @@
+{
+  "common": {
+    "appName": "Staffo",
+    "loading": "Ładowanie…",
+    "retry": "Spróbuj ponownie",
+    "showPassword": "Pokaż hasło",
+    "hidePassword": "Ukryj hasło",
+    "errors": {
+      "network": "Brak połączenia z internetem. Sprawdź sieć i spróbuj ponownie.",
+      "unknown": "Coś poszło nie tak. Spróbuj ponownie."
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Zaloguj się",
+      "subtitle": "Miło Cię znowu widzieć.",
+      "submit": "Zaloguj",
+      "noAccount": "Nie masz konta?",
+      "goToRegister": "Załóż konto"
+    },
+    "register": {
+      "title": "Załóż konto",
+      "subtitle": "To zajmie tylko chwilę.",
+      "submit": "Zarejestruj się",
+      "haveAccount": "Masz już konto?",
+      "goToLogin": "Zaloguj się",
+      "confirmEmailTitle": "Sprawdź skrzynkę",
+      "confirmEmailBody": "Wysłaliśmy Ci e-mail z linkiem. Potwierdź adres, a potem się zaloguj."
+    },
+    "fields": {
+      "firstName": "Imię",
+      "email": "E-mail",
+      "password": "Hasło",
+      "passwordRepeat": "Powtórz hasło",
+      "passwordHelper": "Co najmniej 8 znaków"
+    },
+    "validation": {
+      "required": "To pole jest wymagane",
+      "emailInvalid": "Podaj poprawny adres e-mail",
+      "firstNameTooLong": "Imię może mieć maksymalnie 50 znaków",
+      "passwordTooShort": "Hasło musi mieć co najmniej 8 znaków",
+      "passwordMismatch": "Hasła nie są takie same"
+    },
+    "errors": {
+      "invalidCredentials": "Nieprawidłowy e-mail lub hasło.",
+      "emailTaken": "Konto z tym adresem e-mail już istnieje.",
+      "weakPassword": "Hasło jest za słabe. Wybierz inne.",
+      "rateLimited": "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie."
+    }
+  },
+  "home": {
+    "greeting": "Cześć, {{name}}!",
+    "greetingFallback": "Cześć!",
+    "subtitle": "Wkrótce znajdziesz tu więcej.",
+    "signOut": "Wyloguj"
+  },
+  "notFound": {
+    "title": "Nie znaleziono strony",
+    "link": "Wróć na start"
+  }
+}

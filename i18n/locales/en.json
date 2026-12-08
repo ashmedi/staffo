@@ -1,0 +1,61 @@
+{
+  "common": {
+    "appName": "Staffo",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "errors": {
+      "network": "No internet connection. Check your network and try again.",
+      "unknown": "Something went wrong. Please try again."
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Good to see you again.",
+      "submit": "Sign in",
+      "noAccount": "Don't have an account?",
+      "goToRegister": "Create account"
+    },
+    "register": {
+      "title": "Create account",
+      "subtitle": "It only takes a moment.",
+      "submit": "Sign up",
+      "haveAccount": "Already have an account?",
+      "goToLogin": "Sign in",
+      "confirmEmailTitle": "Check your inbox",
+      "confirmEmailBody": "We sent you an email with a link. Confirm your address, then sign in."
+    },
+    "fields": {
+      "firstName": "First name",
+      "email": "Email",
+      "password": "Password",
+      "passwordRepeat": "Repeat password",
+      "passwordHelper": "At least 8 characters"
+    },
+    "validation": {
+      "required": "This field is required",
+      "emailInvalid": "Enter a valid email address",
+      "firstNameTooLong": "First name can be at most 50 characters",
+      "passwordTooShort": "Password must be at least 8 characters",
+      "passwordMismatch": "Passwords do not match"
+    },
+    "errors": {
+      "invalidCredentials": "Incorrect email or password.",
+      "emailTaken": "An account with this email already exists.",
+      "weakPassword": "This password is too weak. Choose another one.",
+      "rateLimited": "Too many attempts. Wait a moment and try again."
+    }
+  },
+  "home": {
+    "greeting": "Hi, {{name}}!",
+    "greetingFallback": "Hi!",
+    "subtitle": "More is coming here soon.",
+    "signOut": "Sign out"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "link": "Go to start"
+  }
+}

@@ -1,0 +1,25 @@
+// Design tokens (placeholders until brand colours are confirmed; see AGENTS.md).
+// Plain CommonJS so tailwind.config.js can load it; types live in tokens.d.ts.
+const colors = {
+  primary: '#0F766E',
+  'primary-foreground': '#FFFFFF',
+  background: '#FFFFFF',
+  surface: '#F3F6F8',
+  border: '#DDE4EA',
+  text: '#172033',
+  'text-muted': '#6B778C',
+  danger: '#DC2626',
+  success: '#16A34A',
+};
+
+// 4 pt scale.
+const spacing = { 1: 4, 2: 8, 3: 12, 4: 16, 6: 24, 8: 32 };
+
+const radius = { control: 12, card: 16 };
+
+const fontSize = { xs: 12, sm: 14, base: 16, lg: 20, xl: 28 };
+
+/** Minimum touch target (pt). */
+const touchTarget = 44;
+
+module.exports = { colors, spacing, radius, fontSize, touchTarget };

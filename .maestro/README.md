@@ -1,0 +1,46 @@
+# End-to-end tests (Maestro)
+
+Flows in this folder drive the real app against a real Supabase backend.
+
+## Prerequisites
+
+- [Maestro CLI](https://docs.maestro.dev) installed (`maestro --version`).
+- An Android emulator or iOS simulator running (or an Android phone connected over adb).
+- The Supabase backend running with **email confirmation disabled** (see `docs/specs/01-foundation-auth.md`, section 2),
+  and `.env.local` filled in (copy `.env.example`).
+
+## Flows
+
+| Flow | What it checks |
+|---|---|
+| `auth-register-login.yaml` | register a unique user, see home, sign out, sign in, see home |
+
+## Run against Expo Go
+
+1. Start the dev server: `npx expo start`.
+2. Note the URL Expo prints (for example `exp://192.168.1.20:8081`). On the Android emulator,
+   `exp://127.0.0.1:8081` usually works after `adb reverse tcp:8081 tcp:8081`.
+3. Run:
+
+   ```sh
+   maestro test .maestro/auth-register-login.yaml -e APP_URL=exp://127.0.0.1:8081
+   ```
+
+`APP_ID` defaults to Expo Go (`host.exp.exponent`). `launchApp: clearState: true` clears Expo Go's
+storage, so every run starts signed out.
+
+## Run against a development build (later iterations)
+
+```sh
+maestro test .maestro/auth-register-login.yaml -e APP_ID=com.ashmedi.staffo -e APP_URL=staffo://
+```
+
+## Test users
+
+Each run registers a new user `maestro+<timestamp>@<EMAIL_DOMAIN>` (default domain `example.com`)
+with first name `Maestro` and password `maestro-pass-123`. Override with `-e EMAIL_DOMAIN=...`,
+`-e PASSWORD=...` or `-e FIRST_NAME=...`.
+
+Test users are not deleted automatically. Remove them from the **local** database when needed,
+for example in Supabase Studio (Authentication → Users, filter `maestro+`). Do not run this flow
+against production.

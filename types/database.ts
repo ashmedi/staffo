@@ -1,0 +1,481 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "public": {
+          Tables: {
+            "companies": {
+                  Row: {
+                    "created_at": string,"id": string,"industry_id": number | null,"name": string,"tax_id": string | null,"verified_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"industry_id"?: number | null,"name": string,"tax_id"?: string | null,"verified_at"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"industry_id"?: number | null,"name"?: string,"tax_id"?: string | null,"verified_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "companies_industry_id_fkey"
+      columns: ["industry_id"]
+isOneToOne: false
+      referencedRelation: "industries"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"company_members": {
+                  Row: {
+                    "company_id": string,"role": Database["public"]['Enums']["member_role"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"role"?: Database["public"]['Enums']["member_role"],"user_id": string
+                  }
+                  Update: {
+                    "company_id"?: string,"role"?: Database["public"]['Enums']["member_role"],"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "company_members_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "company_members_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"consents": {
+                  Row: {
+                    "accepted_at": string,"id": number,"kind": string,"user_id": string,"version": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string,"id"?: never,"kind": string,"user_id": string,"version": string
+                  }
+                  Update: {
+                    "accepted_at"?: string,"id"?: never,"kind"?: string,"user_id"?: string,"version"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "consents_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"industries": {
+                  Row: {
+                    "id": number,"is_active": boolean,"name": string,"slug": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: never,"is_active"?: boolean,"name": string,"slug": string
+                  }
+                  Update: {
+                    "id"?: never,"is_active"?: boolean,"name"?: string,"slug"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"locations": {
+                  Row: {
+                    "address": string,"city": string,"company_id": string,"geo": unknown,"id": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address": string,"city": string,"company_id": string,"geo"?: unknown,"id"?: string,"name": string
+                  }
+                  Update: {
+                    "address"?: string,"city"?: string,"company_id"?: string,"geo"?: unknown,"id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "locations_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"matches": {
+                  Row: {
+                    "created_at": string,"expires_at": string,"id": string,"initiated_by": Database["public"]['Enums']["match_side"],"request_id": string,"responded_at": string | null,"status": Database["public"]['Enums']["match_status"],"worker_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"expires_at"?: string,"id"?: string,"initiated_by": Database["public"]['Enums']["match_side"],"request_id": string,"responded_at"?: string | null,"status"?: Database["public"]['Enums']["match_status"],"worker_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"expires_at"?: string,"id"?: string,"initiated_by"?: Database["public"]['Enums']["match_side"],"request_id"?: string,"responded_at"?: string | null,"status"?: Database["public"]['Enums']["match_status"],"worker_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "matches_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: false
+      referencedRelation: "requests"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "matches_worker_id_fkey"
+      columns: ["worker_id"]
+isOneToOne: false
+      referencedRelation: "worker_profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"positions": {
+                  Row: {
+                    "id": number,"industry_id": number,"name": string,"slug": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: never,"industry_id": number,"name": string,"slug": string
+                  }
+                  Update: {
+                    "id"?: never,"industry_id"?: number,"name"?: string,"slug"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "positions_industry_id_fkey"
+      columns: ["industry_id"]
+isOneToOne: false
+      referencedRelation: "industries"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"private_contacts": {
+                  Row: {
+                    "phone": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "phone": string,"user_id": string
+                  }
+                  Update: {
+                    "phone"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "private_contacts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
+                  Row: {
+                    "avatar_path": string | null,"created_at": string,"first_name": string,"id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "avatar_path"?: string | null,"created_at"?: string,"first_name": string,"id": string
+                  }
+                  Update: {
+                    "avatar_path"?: string | null,"created_at"?: string,"first_name"?: string,"id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"push_tokens": {
+                  Row: {
+                    "platform": string,"token": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "platform": string,"token": string,"user_id": string
+                  }
+                  Update: {
+                    "platform"?: string,"token"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_tokens_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"request_dismissals": {
+                  Row: {
+                    "request_id": string,"worker_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "request_id": string,"worker_id": string
+                  }
+                  Update: {
+                    "request_id"?: string,"worker_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "request_dismissals_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: false
+      referencedRelation: "requests"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "request_dismissals_worker_id_fkey"
+      columns: ["worker_id"]
+isOneToOne: false
+      referencedRelation: "worker_profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"requests": {
+                  Row: {
+                    "company_id": string,"cooperation": Database["public"]['Enums']["cooperation_type"],"created_at": string,"ends_at": string | null,"headcount": number,"id": string,"is_urgent": boolean,"location_id": string,"min_experience_months": number,"position_id": number,"rate": number,"starts_at": string,"status": Database["public"]['Enums']["request_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"cooperation"?: Database["public"]['Enums']["cooperation_type"],"created_at"?: string,"ends_at"?: string | null,"headcount"?: number,"id"?: string,"is_urgent"?: boolean,"location_id": string,"min_experience_months"?: number,"position_id": number,"rate": number,"starts_at": string,"status"?: Database["public"]['Enums']["request_status"]
+                  }
+                  Update: {
+                    "company_id"?: string,"cooperation"?: Database["public"]['Enums']["cooperation_type"],"created_at"?: string,"ends_at"?: string | null,"headcount"?: number,"id"?: string,"is_urgent"?: boolean,"location_id"?: string,"min_experience_months"?: number,"position_id"?: number,"rate"?: number,"starts_at"?: string,"status"?: Database["public"]['Enums']["request_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "requests_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "requests_location_id_company_id_fkey"
+      columns: ["location_id","company_id"]
+isOneToOne: false
+      referencedRelation: "locations"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "requests_position_id_fkey"
+      columns: ["position_id"]
+isOneToOne: false
+      referencedRelation: "positions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"worker_positions": {
+                  Row: {
+                    "experience_months": number,"position_id": number,"worker_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "experience_months"?: number,"position_id": number,"worker_id": string
+                  }
+                  Update: {
+                    "experience_months"?: number,"position_id"?: number,"worker_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "worker_positions_position_id_fkey"
+      columns: ["position_id"]
+isOneToOne: false
+      referencedRelation: "positions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "worker_positions_worker_id_fkey"
+      columns: ["worker_id"]
+isOneToOne: false
+      referencedRelation: "worker_profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"worker_profiles": {
+                  Row: {
+                    "attributes": NonNullable<Json>,"availability_confirmed_at": string,"available_from": string | null,"bio": string | null,"city": string,"is_visible": boolean,"location": unknown,"max_distance_km": number,"rate_min": number | null,"status": Database["public"]['Enums']["availability_status"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attributes"?: NonNullable<Json>,"availability_confirmed_at"?: string,"available_from"?: string | null,"bio"?: string | null,"city": string,"is_visible"?: boolean,"location"?: unknown,"max_distance_km"?: number,"rate_min"?: number | null,"status"?: Database["public"]['Enums']["availability_status"],"user_id": string
+                  }
+                  Update: {
+                    "attributes"?: NonNullable<Json>,"availability_confirmed_at"?: string,"available_from"?: string | null,"bio"?: string | null,"city"?: string,"is_visible"?: boolean,"location"?: unknown,"max_distance_km"?: number,"rate_min"?: number | null,"status"?: Database["public"]['Enums']["availability_status"],"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "worker_profiles_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"worker_weekly_availability": {
+                  Row: {
+                    "weekday": number,"worker_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "weekday": number,"worker_id": string
+                  }
+                  Update: {
+                    "weekday"?: number,"worker_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "worker_weekly_availability_worker_id_fkey"
+      columns: ["worker_id"]
+isOneToOne: false
+      referencedRelation: "worker_profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "apply_to_request":
+{ Args: { "p_request": string }; Returns: string
+                           },
+"create_company":
+{ Args: { "p_name": string,"p_tax_id"?: string }; Returns: string
+                           },
+"get_match_contacts":
+{ Args: { "p_match": string }; Returns: {
+              "first_name": string,"phone": string,"user_id": string
+            }[]
+                           },
+"invite_worker":
+{ Args: { "p_request": string,"p_worker": string }; Returns: string
+                           },
+"respond_match":
+{ Args: { "p_accept": boolean,"p_match": string }; Returns: undefined
+                           },
+"search_workers":
+{ Args: { "p_request": string }; Returns: {
+              "confirmed_at": string,"distance_km": number,"experience_months": number,"first_name": string,"rate_min": number,"worker_id": string
+            }[]
+                           }
+          }
+          Enums: {
+            "availability_status": "now"|"from_date"|"side_jobs"|"unavailable","cooperation_type": "single_shift"|"casual"|"permanent","match_side": "company"|"worker","match_status": "pending"|"accepted"|"declined"|"withdrawn"|"expired","member_role": "owner"|"manager","request_status": "open"|"filled"|"cancelled"|"expired"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "public": {
+          Enums: {
+            "availability_status": ["now", "from_date", "side_jobs", "unavailable"],"cooperation_type": ["single_shift", "casual", "permanent"],"match_side": ["company", "worker"],"match_status": ["pending", "accepted", "declined", "withdrawn", "expired"],"member_role": ["owner", "manager"],"request_status": ["open", "filled", "cancelled", "expired"]
+          }
+        }
+} as const

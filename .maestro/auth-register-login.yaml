@@ -1,0 +1,75 @@
+# Register a unique user, see home, sign out, sign in, see home (spec 01, section 8).
+# Run: see .maestro/README.md
+appId: ${APP_ID}
+env:
+  APP_ID: host.exp.exponent          # Expo Go. Development build: com.ashmedi.staffo
+  APP_URL: exp://127.0.0.1:8081       # Expo Go URL from `npx expo start`. Development build: staffo://
+  EMAIL_DOMAIN: example.com
+  PASSWORD: maestro-pass-123
+  FIRST_NAME: Maestro
+---
+- evalScript: ${output.email = 'maestro+' + Date.now() + '@' + EMAIL_DOMAIN}
+
+- launchApp:
+    clearState: true
+- openLink: ${APP_URL}
+
+# Login screen -> register screen
+- extendedWaitUntil:
+    visible:
+      id: login-submit
+    timeout: 60000                    # first bundle load in Expo Go can be slow
+- tapOn:
+    id: go-to-register
+
+# Register
+- tapOn:
+    id: register-first-name
+- inputText: ${FIRST_NAME}
+- tapOn:
+    id: register-email
+- inputText: ${output.email}
+- tapOn:
+    id: register-password
+- inputText: ${PASSWORD}
+- tapOn:
+    id: register-password-repeat
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: register-submit
+
+# Home
+- extendedWaitUntil:
+    visible:
+      id: home-greeting
+    timeout: 15000
+- assertVisible:
+    id: home-greeting
+    text: .*${FIRST_NAME}.*
+
+# Sign out
+- tapOn:
+    id: home-sign-out
+- extendedWaitUntil:
+    visible:
+      id: login-submit
+    timeout: 15000
+
+# Sign in again
+- tapOn:
+    id: login-email
+- inputText: ${output.email}
+- tapOn:
+    id: login-password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login-submit
+- extendedWaitUntil:
+    visible:
+      id: home-greeting
+    timeout: 15000
+- assertVisible:
+    id: home-greeting
+    text: .*${FIRST_NAME}.*
