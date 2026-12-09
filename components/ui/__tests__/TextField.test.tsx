@@ -3,6 +3,11 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { TextField } from '../TextField';
 
 describe('TextField', () => {
+  it('keeps the input sizing when spacing is passed through containerClassName', async () => {
+    await render(<TextField testID="field" label="Stawka" containerClassName="mt-6" />);
+    expect(screen.getByTestId('field').props.className).toContain('flex-1');
+  });
+
   it('shows the label and the error text', async () => {
     await render(<TextField testID="field" label="E-mail" error="Podaj poprawny adres e-mail" />);
     expect(screen.getByText('E-mail')).toBeOnTheScreen();

@@ -17,16 +17,18 @@ export type TextFieldProps = Omit<TextInputProps, 'secureTextEntry' | 'ref'> & {
   password?: boolean;
   /** Shows a live "n / max" counter (use with `maxLength` and `multiline`). */
   counter?: { max: number };
+  /** Extra classes for the outer wrapper (spacing). */
+  containerClassName?: string;
   ref?: Ref<TextFieldHandle>;
 };
 
-export function TextField({ label, helper, error, password = false, counter, testID, ref, ...rest }: TextFieldProps) {
+export function TextField({ label, helper, error, password = false, counter, containerClassName, testID, ref, ...rest }: TextFieldProps) {
   const { t } = useTranslation();
   const [hidden, setHidden] = useState(true);
   const hasError = Boolean(error);
 
   return (
-    <View className="mb-4">
+    <View className={`mb-4 ${containerClassName ?? ''}`}>
       <Text className="mb-2 text-sm font-medium text-text">{label}</Text>
       <View
         className={`min-h-touch flex-row items-center rounded-control border bg-background ${

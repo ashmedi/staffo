@@ -70,7 +70,7 @@ export function AreaSection() {
           <TextField
             testID="rate-input"
             label={t('worker.setup.area.rate')}
-            className="mt-6"
+            containerClassName="mt-6"
             value={field.value}
             onChangeText={field.onChange}
             onBlur={field.onBlur}
