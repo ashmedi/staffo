@@ -252,5 +252,65 @@
       "title": "Edytuj profil",
       "save": "Zapisz"
     }
+  },
+  "employer": {
+    "setup": {
+      "finish": "Zakończ",
+      "company": {
+        "title": "Dane firmy",
+        "name": "Nazwa firmy",
+        "taxId": "NIP",
+        "industry": "Branża",
+        "industryValue": "Gastronomia"
+      },
+      "location": {
+        "title": "Twój pierwszy lokal",
+        "name": "Nazwa lokalu",
+        "address": "Adres (ulica i numer)",
+        "city": "Miasto"
+      },
+      "contact": {
+        "title": "Numer kontaktowy",
+        "phone": "Numer telefonu",
+        "phoneHelp": "Pracownik zobaczy numer dopiero po zaakceptowaniu Twojego zaproszenia"
+      }
+    },
+    "validation": {
+      "nameRequired": "Podaj nazwę firmy (co najmniej 2 znaki)",
+      "nameTooLong": "Nazwa może mieć maksymalnie 100 znaków",
+      "taxIdInvalid": "Podaj poprawny NIP (10 cyfr)",
+      "locationNameRequired": "Podaj nazwę lokalu",
+      "locationNameTooLong": "Nazwa lokalu może mieć maksymalnie 100 znaków",
+      "addressRequired": "Podaj adres (co najmniej 3 znaki)",
+      "addressTooLong": "Adres może mieć maksymalnie 200 znaków",
+      "cityRequired": "Wybierz miasto",
+      "phoneInvalid": "Podaj poprawny numer z numerem kierunkowym, np. +48 500 100 200"
+    },
+    "errors": {
+      "invalidName": "Nazwa firmy jest nieprawidłowa.",
+      "invalidTaxId": "NIP jest nieprawidłowy.",
+      "invalidLocation": "Sprawdź nazwę i adres lokalu.",
+      "invalidPhone": "Numer telefonu jest nieprawidłowy.",
+      "companyLocked": "Nazwy i NIP zweryfikowanej firmy nie można zmienić.",
+      "generic": "Nie udało się zapisać danych firmy. Sprawdź dane i spróbuj ponownie."
+    },
+    "awaiting": {
+      "title": "Weryfikujemy Twoją firmę",
+      "body": "Sprawdzamy dane ręcznie. Po weryfikacji będziesz mógł wyszukiwać pracowników.",
+      "check": "Sprawdź status",
+      "edit": "Edytuj dane firmy",
+      "support": "Pytania? Napisz: {{email}}",
+      "status": "Oczekuje na weryfikację"
+    },
+    "home": {
+      "verified": "Zweryfikowana firma",
+      "edit": "Edytuj dane firmy",
+      "comingSoon": "Wyszukiwanie pracowników pojawi się wkrótce"
+    },
+    "edit": {
+      "title": "Dane firmy",
+      "save": "Zapisz",
+      "locked": "Aby zmienić nazwę lub NIP, skontaktuj się z nami."
+    }
   }
 }

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Iteration 4: employer company, venue and verification (implemented 2026-12-09, manual check pending)
+- Router: new states "company setup" and "awaiting verification" (`resolveArea` extended; the company is loaded only for employers). Unverified employers can only reach the awaiting screen and its edit screen; workers never reach the company wizard.
+- Three-step company wizard (company and NIP, first venue, contact phone) with one form in the layout; nothing is saved until "Finish", which calls `register_company`. NIP is normalised and its checksum validated on the client. Server errors go on the field and take the user to its step.
+- Awaiting screen: status text, data summary (no phone), "Check status", "Edit company details", "Sign out", pull-to-refresh, refetch when the app returns to the foreground. Support line uses the placeholder `SUPPORT_EMAIL` in `lib/config.ts` (to be replaced).
+- Shared edit form for the awaiting and verified states (`update_my_company`); name and NIP are disabled once the company is verified.
+- Employer home: company card with the "Verified company" badge, edit button, "coming soon" note.
+- Phone helpers moved to `lib/phone.ts` (shared by worker and employer); the city selection is now a shared `CityPicker`.
+- UI primitives: `Badge`, `StatusView`; `Screen` supports pull-to-refresh; `TextField` shows a disabled look.
+- `types/database.ts` regenerated after the migration.
+- Tests: mappers, Zod schema, error mapping, `resolveArea` (employer cases), wizard, edit form (locked and unlocked), routing for employer and worker (162 tests in total). Maestro: `employer-setup.yaml` added; `onboarding.yaml` now ends in the company setup.
+- Deferred: manual checklist in Expo Go (including verifying the company in Studio, spec appendix A) and the Maestro run.
+
 ### Iteration 3: worker profile and availability (implemented 2026-12-09, manual check pending)
 - Router: new state "worker setup" (`resolveArea` extended; the worker profile is loaded only for the `worker` role). Workers without a profile are sent to `(worker-setup)`; employers never are.
 - Four-step wizard (positions and experience, area, availability, contact) with one React Hook Form instance in the layout; nothing is saved until "Finish", which calls `save_worker_profile`. Server errors are put on the field and the user is taken to its step.

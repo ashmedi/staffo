@@ -31,9 +31,9 @@ export function TextField({ label, helper, error, password = false, counter, con
     <View className={`mb-4 ${containerClassName ?? ''}`}>
       <Text className="mb-2 text-sm font-medium text-text">{label}</Text>
       <View
-        className={`min-h-touch flex-row items-center rounded-control border bg-background ${
-          hasError ? 'border-danger' : 'border-border'
-        }`}
+        className={`min-h-touch flex-row items-center rounded-control border ${
+          rest.editable === false ? 'bg-surface opacity-60' : 'bg-background'
+        } ${hasError ? 'border-danger' : 'border-border'}`}
       >
         <TextInput
           ref={ref}

@@ -18,4 +18,3 @@ export type AvailabilityStatus = (typeof statuses)[number];
 export const weekdays = [1, 2, 3, 4, 5, 6, 7] as const;
 
 export const BIO_MAX_LENGTH = 500;
-export const PHONE_PREFIX = '+48';

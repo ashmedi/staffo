@@ -1,4 +1,4 @@
-import { parsePhoneNumberFromString } from 'libphonenumber-js';
+import { normalizePhone } from '@/lib/phone';
 
 import { experienceRanges, type ExperienceKey } from './constants';
 import type { WorkerFormValues, WorkerProfileResponse } from './schemas';
@@ -15,12 +15,6 @@ export function experienceMonthsToKey(months: number): ExperienceKey {
     if (range.months <= months) result = range.key;
   }
   return result;
-}
-
-/** E.164 number, or null when the input is not a valid international number. */
-export function normalizePhone(input: string): string | null {
-  const parsed = parsePhoneNumberFromString(input.trim());
-  return parsed?.isValid() ? parsed.number : null;
 }
 
 /**

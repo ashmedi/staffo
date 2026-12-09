@@ -11,6 +11,7 @@ import { AuthProvider } from '@/features/auth/AuthProvider';
 import { useSession } from '@/features/auth/hooks';
 import { resolveArea } from '@/features/auth/resolveArea';
 import { ProfileErrorView } from '@/features/profile/components/ProfileErrorView';
+import { useMyCompany } from '@/features/employer/hooks';
 import { useMyProfile } from '@/features/profile/hooks';
 import { useMyWorkerProfile } from '@/features/worker/hooks';
 // Importing i18n also initialises it.
@@ -41,12 +42,16 @@ function RootNavigator() {
   // The worker profile is loaded only for workers.
   const isWorker = profile.data?.role === 'worker';
   const workerProfile = useMyWorkerProfile({ enabled: isWorker });
+  // The company is loaded only for employers.
+  const isEmployer = profile.data?.role === 'employer';
+  const company = useMyCompany({ enabled: isEmployer });
   const area = isLoading
     ? 'loading'
     : resolveArea(
         session,
         { isPending: profile.isPending, isError: profile.isError, data: profile.data },
         { isPending: workerProfile.isPending, isError: workerProfile.isError, data: workerProfile.data },
+        { isPending: company.isPending, isError: company.isError, data: company.data },
       );
 
   // The splash screen doubles as the neutral loading view (session and profile).
@@ -61,8 +66,9 @@ function RootNavigator() {
         onRetry={() => {
           void profile.refetch();
           if (isWorker) void workerProfile.refetch();
+          if (isEmployer) void company.refetch();
         }}
-        retrying={profile.isFetching || workerProfile.isFetching}
+        retrying={profile.isFetching || workerProfile.isFetching || company.isFetching}
       />
     );
   }
@@ -77,6 +83,12 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={area === 'worker-setup'}>
         <Stack.Screen name="(worker-setup)" />
+      </Stack.Protected>
+      <Stack.Protected guard={area === 'employer-setup'}>
+        <Stack.Screen name="(employer-setup)" />
+      </Stack.Protected>
+      <Stack.Protected guard={area === 'awaiting-verification'}>
+        <Stack.Screen name="(awaiting-verification)" />
       </Stack.Protected>
       <Stack.Protected guard={area === 'auth'}>
         <Stack.Screen name="(auth)" />

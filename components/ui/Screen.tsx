@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import type { ReactElement, ReactNode } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, View, type RefreshControlProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export type ScreenProps = {
@@ -8,14 +8,17 @@ export type ScreenProps = {
   scroll?: boolean;
   /** Vertically centre content (useful for short forms). */
   centered?: boolean;
+  /** Pull-to-refresh (scrolling screens only). */
+  refreshControl?: ReactElement<RefreshControlProps>;
 };
 
-export function Screen({ children, scroll = true, centered = false }: ScreenProps) {
+export function Screen({ children, scroll = true, centered = false, refreshControl }: ScreenProps) {
   const content = scroll ? (
     <ScrollView
       contentContainerClassName={`grow px-6 py-8 ${centered ? 'justify-center' : ''}`}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="interactive"
+      refreshControl={refreshControl}
     >
       {children}
     </ScrollView>

@@ -118,17 +118,23 @@ isOneToOne: false
                   ]
                 },"locations": {
                   Row: {
-                    "address": string,"city": string,"company_id": string,"geo": unknown,"id": string,"name": string
+                    "address": string,"city": string,"city_id": number | null,"company_id": string,"created_at": string,"geo": unknown,"id": string,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address": string,"city": string,"company_id": string,"geo"?: unknown,"id"?: string,"name": string
+                    "address": string,"city": string,"city_id"?: number | null,"company_id": string,"created_at"?: string,"geo"?: unknown,"id"?: string,"name": string
                   }
                   Update: {
-                    "address"?: string,"city"?: string,"company_id"?: string,"geo"?: unknown,"id"?: string,"name"?: string
+                    "address"?: string,"city"?: string,"city_id"?: number | null,"company_id"?: string,"created_at"?: string,"geo"?: unknown,"id"?: string,"name"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "locations_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "locations_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -381,19 +387,22 @@ isOneToOne: false
 "confirm_availability":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
-"create_company":
-{ Args: { "p_name": string,"p_tax_id"?: string }; Returns: string
-                           },
 "get_match_contacts":
 { Args: { "p_match": string }; Returns: {
               "first_name": string,"phone": string,"user_id": string
             }[]
+                           },
+"get_my_company":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "get_my_worker_profile":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "invite_worker":
 { Args: { "p_request": string,"p_worker": string }; Returns: string
+                           },
+"register_company":
+{ Args: { "p_address": string,"p_city_id": number,"p_location_name": string,"p_name": string,"p_phone": string,"p_tax_id": string }; Returns: string
                            },
 "respond_match":
 { Args: { "p_accept": boolean,"p_match": string }; Returns: undefined
@@ -405,6 +414,9 @@ isOneToOne: false
 { Args: { "p_request": string }; Returns: {
               "confirmed_at": string,"distance_km": number,"experience_months": number,"first_name": string,"rate_min": number,"worker_id": string
             }[]
+                           },
+"update_my_company":
+{ Args: { "p_address": string,"p_city_id": number,"p_location_id": string,"p_location_name": string,"p_name": string,"p_phone": string,"p_tax_id": string }; Returns: undefined
                            }
           }
           Enums: {

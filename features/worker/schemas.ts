@@ -3,12 +3,13 @@ import { z } from 'zod';
 import {
   BIO_MAX_LENGTH,
   DEFAULT_DISTANCE_KM,
-  PHONE_PREFIX,
   experienceKeys,
   statuses,
   type ExperienceKey,
 } from './constants';
-import { normalizePhone, parseRate } from './mappers';
+import { PHONE_PREFIX, normalizePhone } from '@/lib/phone';
+
+import { parseRate } from './mappers';
 
 const msg = (key: string) => ({ message: key });
 

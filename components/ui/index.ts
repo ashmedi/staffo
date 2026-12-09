@@ -9,3 +9,5 @@ export { StepIndicator } from './StepIndicator';
 export { Chip, type ChipProps } from './Chip';
 export { DateField, type DateFieldProps } from './DateField';
 export { Switch, type SwitchProps } from './Switch';
+export { Badge, type BadgeProps } from './Badge';
+export { StatusView, type StatusViewProps } from './StatusView';

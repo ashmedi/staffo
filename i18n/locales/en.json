@@ -252,5 +252,65 @@
       "title": "Edit profile",
       "save": "Save"
     }
+  },
+  "employer": {
+    "setup": {
+      "finish": "Finish",
+      "company": {
+        "title": "Company details",
+        "name": "Company name",
+        "taxId": "Tax ID (NIP)",
+        "industry": "Industry",
+        "industryValue": "Gastronomy"
+      },
+      "location": {
+        "title": "Your first venue",
+        "name": "Venue name",
+        "address": "Street address",
+        "city": "City"
+      },
+      "contact": {
+        "title": "Contact number",
+        "phone": "Phone number",
+        "phoneHelp": "A worker sees the number only after accepting your invitation"
+      }
+    },
+    "validation": {
+      "nameRequired": "Enter the company name (at least 2 characters)",
+      "nameTooLong": "The name can have at most 100 characters",
+      "taxIdInvalid": "Enter a valid NIP (10 digits)",
+      "locationNameRequired": "Enter the venue name",
+      "locationNameTooLong": "The venue name can have at most 100 characters",
+      "addressRequired": "Enter the address (at least 3 characters)",
+      "addressTooLong": "The address can have at most 200 characters",
+      "cityRequired": "Choose a city",
+      "phoneInvalid": "Enter a valid number with the country code, e.g. +48 500 100 200"
+    },
+    "errors": {
+      "invalidName": "The company name is not valid.",
+      "invalidTaxId": "The tax ID is not valid.",
+      "invalidLocation": "Check the venue name and address.",
+      "invalidPhone": "The phone number is not valid.",
+      "companyLocked": "The name and tax ID of a verified company cannot be changed.",
+      "generic": "Could not save the company details. Check the data and try again."
+    },
+    "awaiting": {
+      "title": "We are verifying your company",
+      "body": "We check the details manually. After verification you can search for workers.",
+      "check": "Check status",
+      "edit": "Edit company details",
+      "support": "Questions? Write to: {{email}}",
+      "status": "Awaiting verification"
+    },
+    "home": {
+      "verified": "Verified company",
+      "edit": "Edit company details",
+      "comingSoon": "Searching for workers is coming soon"
+    },
+    "edit": {
+      "title": "Company details",
+      "save": "Save",
+      "locked": "To change the name or tax ID, contact us."
+    }
   }
 }

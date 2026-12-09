@@ -1,4 +1,4 @@
-# Register a new user, choose a role, accept the consents, see home with the role label (spec 02). Uses the employer role: workers continue into the setup wizard (spec 03).
+# Register a new user, choose a role, accept the consents; onboarding ends in the company setup (spec 02, 04).
 # Run: see .maestro/README.md
 appId: ${APP_ID}
 env:
@@ -57,15 +57,10 @@ env:
 - tapOn:
     id: consent-finish
 
-# Home
+# Onboarding is finished: an employer without a company continues into the company setup (spec 04)
 - extendedWaitUntil:
     visible:
-      id: home-greeting
+      id: company-name
     timeout: 15000
-- assertVisible:
-    id: home-greeting
-    text: .*${FIRST_NAME}.*
-
-- assertVisible:
-    id: home-role
-    text: Pracodawca|Employer
+- assertNotVisible:
+    id: role-card-employer

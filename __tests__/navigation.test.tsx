@@ -58,6 +58,25 @@ jest.mock('@/features/worker/hooks', () => ({
   useSaveWorkerProfile: () => mockIdleMutation,
 }));
 
+const companyData = {
+  company_id: 'c1', name: 'Restauracja X', tax_id: '1234563218', is_verified: true, verified_at: '2026-12-09T08:00:00Z',
+  phone: '+48500100200',
+  locations: [{ id: 'l1', name: 'Kazimierz', address: 'ul. Długa 1', city_id: 1, city: 'Kraków' }],
+};
+let mockCompany: unknown = companyData;
+jest.mock('@/features/employer/hooks', () => ({
+  useMyCompany: () => ({
+    data: mockCompany,
+    isPending: mockCompany === undefined,
+    isError: false,
+    isFetching: false,
+    isRefetching: false,
+    refetch: jest.fn(),
+  }),
+  useRegisterCompany: () => ({ mutateAsync: jest.fn(), isPending: false }),
+  useUpdateMyCompany: () => ({ mutateAsync: jest.fn(), isPending: false }),
+}));
+
 const signedInSession = { user: { id: 'user-1' } } as Session;
 
 describe('route guard', () => {
@@ -65,6 +84,7 @@ describe('route guard', () => {
     mockProfile = { id: 'user-1', first_name: 'Ania', role: 'worker' };
     mockProfileError = false;
     mockWorkerProfile = workerData;
+    mockCompany = companyData;
   });
 
   it('sends signed-out users from the app area to login', async () => {
@@ -133,6 +153,7 @@ describe('route guard', () => {
     expect(router.getPathname()).toBe('/');
     expect(screen.getByTestId('home-greeting')).toBeOnTheScreen();
     expect(screen.queryByTestId('worker-summary')).toBeNull();
+    expect(screen.getByTestId('employer-home-company')).toBeOnTheScreen();
   });
 
   it('shows the worker summary on home', async () => {
@@ -141,5 +162,57 @@ describe('route guard', () => {
     expect(screen.getByTestId('worker-summary')).toBeOnTheScreen();
     expect(screen.getByTestId('home-role')).toHaveTextContent('Pracownik');
     expect(screen.queryByText(/500100200/)).toBeNull();
+  });
+
+  describe('employer', () => {
+    beforeEach(() => {
+      mockSession = signedInSession;
+      mockProfile = { id: 'user-1', first_name: 'Ania', role: 'employer' };
+      mockWorkerProfile = undefined;
+    });
+
+    it('sends an employer without a company to step 1 of the company wizard', async () => {
+      mockCompany = null;
+      const router = await renderRouter('./app', { initialUrl: '/' });
+      expect(router.getPathname()).toBe('/company');
+      expect(screen.getByTestId('company-name')).toBeOnTheScreen();
+      expect(screen.queryByTestId('home-greeting')).toBeNull();
+    });
+
+    it('keeps an employer without a company in the wizard whatever route they open', async () => {
+      mockCompany = null;
+      const router = await renderRouter('./app', { initialUrl: '/company/edit' });
+      expect(router.getPathname()).toBe('/company');
+    });
+
+    it('shows only the awaiting screen to an unverified employer', async () => {
+      mockCompany = { ...companyData, is_verified: false, verified_at: null };
+      const router = await renderRouter('./app', { initialUrl: '/' });
+      expect(router.getPathname()).toBe('/');
+      expect(screen.getByTestId('awaiting-title')).toBeOnTheScreen();
+      expect(screen.getByTestId('awaiting-status')).toHaveTextContent('Oczekuje na weryfikację');
+      expect(screen.getByTestId('awaiting-summary')).toBeOnTheScreen();
+      expect(screen.getByTestId('awaiting-support')).toHaveTextContent(/support@example.com/);
+      expect(screen.queryByText(/500100200/)).toBeNull();
+      expect(screen.queryByTestId('home-greeting')).toBeNull();
+    });
+
+    it('shows the company card with the verified badge to a verified employer', async () => {
+      await renderRouter('./app', { initialUrl: '/' });
+      expect(screen.getByTestId('employer-home-company')).toBeOnTheScreen();
+      expect(screen.getByTestId('verified-badge')).toHaveTextContent('Zweryfikowana firma');
+      expect(screen.queryByTestId('awaiting-status')).toBeNull();
+      expect(screen.getByTestId('home-role')).toHaveTextContent('Pracodawca');
+      expect(screen.queryByText(/500100200/)).toBeNull();
+    });
+
+    it('never sends a worker to the company wizard', async () => {
+      mockProfile = { id: 'user-1', first_name: 'Ania', role: 'worker' };
+      mockWorkerProfile = workerData;
+      mockCompany = null;
+      const router = await renderRouter('./app', { initialUrl: '/company' });
+      expect(router.getPathname()).toBe('/');
+      expect(screen.getByTestId('worker-summary')).toBeOnTheScreen();
+    });
   });
 });
