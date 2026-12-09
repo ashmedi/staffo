@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Iteration 6: find workers and invitations (implemented 2026-12-09, manual check pending)
+- Request details: "Find workers" is enabled for open requests (disabled otherwise, "coming soon" removed) and opens the new matching workers screen. New "Invitations" section (all statuses): first name, status badge (Oczekuje / Zaakceptowano / Odrzucono / Wycofano / Wygasło), expiry of pending ones, "Wycofaj" with confirmation only for pending invitations sent by the company, a "contact details coming soon" caption for accepted ones. Refetches on pull-to-refresh and when the screen regains focus.
+- Matching workers screen (`requests/[id]/workers`): request summary, worker cards (first name, experience range, availability with colour dot and detail, minimum rate or "Stawka do ustalenia", description clamped to three lines with "Więcej", last confirmation date; no phone, distance or percentage), "Zaproś" (card leaves, confirmation message) and "Odrzuć" (optimistic, rolls back with a message on failure). Loading, error, empty, "no longer open" and the 50-results note. Pull-to-refresh.
+- Routing: details moved to `requests/[id]/index.tsx`; `requests/[id]/workers.tsx` added; both employer-only in `(app)/_layout.tsx`.
+- Data layer `features/matching` (schemas, mappers, format, errors, api, hooks); query keys `['request', id, 'workers']` and `['request', id, 'invitations']`. All writes go through the RPCs; the client never writes `matches` or `request_dismissals`.
+- UI primitives: `ExpandableText`, `Toast`.
+- `types/database.ts` regenerated after the migration.
+- Tests: mappers, schemas, error mapping, hooks (cache updates and rollback), card, workers screen, invitations on the details, routing for worker and employer. Maestro: `employer-invite.yaml` (seeding notes in `.maestro/README.md`).
+- Deferred: manual checklist in Expo Go and the Maestro run.
+
 ### Iteration 5: employer requests (implemented 2026-12-09, manual check pending)
 - Employer home: "New request" button and "My requests" with an Active / Archive switch (Active: open, soonest first; Archive: filled, cancelled and expired, newest first), empty states, pull-to-refresh. The "coming soon" note is removed.
 - New request form: venue line (first venue), position, cooperation type (single shift, casual, permanent), date and time inputs per type (a single shift whose end is not later than the start ends the next day, with a hint; permanent has no end), hourly rate, headcount stepper 1-20, minimum experience. Client validation mirrors the backend (start in the future and within 90 days, end required and after the start, rate above 0). On success the screen is replaced by the request details. "Create similar" prefills everything except dates (`?from=<id>`).

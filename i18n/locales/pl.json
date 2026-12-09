@@ -370,7 +370,6 @@
       "cancel": "Anuluj zapytanie",
       "similar": "Utwórz podobne",
       "find": "Znajdź pracowników",
-      "soon": "Wkrótce",
       "confirmCancel": "Anulować to zapytanie?",
       "confirmFilled": "Oznaczyć zapytanie jako obsadzone?",
       "confirmYes": "Tak",
@@ -401,6 +400,58 @@
       "notVerified": "Twoja firma nie jest jeszcze zweryfikowana.",
       "notOpen": "Status zapytania zmienił się w międzyczasie. Pokazujemy aktualny stan.",
       "generic": "Nie udało się zapisać zapytania. Sprawdź dane i spróbuj ponownie."
+    }
+  },
+  "matching": {
+    "workers": {
+      "title": "Pasujący pracownicy",
+      "invite": "Zaproś",
+      "dismiss": "Odrzuć",
+      "inviteLabel": "Zaproś: {{name}}",
+      "dismissLabel": "Odrzuć: {{name}}",
+      "invited": "Zaproszenie wysłane: {{name}}",
+      "empty": "Brak pasujących pracowników",
+      "emptyHint": "Obniż wymagane doświadczenie lub stawkę albo sprawdź ponownie później.",
+      "limitNote": "Pokazujemy 50 najlepiej dopasowanych",
+      "notOpen": "Zapytanie nie jest już aktywne",
+      "notOpenBody": "Zapytanie zostało anulowane, obsadzone albo wygasło, więc nie można szukać pracowników.",
+      "toDetails": "Wróć do zapytania"
+    },
+    "card": {
+      "experience": "Doświadczenie: {{range}}",
+      "availableNow": "Dostępny teraz",
+      "availableFrom": "Od {{date}}",
+      "onDays": "{{days}}",
+      "rateFrom": "od {{rate}} zł/h",
+      "rateNone": "Stawka do ustalenia",
+      "confirmed": "Ostatnio potwierdzono: {{date}}",
+      "more": "Więcej",
+      "less": "Mniej"
+    },
+    "invitations": {
+      "title": "Zaproszenia",
+      "empty": "Nie wysłano jeszcze zaproszeń",
+      "status": {
+        "pending": "Oczekuje",
+        "accepted": "Zaakceptowano",
+        "declined": "Odrzucono",
+        "withdrawn": "Wycofano",
+        "expired": "Wygasło"
+      },
+      "expires": "Wygasa: {{date}}",
+      "withdraw": "Wycofaj",
+      "withdrawLabel": "Wycofaj zaproszenie: {{name}}",
+      "confirmWithdraw": "Wycofać zaproszenie?",
+      "contactSoon": "Dane kontaktowe pojawią się wkrótce"
+    },
+    "errors": {
+      "workerNotAvailable": "Ten pracownik nie jest już dostępny. Odświeżyliśmy listę.",
+      "alreadyInvited": "Ten pracownik został już zaproszony. Odświeżyliśmy listę.",
+      "invitationLimit": "Osiągnięto limit 30 zaproszeń do jednego zapytania.",
+      "notOpen": "Zapytanie nie jest już aktywne.",
+      "notPending": "Tego zaproszenia nie można już wycofać. Odświeżyliśmy listę.",
+      "notFound": "Nie znaleziono zapytania lub zaproszenia.",
+      "notVerified": "Twoja firma nie jest zweryfikowana."
     }
   }
 }

@@ -1,0 +1,72 @@
+# Sign in as a verified test employer who has an OPEN request and at least two matching workers,
+# open the request, find workers, invite the first, dismiss the second, go back and see one pending
+# invitation (spec 06). Seeding: see "Seeding for employer-invite" in .maestro/README.md.
+# Run: maestro test .maestro/employer-invite.yaml -e EMAIL=<employer email> -e PASSWORD=<password>
+appId: ${APP_ID}
+env:
+  APP_ID: host.exp.exponent          # Expo Go. Development build: com.ashmedi.staffo
+  APP_URL: exp://127.0.0.1:8081       # Expo Go URL from `npx expo start`. Development build: staffo://
+  EMAIL: ""                           # required: the verified test employer
+  PASSWORD: ""                        # required
+---
+- launchApp:
+    clearState: true
+- openLink: ${APP_URL}
+
+- extendedWaitUntil:
+    visible:
+      id: login-submit
+    timeout: 60000
+- tapOn:
+    id: login-email
+- inputText: ${EMAIL}
+- tapOn:
+    id: login-password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login-submit
+
+# Home: open the first active request
+- extendedWaitUntil:
+    visible:
+      id: request-tab-active
+    timeout: 20000
+- tapOn:
+    id: request-tab-active
+- tapOn:
+    id: request-row-.*
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: request-find
+    timeout: 15000
+- tapOn:
+    id: request-find
+
+# Matching workers: at least two cards
+- extendedWaitUntil:
+    visible:
+      id: worker-invite-.*
+    timeout: 20000
+- assertNotVisible:
+    id: workers-empty
+- tapOn:
+    id: worker-invite-.*
+    index: 0
+# The invited card leaves the list and a message confirms it
+- extendedWaitUntil:
+    visible: "Zaproszenie wysłane.*|Invitation sent.*"
+    timeout: 15000
+- tapOn:
+    id: worker-dismiss-.*
+    index: 0
+
+# Back on the details: one pending invitation
+- tapOn:
+    id: workers-back
+- extendedWaitUntil:
+    visible:
+      id: invitation-row-.*
+    timeout: 15000
+- assertVisible: "Oczekuje|Pending"

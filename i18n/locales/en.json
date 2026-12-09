@@ -370,7 +370,6 @@
       "cancel": "Cancel request",
       "similar": "Create similar",
       "find": "Find workers",
-      "soon": "Coming soon",
       "confirmCancel": "Cancel this request?",
       "confirmFilled": "Mark this request as filled?",
       "confirmYes": "Yes",
@@ -401,6 +400,58 @@
       "notVerified": "Your company is not verified yet.",
       "notOpen": "The request status changed in the meantime. Showing the current state.",
       "generic": "Could not save the request. Check the details and try again."
+    }
+  },
+  "matching": {
+    "workers": {
+      "title": "Matching workers",
+      "invite": "Invite",
+      "dismiss": "Dismiss",
+      "inviteLabel": "Invite {{name}}",
+      "dismissLabel": "Dismiss {{name}}",
+      "invited": "Invitation sent: {{name}}",
+      "empty": "No matching workers",
+      "emptyHint": "Lower the required experience or the rate, or check again later.",
+      "limitNote": "Showing the 50 best matches",
+      "notOpen": "This request is no longer open",
+      "notOpenBody": "The request was cancelled, filled or has expired, so you cannot search for workers.",
+      "toDetails": "Back to the request"
+    },
+    "card": {
+      "experience": "Experience: {{range}}",
+      "availableNow": "Available now",
+      "availableFrom": "From {{date}}",
+      "onDays": "{{days}}",
+      "rateFrom": "from {{rate}} PLN/h",
+      "rateNone": "Rate not specified",
+      "confirmed": "Last confirmed: {{date}}",
+      "more": "More",
+      "less": "Less"
+    },
+    "invitations": {
+      "title": "Invitations",
+      "empty": "No invitations sent yet",
+      "status": {
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "declined": "Declined",
+        "withdrawn": "Withdrawn",
+        "expired": "Expired"
+      },
+      "expires": "Expires: {{date}}",
+      "withdraw": "Withdraw",
+      "withdrawLabel": "Withdraw invitation: {{name}}",
+      "confirmWithdraw": "Withdraw this invitation?",
+      "contactSoon": "Contact details coming soon"
+    },
+    "errors": {
+      "workerNotAvailable": "This worker is no longer available. We refreshed the list.",
+      "alreadyInvited": "This worker has already been invited. We refreshed the list.",
+      "invitationLimit": "You reached the limit of 30 invitations for one request.",
+      "notOpen": "The request is no longer open.",
+      "notPending": "This invitation can no longer be withdrawn. We refreshed the list.",
+      "notFound": "The request or invitation was not found.",
+      "notVerified": "Your company is not verified."
     }
   }
 }

@@ -15,3 +15,5 @@ export { SegmentedSwitch, type SegmentedSwitchProps, type SegmentOption } from '
 export { Stepper, type StepperProps } from './Stepper';
 export { TimeField, type TimeFieldProps } from './TimeField';
 export type { BadgeTone } from './Badge';
+export { ExpandableText, type ExpandableTextProps } from './ExpandableText';
+export { Toast, type ToastProps } from './Toast';

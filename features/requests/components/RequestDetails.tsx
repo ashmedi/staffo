@@ -1,10 +1,13 @@
 import { useRouter } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, View } from 'react-native';
+import { ActivityIndicator, Alert, RefreshControl, View } from 'react-native';
 
 import { Button, Screen, Text } from '@/components/ui';
 import { usePositionLabel } from '@/features/catalog/usePositionLabel';
+import { InvitationsSection } from '@/features/matching/components/InvitationsSection';
+import { invitationsKey } from '@/features/matching/hooks';
 import { colors } from '@/theme/tokens';
 
 import { mapRequestError, type RequestErrorKey } from '../errors';
@@ -41,7 +44,7 @@ export function RequestDetails({ id }: { id: string | undefined }) {
       </Screen>
     );
   }
-  return <Details request={request.data} />;
+  return <Details request={request.data} onRefresh={() => request.refetch()} refreshing={request.isRefetching} />;
 }
 
 function Row({ label, value, testID }: { label: string; value: string; testID?: string }) {
@@ -53,7 +56,16 @@ function Row({ label, value, testID }: { label: string; value: string; testID?: 
   );
 }
 
-function Details({ request }: { request: MyRequest }) {
+function Details({
+  request,
+  onRefresh,
+  refreshing,
+}: {
+  request: MyRequest;
+  onRefresh: () => unknown;
+  refreshing: boolean;
+}) {
+  const queryClient = useQueryClient();
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const positionLabel = usePositionLabel();
@@ -81,7 +93,17 @@ function Details({ request }: { request: MyRequest }) {
   const venue = request.location;
 
   return (
-    <Screen>
+    <Screen
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => {
+            void onRefresh();
+            void queryClient.invalidateQueries({ queryKey: invitationsKey(request.id) });
+          }}
+        />
+      }
+    >
       <View className="mb-4 flex-row items-center justify-between">
         <Button testID="request-back" variant="ghost" title={t('common.back')} onPress={() => router.back()} />
         <StatusBadge status={request.status} testID="request-status" />
@@ -149,13 +171,12 @@ function Details({ request }: { request: MyRequest }) {
       <Button
         testID="request-find"
         title={t('requests.details.find')}
-        disabled
-        // Enabled in iteration 6.
+        disabled={!isOpen}
+        onPress={() => router.push({ pathname: '/requests/[id]/workers', params: { id: request.id } })}
         className="mt-2"
       />
-      <Text variant="caption" className="mt-1 text-center">
-        {t('requests.details.soon')}
-      </Text>
+
+      <InvitationsSection requestId={request.id} />
     </Screen>
   );
 }

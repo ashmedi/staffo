@@ -83,6 +83,15 @@ jest.mock('@react-native-community/datetimepicker', () => ({
   DateTimePickerAndroid: { open: jest.fn() },
 }));
 let mockRequests: unknown[] = [];
+jest.mock('@/features/matching/hooks', () => ({
+  invitationsKey: (id: string) => ['request', id, 'invitations'],
+  workersKey: (id: string) => ['request', id, 'workers'],
+  useRequestInvitations: () => ({ data: [], isPending: false, isError: false, refetch: jest.fn() }),
+  useWithdrawInvitation: () => ({ mutateAsync: jest.fn(), isPending: false }),
+  useSearchWorkers: () => ({ data: [], isPending: false, isError: false, isRefetching: false, refetch: jest.fn() }),
+  useInviteWorker: () => ({ mutateAsync: jest.fn() }),
+  useDismissWorker: () => ({ mutateAsync: jest.fn() }),
+}));
 jest.mock('@/features/requests/hooks', () => ({
   useMyRequests: () => ({
     data: mockRequests,
@@ -242,6 +251,14 @@ describe('route guard', () => {
       expect(screen.getByTestId('request-submit')).toBeOnTheScreen();
     });
 
+    it('opens the matching workers screen for a verified employer', async () => {
+      const router = await renderRouter('./app', {
+        initialUrl: '/requests/3f2b8d1e-6c1a-4b53-9a8e-2f6d1c0b7a11/workers',
+      });
+      expect(router.getPathname()).toBe('/requests/3f2b8d1e-6c1a-4b53-9a8e-2f6d1c0b7a11/workers');
+      expect(screen.getByTestId('workers-empty')).toBeOnTheScreen();
+    });
+
     it('keeps an unverified employer away from the request routes', async () => {
       mockCompany = { ...companyData, is_verified: false, verified_at: null };
       const router = await renderRouter('./app', { initialUrl: '/requests/new' });
@@ -261,7 +278,7 @@ describe('route guard', () => {
   });
 
   describe('worker and employer routes', () => {
-    it.each(['/requests/new', '/requests/3f2b8d1e-6c1a-4b53-9a8e-2f6d1c0b7a11', '/company/edit'])(
+    it.each(['/requests/new', '/requests/3f2b8d1e-6c1a-4b53-9a8e-2f6d1c0b7a11', '/requests/3f2b8d1e-6c1a-4b53-9a8e-2f6d1c0b7a11/workers', '/company/edit'])(
       'redirects a worker from %s to home',
       async (url) => {
         mockSession = signedInSession;

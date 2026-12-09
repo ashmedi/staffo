@@ -1,11 +1,27 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 
 import { RequestDetails } from '../components/RequestDetails';
+import type { Invitation } from '@/features/matching/schemas';
+
 import type { MyRequest } from '../schemas';
 
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn() }) }));
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn() }),
+  useFocusEffect: (callback: () => void) => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    require('react').useEffect(callback, [callback]);
+  },
+}));
+let mockInvitations: Invitation[] = [];
+const mockWithdraw = jest.fn();
+jest.mock('@/features/matching/hooks', () => ({
+  invitationsKey: (id: string) => ['request', id, 'invitations'],
+  useRequestInvitations: () => ({ data: mockInvitations, isPending: false, isError: false, refetch: jest.fn() }),
+  useWithdrawInvitation: () => ({ mutateAsync: mockWithdraw, isPending: false, variables: undefined }),
+}));
 jest.mock('@/features/catalog/hooks', () => ({
   usePositions: () => ({ isPending: false, isError: false, data: [{ id: 1, slug: 'waiter', name: 'Kelner' }] }),
 }));
@@ -33,18 +49,32 @@ const confirmAlert = async () => {
   buttons.find((b) => b.onPress)?.onPress?.();
 };
 
+const renderDetails = (id: string | undefined) =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RequestDetails id={id} />
+    </QueryClientProvider>,
+  );
+
+const invitation = (over: Partial<Invitation> = {}): Invitation => ({
+  match_id: 'm1', worker_id: 'w1', first_name: 'Michał', initiated_by: 'company', status: 'pending',
+  expires_at: '2030-03-05T10:00:00+01:00', created_at: '2030-03-04T10:00:00+01:00', responded_at: null, ...over,
+});
+
 describe('RequestDetails', () => {
   beforeEach(() => {
     jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     mockMarkFilled.mockReset();
     mockCancel.mockReset();
     mockPush.mockReset();
+    mockWithdraw.mockReset();
+    mockInvitations = [];
     mockRequest = { data: request(), isPending: false, isError: false };
   });
   afterEach(() => jest.restoreAllMocks());
 
   it('shows the request data and the status', async () => {
-    await render(<RequestDetails id={ID} />);
+    await renderDetails(ID);
     expect(screen.getByTestId('request-position')).toHaveTextContent(/Kelner/);
     expect(screen.getByTestId('request-status')).toHaveTextContent(/Aktywne/);
     expect(screen.getByText('Kazimierz, ul. Długa 1, Kraków')).toBeOnTheScreen();
@@ -52,28 +82,82 @@ describe('RequestDetails', () => {
   });
 
   it('offers the actions only for an open request', async () => {
-    await render(<RequestDetails id={ID} />);
+    await renderDetails(ID);
     expect(screen.getByTestId('request-mark-filled')).toBeOnTheScreen();
     expect(screen.getByTestId('request-cancel')).toBeOnTheScreen();
   });
 
   it.each(['filled', 'cancelled', 'expired'] as const)('offers no actions for a %s request', async (status) => {
     mockRequest = { data: request({ status }), isPending: false, isError: false };
-    await render(<RequestDetails id={ID} />);
+    await renderDetails(ID);
     expect(screen.queryByTestId('request-mark-filled')).toBeNull();
     expect(screen.queryByTestId('request-cancel')).toBeNull();
     expect(screen.getByTestId('request-similar')).toBeOnTheScreen();
   });
 
-  it('shows a disabled "Find workers" button with a "coming soon" caption', async () => {
-    await render(<RequestDetails id={ID} />);
+  it('enables "Find workers" for an open request and opens the workers screen', async () => {
+    await renderDetails(ID);
+    expect(screen.getByTestId('request-find').props.accessibilityState.disabled).toBe(false);
+    expect(screen.queryByText('Wkrótce')).toBeNull();
+    await fireEvent.press(screen.getByTestId('request-find'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/requests/[id]/workers', params: { id: ID } });
+  });
+
+  it.each(['filled', 'cancelled', 'expired'] as const)('disables "Find workers" for a %s request', async (status) => {
+    mockRequest = { data: request({ status }), isPending: false, isError: false };
+    await renderDetails(ID);
     expect(screen.getByTestId('request-find').props.accessibilityState.disabled).toBe(true);
-    expect(screen.getByText('Wkrótce')).toBeOnTheScreen();
+  });
+
+  it('shows the invitations section with an empty state', async () => {
+    await renderDetails(ID);
+    expect(screen.getByTestId('invitations-empty')).toHaveTextContent(/Nie wysłano jeszcze zaproszeń/);
+  });
+
+  it('shows invitations with status, expiry and "Withdraw" only for a pending one from the company', async () => {
+    mockInvitations = [
+      invitation({ match_id: 'p1' }),
+      invitation({ match_id: 'p2', initiated_by: 'worker' }),
+      invitation({ match_id: 'a1', status: 'accepted' }),
+      invitation({ match_id: 'd1', status: 'declined' }),
+      invitation({ match_id: 'w1', status: 'withdrawn' }),
+      invitation({ match_id: 'e1', status: 'expired' }),
+    ];
+    await renderDetails(ID);
+    expect(screen.getByTestId('invitation-status-p1')).toHaveTextContent(/Oczekuje/);
+    expect(screen.getByTestId('invitation-row-p1')).toHaveTextContent(/Wygasa:/);
+    expect(screen.getByTestId('invitation-status-a1')).toHaveTextContent(/Zaakceptowano/);
+    expect(screen.getByTestId('invitation-row-a1')).toHaveTextContent(/Dane kontaktowe pojawią się wkrótce/);
+    expect(screen.getByTestId('invitation-status-d1')).toHaveTextContent(/Odrzucono/);
+    expect(screen.getByTestId('invitation-status-w1')).toHaveTextContent(/Wycofano/);
+    expect(screen.getByTestId('invitation-status-e1')).toHaveTextContent(/Wygasło/);
+    expect(screen.getByTestId('invitation-withdraw-p1')).toBeOnTheScreen();
+    for (const id of ['p2', 'a1', 'd1', 'w1', 'e1']) expect(screen.queryByTestId(`invitation-withdraw-${id}`)).toBeNull();
+  });
+
+  it('withdraws a pending invitation after confirmation', async () => {
+    mockInvitations = [invitation({ match_id: 'p1' })];
+    mockWithdraw.mockResolvedValue(undefined);
+    await renderDetails(ID);
+    await fireEvent.press(screen.getByTestId('invitation-withdraw-p1'));
+    expect(Alert.alert).toHaveBeenCalledWith('Wycofać zaproszenie?', undefined, expect.any(Array));
+    expect(mockWithdraw).not.toHaveBeenCalled();
+    await confirmAlert();
+    await waitFor(() => expect(mockWithdraw).toHaveBeenCalledWith('p1'));
+  });
+
+  it('shows a message when the invitation can no longer be withdrawn (not_pending)', async () => {
+    mockInvitations = [invitation({ match_id: 'p1' })];
+    mockWithdraw.mockRejectedValue({ message: 'not_pending' });
+    await renderDetails(ID);
+    await fireEvent.press(screen.getByTestId('invitation-withdraw-p1'));
+    await confirmAlert();
+    await waitFor(() => expect(screen.getByTestId('invitations-action-error')).toHaveTextContent(/nie można już wycofać/));
   });
 
   it('asks for confirmation before marking as filled, then calls the API', async () => {
     mockMarkFilled.mockResolvedValue(undefined);
-    await render(<RequestDetails id={ID} />);
+    await renderDetails(ID);
     await fireEvent.press(screen.getByTestId('request-mark-filled'));
     expect(Alert.alert).toHaveBeenCalledWith('Oznaczyć zapytanie jako obsadzone?', undefined, expect.any(Array));
     expect(mockMarkFilled).not.toHaveBeenCalled();
@@ -83,7 +167,7 @@ describe('RequestDetails', () => {
 
   it('asks for a destructive confirmation before cancelling', async () => {
     mockCancel.mockResolvedValue(undefined);
-    await render(<RequestDetails id={ID} />);
+    await renderDetails(ID);
     await fireEvent.press(screen.getByTestId('request-cancel'));
     const buttons = (Alert.alert as jest.Mock).mock.calls[0][2] as { style?: string }[];
     expect(buttons.some((b) => b.style === 'destructive')).toBe(true);
@@ -94,14 +178,14 @@ describe('RequestDetails', () => {
 
   it('shows a message when the request is no longer open (not_open)', async () => {
     mockCancel.mockRejectedValue({ message: 'not_open' });
-    await render(<RequestDetails id={ID} />);
+    await renderDetails(ID);
     await fireEvent.press(screen.getByTestId('request-cancel'));
     await confirmAlert();
     await waitFor(() => expect(screen.getByTestId('request-action-error')).toHaveTextContent(/Status zapytania zmienił się/));
   });
 
   it('opens "Create similar" with the source id', async () => {
-    await render(<RequestDetails id={ID} />);
+    await renderDetails(ID);
     await fireEvent.press(screen.getByTestId('request-similar'));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/requests/new', params: { from: ID } });
   });
@@ -112,7 +196,7 @@ describe('RequestDetails', () => {
     ['an invalid id', { data: undefined, isPending: false, isError: false }, 'not-a-uuid'],
   ])('shows "Request not found" for %s', async (_name, state, id) => {
     mockRequest = state as typeof mockRequest;
-    await render(<RequestDetails id={id} />);
+    await renderDetails(id);
     expect(screen.getByTestId('request-not-found')).toBeOnTheScreen();
     expect(screen.getByTestId('request-back')).toBeOnTheScreen();
     expect(screen.queryByTestId('request-mark-filled')).toBeNull();

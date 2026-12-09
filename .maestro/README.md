@@ -17,6 +17,7 @@ Flows in this folder drive the real app against a real Supabase backend.
 | `onboarding.yaml` | register a unique user, choose the employer role, accept the consents, land in the company setup |
 | `employer-setup.yaml` | register, choose employer, accept consents, complete the three company steps, see the awaiting screen, edit the company there (verification is a manual step, see spec 04) |
 | `employer-request.yaml` | sign in as a verified test employer, create a single-shift request, see it in Active, open it, mark it as filled, see it in Archive (see "Verified test employer" below) |
+| `employer-invite.yaml` | sign in as a verified employer with an open request, find workers, invite one, dismiss one, see one pending invitation (see "Seeding for employer-invite" below) |
 | `worker-setup.yaml` | register, choose worker, accept consents, complete the four setup steps, see the summary, toggle visibility, confirm availability |
 
 ## Run against Expo Go
@@ -60,3 +61,12 @@ against production.
    `maestro test .maestro/employer-request.yaml -e EMAIL=<email> -e PASSWORD=<password>`
 
 The flow creates a real request each run (it marks it as filled at the end).
+
+## Seeding for employer-invite
+
+`employer-invite.yaml` needs the verified test employer from above, who has an **open** request, and at least two
+workers matching it. Create the workers through the app (finish the wizard) with the same position, the same city,
+status "available now", and no minimum rate above the request's rate. Create one more worker who does not fit
+(for example another position) to check that it is not listed. The flow invites the first worker and dismisses the
+second; to repeat it, create a new open request in the app and new workers, because invited and dismissed
+workers never return for the same request.

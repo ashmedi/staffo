@@ -393,6 +393,9 @@ isOneToOne: false
 "create_request":
 { Args: { "p_cooperation": Database["public"]['Enums']["cooperation_type"],"p_ends_at": string,"p_headcount": number,"p_min_experience_months": number,"p_position_id": number,"p_rate": number,"p_starts_at": string }; Returns: string
                            },
+"dismiss_worker":
+{ Args: { "p_request": string,"p_worker": string }; Returns: undefined
+                           },
 "get_match_contacts":
 { Args: { "p_match": string }; Returns: {
               "first_name": string,"phone": string,"user_id": string
@@ -413,6 +416,9 @@ isOneToOne: false
 "list_my_requests":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"list_request_invitations":
+{ Args: { "p_request": string }; Returns: Json
+                           },
 "mark_request_filled":
 { Args: { "p_request": string }; Returns: undefined
                            },
@@ -426,12 +432,13 @@ isOneToOne: false
 { Args: { "p_available_from": string,"p_bio": string,"p_city_id": number,"p_max_distance_km": number,"p_phone": string,"p_positions": Json,"p_rate_min": number,"p_status": Database["public"]['Enums']["availability_status"],"p_weekdays": (number)[] }; Returns: undefined
                            },
 "search_workers":
-{ Args: { "p_request": string }; Returns: {
-              "confirmed_at": string,"distance_km": number,"experience_months": number,"first_name": string,"rate_min": number,"worker_id": string
-            }[]
+{ Args: { "p_request": string }; Returns: Json
                            },
 "update_my_company":
 { Args: { "p_address": string,"p_city_id": number,"p_location_id": string,"p_location_name": string,"p_name": string,"p_phone": string,"p_tax_id": string }; Returns: undefined
+                           },
+"withdraw_invitation":
+{ Args: { "p_match": string }; Returns: undefined
                            }
           }
           Enums: {
