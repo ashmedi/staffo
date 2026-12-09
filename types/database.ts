@@ -1,9 +1,26 @@
-
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
   
-  "public": {
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
           Tables: {
             "companies": {
                   Row: {
@@ -173,14 +190,14 @@ isOneToOne: true
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"created_at": string,"first_name": string,"id": string
+                    "avatar_path": string | null,"created_at": string,"first_name": string,"id": string,"role": Database["public"]['Enums']["app_role"] | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"created_at"?: string,"first_name": string,"id": string
+                    "avatar_path"?: string | null,"created_at"?: string,"first_name": string,"id": string,"role"?: Database["public"]['Enums']["app_role"] | null
                   }
                   Update: {
-                    "avatar_path"?: string | null,"created_at"?: string,"first_name"?: string,"id"?: string
+                    "avatar_path"?: string | null,"created_at"?: string,"first_name"?: string,"id"?: string,"role"?: Database["public"]['Enums']["app_role"] | null
                   }
                   Relationships: [
                     
@@ -338,6 +355,9 @@ isOneToOne: false
             "apply_to_request":
 { Args: { "p_request": string }; Returns: string
                            },
+"complete_onboarding":
+{ Args: { "p_legal_version": string,"p_role": Database["public"]['Enums']["app_role"] }; Returns: undefined
+                           },
 "create_company":
 { Args: { "p_name": string,"p_tax_id"?: string }; Returns: string
                            },
@@ -359,7 +379,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "availability_status": "now"|"from_date"|"side_jobs"|"unavailable","cooperation_type": "single_shift"|"casual"|"permanent","match_side": "company"|"worker","match_status": "pending"|"accepted"|"declined"|"withdrawn"|"expired","member_role": "owner"|"manager","request_status": "open"|"filled"|"cancelled"|"expired"
+            "app_role": "worker"|"employer","availability_status": "now"|"from_date"|"side_jobs"|"unavailable","cooperation_type": "single_shift"|"casual"|"permanent","match_side": "company"|"worker","match_status": "pending"|"accepted"|"declined"|"withdrawn"|"expired","member_role": "owner"|"manager","request_status": "open"|"filled"|"cancelled"|"expired"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -473,9 +493,13 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
           Enums: {
-            "availability_status": ["now", "from_date", "side_jobs", "unavailable"],"cooperation_type": ["single_shift", "casual", "permanent"],"match_side": ["company", "worker"],"match_status": ["pending", "accepted", "declined", "withdrawn", "expired"],"member_role": ["owner", "manager"],"request_status": ["open", "filled", "cancelled", "expired"]
+            
+          }
+        },"public": {
+          Enums: {
+            "app_role": ["worker", "employer"],"availability_status": ["now", "from_date", "side_jobs", "unavailable"],"cooperation_type": ["single_shift", "casual", "permanent"],"match_side": ["company", "worker"],"match_status": ["pending", "accepted", "declined", "withdrawn", "expired"],"member_role": ["owner", "manager"],"request_status": ["open", "filled", "cancelled", "expired"]
           }
         }
 } as const

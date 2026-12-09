@@ -8,7 +8,8 @@
     "errors": {
       "network": "Brak połączenia z internetem. Sprawdź sieć i spróbuj ponownie.",
       "unknown": "Coś poszło nie tak. Spróbuj ponownie."
-    }
+    },
+    "back": "Wróć"
   },
   "auth": {
     "login": {
@@ -52,10 +53,105 @@
     "greeting": "Cześć, {{name}}!",
     "greetingFallback": "Cześć!",
     "subtitle": "Wkrótce znajdziesz tu więcej.",
-    "signOut": "Wyloguj"
+    "signOut": "Wyloguj",
+    "role": {
+      "worker": "Pracownik",
+      "employer": "Pracodawca"
+    }
   },
   "notFound": {
     "title": "Nie znaleziono strony",
     "link": "Wróć na start"
+  },
+  "onboarding": {
+    "step": "{{current}} / {{total}}",
+    "role": {
+      "title": "Kim jesteś?",
+      "subtitle": "Wybierz jedną opcję. Później nie będzie można jej zmienić.",
+      "worker": {
+        "title": "Szukam pracy",
+        "desc": "Dostawaj propozycje zmian dopasowane do Twojej dostępności"
+      },
+      "employer": {
+        "title": "Szukam pracowników",
+        "desc": "Znajdź dostępnych ludzi, kiedy ich potrzebujesz"
+      }
+    },
+    "continue": "Dalej",
+    "consents": {
+      "title": "Jeszcze chwila",
+      "subtitle": "Potrzebujemy Twoich zgód, aby założyć konto.",
+      "terms": "Akceptuję <link>Regulamin</link>",
+      "privacy": "Zapoznałem(-am) się z <link>Polityką prywatności</link>",
+      "adult": "Mam ukończone 18 lat"
+    },
+    "finish": "Zakończ"
+  },
+  "profile": {
+    "error": {
+      "title": "Nie udało się wczytać profilu",
+      "body": "Sprawdź połączenie i spróbuj ponownie albo wyloguj się."
+    }
+  },
+  "legal": {
+    "draftBadge": "Wersja robocza",
+    "terms": {
+      "title": "Regulamin (wersja robocza)",
+      "items": [
+        {
+          "heading": "Czym jest Staffo",
+          "body": "Staffo to aplikacja, która pomaga firmom i osobom szukającym pracy znaleźć się nawzajem, gdy potrzebna jest szybka zmiana lub zastępstwo. Staffo umożliwia kontakt. Nie jest stroną umowy o pracę ani umowy cywilnoprawnej zawieranej między użytkownikami."
+        },
+        {
+          "heading": "Konto",
+          "body": "Konto może założyć osoba pełnoletnia. Podajesz prawdziwe dane i dbasz o bezpieczeństwo hasła."
+        },
+        {
+          "heading": "Dopasowanie",
+          "body": "Wzajemne zainteresowanie (dopasowanie) oznacza zgodę na kontakt. Nie oznacza zatrudnienia. Warunki współpracy, w tym wynagrodzenie, ustalają między sobą użytkownicy."
+        },
+        {
+          "heading": "Zasady korzystania",
+          "body": "Nie podawaj nieprawdziwych informacji, nie nękaj innych użytkowników i nie wykorzystuj aplikacji do celów niezgodnych z prawem."
+        },
+        {
+          "heading": "Dostępność usługi",
+          "body": "Dokładamy starań, aby aplikacja działała poprawnie, ale nie gwarantujemy, że zawsze znajdziesz pracownika lub pracę."
+        },
+        {
+          "heading": "Zmiany i kontakt",
+          "body": "Regulamin może się zmieniać. O istotnych zmianach poinformujemy w aplikacji. Kontakt: [adres e-mail do uzupełnienia]."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Polityka prywatności (wersja robocza)",
+      "items": [
+        {
+          "heading": "Administrator danych",
+          "body": "[Nazwa i adres administratora do uzupełnienia]."
+        },
+        {
+          "heading": "Jakie dane zbieramy",
+          "body": "Adres e-mail, imię, wybraną rolę (pracownik lub pracodawca) oraz, w kolejnych krokach, dane potrzebne do działania aplikacji, takie jak lokalizacja, stanowiska, dostępność i numer telefonu."
+        },
+        {
+          "heading": "Po co ich używamy",
+          "body": "Aby prowadzić konto, dopasowywać pracowników i firmy oraz wysyłać powiadomienia związane z aplikacją."
+        },
+        {
+          "heading": "Komu je pokazujemy",
+          "body": "Numer telefonu jest widoczny dla drugiej strony dopiero po zaakceptowaniu dopasowania. Profil pracownika widzą wyłącznie zweryfikowane firmy, gdy pracownik jest widoczny i dostępny."
+        },
+        {
+          "heading": "Jak długo",
+          "body": "Dane przechowujemy, dopóki masz konto. [Szczegóły okresów przechowywania do uzupełnienia]."
+        },
+        {
+          "heading": "Twoje prawa",
+          "body": "Możesz żądać dostępu do danych, ich poprawienia, usunięcia lub ograniczenia przetwarzania. [Podstawy prawne i dane kontaktowe do uzupełnienia]."
+        }
+      ]
+    }
   }
 }

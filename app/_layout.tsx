@@ -9,6 +9,9 @@ import { useEffect } from 'react';
 
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { useSession } from '@/features/auth/hooks';
+import { resolveArea } from '@/features/auth/resolveArea';
+import { ProfileErrorView } from '@/features/profile/components/ProfileErrorView';
+import { useMyProfile } from '@/features/profile/hooks';
 // Importing i18n also initialises it.
 import i18n, { resolveLanguage } from '@/i18n';
 import { queryClient } from '@/lib/queryClient';
@@ -33,20 +36,34 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const { session, isLoading } = useSession();
-  const signedIn = Boolean(session);
+  const profile = useMyProfile();
+  const area = isLoading
+    ? 'loading'
+    : resolveArea(session, {
+        isPending: profile.isPending,
+        isError: profile.isError,
+        data: profile.data,
+      });
 
+  // The splash screen doubles as the neutral loading view (session and profile).
   useEffect(() => {
-    if (!isLoading) void SplashScreen.hideAsync();
-  }, [isLoading]);
+    if (area !== 'loading') void SplashScreen.hideAsync();
+  }, [area]);
 
-  if (isLoading) return null;
+  if (area === 'loading') return null;
+  if (area === 'profile-error') {
+    return <ProfileErrorView onRetry={() => void profile.refetch()} retrying={profile.isFetching} />;
+  }
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={signedIn}>
+      <Stack.Protected guard={area === 'app'}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>
-      <Stack.Protected guard={!signedIn}>
+      <Stack.Protected guard={area === 'onboarding'}>
+        <Stack.Screen name="(onboarding)" />
+      </Stack.Protected>
+      <Stack.Protected guard={area === 'auth'}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
     </Stack>

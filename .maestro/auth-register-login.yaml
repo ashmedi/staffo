@@ -1,4 +1,4 @@
-# Register a unique user, see home, sign out, sign in, see home (spec 01, section 8).
+# Register a unique user, finish onboarding, see home, sign out, sign in, see home (spec 01, section 8).
 # Run: see .maestro/README.md
 appId: ${APP_ID}
 env:
@@ -38,6 +38,24 @@ env:
 - hideKeyboard
 - tapOn:
     id: register-submit
+
+# Onboarding (spec 02): role, consents
+- extendedWaitUntil:
+    visible:
+      id: role-card-worker
+    timeout: 15000
+- tapOn:
+    id: role-card-worker
+- tapOn:
+    id: role-continue
+- tapOn:
+    id: consent-terms
+- tapOn:
+    id: consent-privacy
+- tapOn:
+    id: consent-adult
+- tapOn:
+    id: consent-finish
 
 # Home
 - extendedWaitUntil:

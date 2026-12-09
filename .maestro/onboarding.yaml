@@ -1,0 +1,71 @@
+# Register a new user, choose a role, accept the consents, see home with the role label (spec 02).
+# Run: see .maestro/README.md
+appId: ${APP_ID}
+env:
+  APP_ID: host.exp.exponent          # Expo Go. Development build: com.ashmedi.staffo
+  APP_URL: exp://127.0.0.1:8081       # Expo Go URL from `npx expo start`. Development build: staffo://
+  EMAIL_DOMAIN: example.com
+  PASSWORD: maestro-pass-123
+  FIRST_NAME: Maestro
+---
+- evalScript: ${output.email = 'maestro+' + Date.now() + '@' + EMAIL_DOMAIN}
+
+- launchApp:
+    clearState: true
+- openLink: ${APP_URL}
+
+# Login screen -> register screen
+- extendedWaitUntil:
+    visible:
+      id: login-submit
+    timeout: 60000                    # first bundle load in Expo Go can be slow
+- tapOn:
+    id: go-to-register
+
+# Register
+- tapOn:
+    id: register-first-name
+- inputText: ${FIRST_NAME}
+- tapOn:
+    id: register-email
+- inputText: ${output.email}
+- tapOn:
+    id: register-password
+- inputText: ${PASSWORD}
+- tapOn:
+    id: register-password-repeat
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: register-submit
+
+# Onboarding (spec 02): role, consents
+- extendedWaitUntil:
+    visible:
+      id: role-card-worker
+    timeout: 15000
+- tapOn:
+    id: role-card-worker
+- tapOn:
+    id: role-continue
+- tapOn:
+    id: consent-terms
+- tapOn:
+    id: consent-privacy
+- tapOn:
+    id: consent-adult
+- tapOn:
+    id: consent-finish
+
+# Home
+- extendedWaitUntil:
+    visible:
+      id: home-greeting
+    timeout: 15000
+- assertVisible:
+    id: home-greeting
+    text: .*${FIRST_NAME}.*
+
+- assertVisible:
+    id: home-role
+    text: Pracownik|Worker

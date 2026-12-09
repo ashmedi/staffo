@@ -13,7 +13,8 @@ Flows in this folder drive the real app against a real Supabase backend.
 
 | Flow | What it checks |
 |---|---|
-| `auth-register-login.yaml` | register a unique user, see home, sign out, sign in, see home |
+| `auth-register-login.yaml` | register a unique user, finish onboarding, see home, sign out, sign in, see home |
+| `onboarding.yaml` | register a unique user, choose a role, accept the consents, see home with the role label |
 
 ## Run against Expo Go
 

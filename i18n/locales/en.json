@@ -8,7 +8,8 @@
     "errors": {
       "network": "No internet connection. Check your network and try again.",
       "unknown": "Something went wrong. Please try again."
-    }
+    },
+    "back": "Back"
   },
   "auth": {
     "login": {
@@ -52,10 +53,105 @@
     "greeting": "Hi, {{name}}!",
     "greetingFallback": "Hi!",
     "subtitle": "More is coming here soon.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "role": {
+      "worker": "Worker",
+      "employer": "Employer"
+    }
   },
   "notFound": {
     "title": "Page not found",
     "link": "Go to start"
+  },
+  "onboarding": {
+    "step": "{{current}} / {{total}}",
+    "role": {
+      "title": "Who are you?",
+      "subtitle": "Choose one option. It cannot be changed later.",
+      "worker": {
+        "title": "I'm looking for work",
+        "desc": "Get shift offers that match your availability"
+      },
+      "employer": {
+        "title": "I'm looking for staff",
+        "desc": "Find available people when you need them"
+      }
+    },
+    "continue": "Continue",
+    "consents": {
+      "title": "Almost there",
+      "subtitle": "We need your consent to create the account.",
+      "terms": "I accept the <link>Terms of Service</link>",
+      "privacy": "I have read the <link>Privacy Policy</link>",
+      "adult": "I am at least 18 years old"
+    },
+    "finish": "Finish"
+  },
+  "profile": {
+    "error": {
+      "title": "We couldn't load your profile",
+      "body": "Check your connection and try again, or sign out."
+    }
+  },
+  "legal": {
+    "draftBadge": "Draft",
+    "terms": {
+      "title": "Terms of Service (draft)",
+      "items": [
+        {
+          "heading": "What Staffo is",
+          "body": "Staffo is an app that helps businesses and people looking for work find each other when a quick shift or replacement is needed. Staffo enables contact. It is not a party to any employment or other contract concluded between users."
+        },
+        {
+          "heading": "Account",
+          "body": "Only adults can create an account. You provide true information and keep your password secure."
+        },
+        {
+          "heading": "Matching",
+          "body": "Mutual interest (a match) means consent to be contacted. It does not mean employment. Users agree the terms of cooperation, including pay, between themselves."
+        },
+        {
+          "heading": "Rules of use",
+          "body": "Do not provide false information, harass other users or use the app for unlawful purposes."
+        },
+        {
+          "heading": "Availability",
+          "body": "We work to keep the app running well, but we do not guarantee that you will always find a worker or a job."
+        },
+        {
+          "heading": "Changes and contact",
+          "body": "These terms may change. We will announce important changes in the app. Contact: [email address to be added]."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy Policy (draft)",
+      "items": [
+        {
+          "heading": "Data controller",
+          "body": "[Name and address to be added]."
+        },
+        {
+          "heading": "Data we collect",
+          "body": "Email address, first name, your chosen role (worker or employer) and, in later steps, data the app needs to work, such as location, positions, availability and phone number."
+        },
+        {
+          "heading": "Why we use it",
+          "body": "To run your account, match workers and businesses, and send app-related notifications."
+        },
+        {
+          "heading": "Who sees it",
+          "body": "Your phone number is visible to the other side only after a match is accepted. A worker's profile is visible only to verified businesses, while the worker is visible and available."
+        },
+        {
+          "heading": "How long",
+          "body": "We keep your data while you have an account. [Retention details to be added]."
+        },
+        {
+          "heading": "Your rights",
+          "body": "You can ask for access, correction, deletion or restriction of processing. [Legal bases and contact details to be added]."
+        }
+      ]
+    }
   }
 }

@@ -11,7 +11,7 @@ type ErrorLike = { name?: unknown; code?: unknown; status?: unknown; message?: u
 
 const NETWORK_MESSAGE = /network request failed|failed to fetch|network ?error|load failed/i;
 
-function isNetworkError(e: ErrorLike): boolean {
+export function isNetworkError(e: ErrorLike): boolean {
   if (e.name === 'AuthRetryableFetchError') return true;
   return typeof e.message === 'string' && NETWORK_MESSAGE.test(e.message);
 }

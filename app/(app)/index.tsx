@@ -4,17 +4,17 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { Button, Logo, Screen, Text } from '@/components/ui';
 import { mapAuthError } from '@/features/auth/errors';
-import { useSession, useSignOut } from '@/features/auth/hooks';
-import { useProfile } from '@/features/profile/hooks';
+import { useSignOut } from '@/features/auth/hooks';
+import { useMyProfile } from '@/features/profile/hooks';
 import { colors } from '@/theme/tokens';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
-  const { session } = useSession();
-  const profile = useProfile(session?.user.id);
+  const profile = useMyProfile();
   const signOut = useSignOut();
 
   const firstName = profile.data?.first_name?.trim();
+  const role = profile.data?.role;
 
   useEffect(() => {
     if (profile.isSuccess && !firstName) {
@@ -34,6 +34,11 @@ export default function HomeScreen() {
             {firstName ? t('home.greeting', { name: firstName }) : t('home.greetingFallback')}
           </Text>
         )}
+        {role ? (
+          <Text variant="caption" className="mt-1" testID="home-role">
+            {t(`home.role.${role}`)}
+          </Text>
+        ) : null}
         {profile.isError ? (
           <View className="mt-4">
             <Text variant="error">{t(mapAuthError(profile.error))}</Text>

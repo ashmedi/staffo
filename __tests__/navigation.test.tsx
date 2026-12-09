@@ -15,12 +15,19 @@ jest.mock('@/features/auth/AuthProvider', () => ({
   useAuthContext: () => ({ session: mockSession, isLoading: false }),
 }));
 
+let mockProfile: { id: string; first_name: string; role: string | null } | null | undefined = {
+  id: 'user-1',
+  first_name: 'Ania',
+  role: 'worker',
+};
+let mockProfileError = false;
 jest.mock('@/features/profile/hooks', () => ({
-  useProfile: () => ({
-    data: { first_name: 'Ania' },
+  useMyProfile: () => ({
+    data: mockProfile,
     isPending: false,
-    isSuccess: true,
-    isError: false,
+    isSuccess: !mockProfileError,
+    isError: mockProfileError,
+    isFetching: false,
     error: null,
     refetch: jest.fn(),
   }),
@@ -29,6 +36,11 @@ jest.mock('@/features/profile/hooks', () => ({
 const signedInSession = { user: { id: 'user-1' } } as Session;
 
 describe('route guard', () => {
+  beforeEach(() => {
+    mockProfile = { id: 'user-1', first_name: 'Ania', role: 'worker' };
+    mockProfileError = false;
+  });
+
   it('sends signed-out users from the app area to login', async () => {
     mockSession = null;
     const router = await renderRouter('./app', { initialUrl: '/' });
@@ -57,5 +69,24 @@ describe('route guard', () => {
     expect(router.getPathname()).toBe('/');
     expect(screen.queryByTestId('login-submit')).toBeNull();
     expect(screen.queryByTestId('register-submit')).toBeNull();
+  });
+
+  it('keeps users without a role in onboarding, whatever route they open', async () => {
+    mockSession = signedInSession;
+    mockProfile = { id: 'user-1', first_name: 'Ania', role: null };
+    const router = await renderRouter('./app', { initialUrl: '/' });
+    expect(router.getPathname()).toBe('/role');
+    expect(screen.getByTestId('role-continue')).toBeOnTheScreen();
+    expect(screen.queryByTestId('home-greeting')).toBeNull();
+  });
+
+  it('shows the error view when the profile cannot be loaded', async () => {
+    mockSession = signedInSession;
+    mockProfile = undefined;
+    mockProfileError = true;
+    await renderRouter('./app', { initialUrl: '/' });
+    expect(screen.getByTestId('profile-error')).toBeOnTheScreen();
+    expect(screen.getByTestId('profile-retry')).toBeOnTheScreen();
+    expect(screen.getByTestId('profile-sign-out')).toBeOnTheScreen();
   });
 });

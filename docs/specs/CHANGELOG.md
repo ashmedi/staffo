@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Iteration 2: onboarding, role choice and consents (implemented 2026-12-09, manual check pending)
+- Router has three areas: `(auth)`, `(onboarding)`, `(app)`, decided by the pure function `resolveArea` (`features/auth/resolveArea.ts`). The splash screen stays up while the session or profile loads. A missing profile row or failed profile query shows an error view with "Try again" and "Sign out".
+- Onboarding screens: role choice (step 1/2), consents (step 2/2), placeholder terms and privacy screens marked as draft (texts in i18n under `legal`). The role is written only by the RPC `complete_onboarding` (`features/onboarding/api.ts`); `LEGAL_VERSION = '0.1-draft'`.
+- Double submit is blocked by a synchronous lock plus the disabled loading button.
+- Home shows the role label (`home-role`).
+- Profile data layer: `getMyProfile` / `useMyProfile` (replace `getProfile` / `useProfile`), one query key.
+- UI primitives: `SelectableCard`, `Checkbox`, `StepIndicator`.
+- i18n: onboarding, legal, profile error and home role keys (pl, en).
+- `types/database.ts` regenerated after the migration (`profiles.role`, `app_role`, `complete_onboarding`).
+- Tests: `resolveArea`, route params, error mapping, role and consents screens, route guard for onboarding and profile error (63 tests in total). Maestro: `onboarding.yaml` added, `auth-register-login.yaml` extended with onboarding.
+- Deferred: manual checklist in Expo Go and the Maestro runs.
+
 ### Iteration 1: foundation, registration, login, session (done, 2026-12-08)
 - Expo SDK 58 project created from the tabs template; template demo screens, `Themed` helpers, fonts and the web HTML shell removed. Light mode only.
 - App config: name Staffo, slug and scheme `staffo`, bundle identifier and Android package `com.ashmedi.staffo`.
