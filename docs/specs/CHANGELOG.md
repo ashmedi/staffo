@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Iteration 7.1: contact channels (implemented 2026-12-09, manual check pending)
+- Every contact card (worker's accepted view, employer's accepted rows) offers Call (`tel:`), WhatsApp (`https://wa.me/<digits>`), SMS (`sms:`) and Copy, two per row. A malformed number hides Call, WhatsApp and SMS and keeps Copy. A failure to open shows `invitations.contact.openFailed`; a failed copy shows `copyFailed`.
+- New shared `ContactActions` and pure helpers `telUrl`, `smsUrl`, `whatsappUrl` (valid E.164 only, built at press time, numbers never logged). No pre-filled text, no installed-app detection, no chat.
+- Tests: helpers, `ContactActions`, `ContactCard`, worker and employer views. Maestro: `worker-respond.yaml` and `employer-sees-contact.yaml` check that the WhatsApp and SMS buttons are visible.
+- Deferred: the manual checklist on a physical phone.
+
 ### Iteration 7: worker invitations and contacts (implemented 2026-12-09, manual check pending)
 - Worker home: "Zaproszenia" section with a count of pending (not expired) invitations and an "Oczekujące | Historia" switch (pending by soonest expiry, history newest first). Rows show company, position, time, venue, and expiry (pending) or status (history). Refetches on focus, pull-to-refresh and when the app returns to the foreground. Loading, error and empty states.
 - Invitation details (`invitations/[id]`, worker only): company, position, cooperation, time (no end for permanent work), rate, venue with address, expiry. No phone before acceptance. "Akceptuję" asks for confirmation ("Pracodawca zobaczy Twój numer telefonu."), "Odrzucam" has no dialog; both are final. After accepting: the accepted view with the employer's contact people (name, phone), "Zadzwoń" (dialer) and "Kopiuj" (clipboard). Declined, withdrawn, expired and cancelled show a banner and no actions or contact. Not found for a missing or foreign invitation.

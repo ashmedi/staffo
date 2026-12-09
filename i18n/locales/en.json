@@ -492,11 +492,16 @@
       "call": "Call",
       "copy": "Copy",
       "copied": "Copied",
-      "callFailed": "Could not open the dialer. Copy the number and call manually.",
       "callLabel": "Call {{name}}",
       "copyLabel": "Copy the number of {{name}}",
       "none": "No contact details.",
-      "loadError": "Could not load the contact details."
+      "loadError": "Could not load the contact details.",
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "openFailed": "Could not open the app. You can copy the number.",
+      "copyFailed": "Could not copy the number.",
+      "whatsappLabel": "Message on WhatsApp: {{name}}",
+      "smsLabel": "Send an SMS to {{name}}"
     },
     "employer": {
       "accepted": "Accepted: {{count}} of {{total}}"

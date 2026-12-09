@@ -43,4 +43,8 @@ env:
       id: contact-phone-.*
 - assertVisible:
     id: contact-phone-.*
+- assertVisible:
+    id: contact-whatsapp-.*
+- assertVisible:
+    id: contact-sms-.*
 - assertVisible: "Zaakceptowało: [1-9].*|Accepted: [1-9].*"

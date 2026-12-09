@@ -50,7 +50,7 @@ env:
     id: invitation-accept
 - tapOn: "Potwierdź|Confirm"
 
-# Accepted view: the employer's contact
+# Accepted view: the employer's contact. WhatsApp and SMS are only checked, not tapped (they leave the app).
 - extendedWaitUntil:
     visible:
       id: contact-phone-0
@@ -60,6 +60,10 @@ env:
     text: Zaakceptowano|Accepted
 - assertVisible:
     id: contact-call-0
+- assertVisible:
+    id: contact-whatsapp-0
+- assertVisible:
+    id: contact-sms-0
 - assertVisible:
     id: contact-copy-0
 - tapOn:

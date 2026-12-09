@@ -146,13 +146,14 @@ describe('RequestDetails', () => {
     expect(screen.getByTestId('invitations-accepted-count')).toHaveTextContent(/Zaakceptowało: 1 z 2/);
   });
 
-  it('shows the worker\'s first name and phone on an accepted row, with Call and Copy', async () => {
+  it('shows the worker\'s first name and phone on an accepted row, with Call, WhatsApp, SMS and Copy', async () => {
     mockInvitations = [invitation({ match_id: 'a1', status: 'accepted' }), invitation({ match_id: 'p1' })];
     mockContacts = [{ match_id: 'a1', worker_id: 'w1', first_name: 'Michał', phone: '+48500100200' }];
     await renderDetails(ID);
     expect(screen.getByTestId('contact-phone-a1')).toHaveTextContent('+48500100200');
-    expect(screen.getByTestId('contact-call-a1')).toBeOnTheScreen();
-    expect(screen.getByTestId('contact-copy-a1')).toBeOnTheScreen();
+    for (const name of ['call', 'whatsapp', 'sms', 'copy']) {
+      expect(screen.getByTestId(`contact-${name}-a1`)).toBeOnTheScreen();
+    }
     // Pending rows show no phone.
     expect(screen.queryByTestId('contact-phone-p1')).toBeNull();
   });

@@ -492,11 +492,16 @@
       "call": "Zadzwoń",
       "copy": "Kopiuj",
       "copied": "Skopiowano",
-      "callFailed": "Nie udało się otworzyć połączenia. Skopiuj numer i zadzwoń ręcznie.",
       "callLabel": "Zadzwoń: {{name}}",
       "copyLabel": "Skopiuj numer: {{name}}",
       "none": "Brak danych kontaktowych.",
-      "loadError": "Nie udało się pobrać danych kontaktowych."
+      "loadError": "Nie udało się pobrać danych kontaktowych.",
+      "whatsapp": "WhatsApp",
+      "sms": "SMS",
+      "openFailed": "Nie udało się otworzyć aplikacji. Numer możesz skopiować.",
+      "copyFailed": "Nie udało się skopiować numeru.",
+      "whatsappLabel": "Napisz na WhatsApp: {{name}}",
+      "smsLabel": "Napisz SMS: {{name}}"
     },
     "employer": {
       "accepted": "Zaakceptowało: {{count}} z {{total}}"

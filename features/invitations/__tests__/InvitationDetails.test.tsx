@@ -128,8 +128,11 @@ describe('InvitationDetails', () => {
     expect(screen.getByTestId('invitation-schedule')).toBeOnTheScreen();
     expect(screen.getByTestId('contact-phone-0')).toHaveTextContent('+48500100200');
     expect(screen.getByTestId('contact-phone-1')).toHaveTextContent('+48600200300');
-    expect(screen.getByTestId('contact-call-0')).toBeOnTheScreen();
-    expect(screen.getByTestId('contact-copy-0')).toBeOnTheScreen();
+    for (const index of [0, 1]) {
+      for (const name of ['call', 'whatsapp', 'sms', 'copy']) {
+        expect(screen.getByTestId(`contact-${name}-${index}`)).toBeOnTheScreen();
+      }
+    }
     expect(screen.queryByTestId('invitation-accept')).toBeNull();
     expect(screen.queryByTestId('invitation-decline')).toBeNull();
   });
