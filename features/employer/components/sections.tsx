@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -6,16 +6,37 @@ import { View } from 'react-native';
 import { Text, TextField } from '@/components/ui';
 import { CityPicker } from '@/features/catalog/components/CityPicker';
 
-import type { CompanyFormValues } from '../schemas';
+import { companyFormSchema, type CompanyFormValues } from '../schemas';
 import { errorKey } from './fieldError';
 
 type FieldName = keyof CompanyFormValues;
 
+/**
+ * Error text of a field. A stored client error is shown only while the current value is still
+ * invalid (the async resolver can resolve out of order and leave a stale one behind). Server
+ * errors are dropped as soon as the user edits the field.
+ */
 function useFieldError() {
   const { t } = useTranslation();
-  const { formState } = useFormContext<CompanyFormValues>();
+  const { formState, watch, clearErrors } = useFormContext<CompanyFormValues>();
+  const { errors } = formState;
+
+  useEffect(() => {
+    const subscription = watch((_values, { name, type }) => {
+      if (name && type === 'change' && errors[name]?.type === 'server') clearErrors(name);
+    });
+    return () => subscription.unsubscribe();
+  }, [watch, clearErrors, errors]);
+
+  const live = companyFormSchema.safeParse(watch());
+  const liveInvalid = (name: FieldName) =>
+    !live.success && live.error.issues.some((issue) => issue.path[0] === name);
+
   return (name: FieldName) => {
-    const key = errorKey(formState.errors[name]);
+    const error = errors[name];
+    if (!error) return undefined;
+    if (error.type !== 'server' && !liveInvalid(name)) return undefined;
+    const key = errorKey(error);
     return key ? t(key) : undefined;
   };
 }
