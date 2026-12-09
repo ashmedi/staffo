@@ -1,0 +1,64 @@
+# The four worker setup steps (spec 03). Starts on step 1, ends when worker home is shown.
+appId: ${APP_ID}
+---
+# Step 1: positions and experience
+- extendedWaitUntil:
+    visible:
+      id: position-chip-waiter
+    timeout: 15000
+- tapOn:
+    id: position-chip-waiter
+- tapOn:
+    id: experience-1to2y
+- tapOn:
+    id: wizard-next
+
+# Step 2: area
+- extendedWaitUntil:
+    visible:
+      id: distance-15
+    timeout: 15000
+- tapOn:
+    id: distance-25
+- tapOn:
+    id: rate-input
+- inputText: "35"
+- hideKeyboard
+- tapOn:
+    id: wizard-next
+
+# Step 3: availability (side jobs with two weekdays)
+- extendedWaitUntil:
+    visible:
+      id: status-side_jobs
+    timeout: 15000
+- tapOn:
+    id: status-side_jobs
+- tapOn:
+    id: weekday-5
+- tapOn:
+    id: weekday-6
+- tapOn:
+    id: wizard-next
+
+# Step 4: contact
+- extendedWaitUntil:
+    visible:
+      id: phone-input
+    timeout: 15000
+- tapOn:
+    id: phone-input
+- eraseText: 10
+- inputText: "+48500100200"
+- tapOn:
+    id: bio-input
+- inputText: Maestro test profile
+- hideKeyboard
+- tapOn:
+    id: wizard-finish
+
+# Worker home
+- extendedWaitUntil:
+    visible:
+      id: worker-summary
+    timeout: 15000

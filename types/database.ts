@@ -22,7 +22,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "companies": {
+            "cities": {
+                  Row: {
+                    "id": number,"is_active": boolean,"location": unknown,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: never,"is_active"?: boolean,"location": unknown,"name": string
+                  }
+                  Update: {
+                    "id"?: never,"is_active"?: boolean,"location"?: unknown,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"companies": {
                   Row: {
                     "created_at": string,"id": string,"industry_id": number | null,"name": string,"tax_id": string | null,"verified_at": string | null
                   }
@@ -308,17 +322,23 @@ isOneToOne: false
                   ]
                 },"worker_profiles": {
                   Row: {
-                    "attributes": NonNullable<Json>,"availability_confirmed_at": string,"available_from": string | null,"bio": string | null,"city": string,"is_visible": boolean,"location": unknown,"max_distance_km": number,"rate_min": number | null,"status": Database["public"]['Enums']["availability_status"],"user_id": string
+                    "attributes": NonNullable<Json>,"availability_confirmed_at": string,"available_from": string | null,"bio": string | null,"city": string,"city_id": number | null,"is_visible": boolean,"location": unknown,"max_distance_km": number,"rate_min": number | null,"status": Database["public"]['Enums']["availability_status"],"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "attributes"?: NonNullable<Json>,"availability_confirmed_at"?: string,"available_from"?: string | null,"bio"?: string | null,"city": string,"is_visible"?: boolean,"location"?: unknown,"max_distance_km"?: number,"rate_min"?: number | null,"status"?: Database["public"]['Enums']["availability_status"],"user_id": string
+                    "attributes"?: NonNullable<Json>,"availability_confirmed_at"?: string,"available_from"?: string | null,"bio"?: string | null,"city": string,"city_id"?: number | null,"is_visible"?: boolean,"location"?: unknown,"max_distance_km"?: number,"rate_min"?: number | null,"status"?: Database["public"]['Enums']["availability_status"],"user_id": string
                   }
                   Update: {
-                    "attributes"?: NonNullable<Json>,"availability_confirmed_at"?: string,"available_from"?: string | null,"bio"?: string | null,"city"?: string,"is_visible"?: boolean,"location"?: unknown,"max_distance_km"?: number,"rate_min"?: number | null,"status"?: Database["public"]['Enums']["availability_status"],"user_id"?: string
+                    "attributes"?: NonNullable<Json>,"availability_confirmed_at"?: string,"available_from"?: string | null,"bio"?: string | null,"city"?: string,"city_id"?: number | null,"is_visible"?: boolean,"location"?: unknown,"max_distance_km"?: number,"rate_min"?: number | null,"status"?: Database["public"]['Enums']["availability_status"],"user_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "worker_profiles_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "worker_profiles_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: true
@@ -358,6 +378,9 @@ isOneToOne: false
 "complete_onboarding":
 { Args: { "p_legal_version": string,"p_role": Database["public"]['Enums']["app_role"] }; Returns: undefined
                            },
+"confirm_availability":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "create_company":
 { Args: { "p_name": string,"p_tax_id"?: string }; Returns: string
                            },
@@ -366,11 +389,17 @@ isOneToOne: false
               "first_name": string,"phone": string,"user_id": string
             }[]
                            },
+"get_my_worker_profile":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "invite_worker":
 { Args: { "p_request": string,"p_worker": string }; Returns: string
                            },
 "respond_match":
 { Args: { "p_accept": boolean,"p_match": string }; Returns: undefined
+                           },
+"save_worker_profile":
+{ Args: { "p_available_from": string,"p_bio": string,"p_city_id": number,"p_max_distance_km": number,"p_phone": string,"p_positions": Json,"p_rate_min": number,"p_status": Database["public"]['Enums']["availability_status"],"p_weekdays": (number)[] }; Returns: undefined
                            },
 "search_workers":
 { Args: { "p_request": string }; Returns: {

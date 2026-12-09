@@ -56,12 +56,9 @@ env:
     id: consent-adult
 - tapOn:
     id: consent-finish
+- runFlow: subflows/worker-wizard.yaml
 
 # Home
-- extendedWaitUntil:
-    visible:
-      id: home-greeting
-    timeout: 15000
 - assertVisible:
     id: home-greeting
     text: .*${FIRST_NAME}.*

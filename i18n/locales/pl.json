@@ -155,5 +155,102 @@
         }
       ]
     }
+  },
+  "positions": {
+    "waiter": "Kelner",
+    "cook": "Kucharz",
+    "barman": "Barman",
+    "kitchen_help": "Pomoc kuchenna"
+  },
+  "worker": {
+    "setup": {
+      "next": "Dalej",
+      "finish": "Zakończ",
+      "positions": {
+        "title": "Czym się zajmujesz?",
+        "experience": "Doświadczenie",
+        "empty": "Brak dostępnych stanowisk."
+      },
+      "area": {
+        "title": "Gdzie możesz pracować?",
+        "city": "Miasto",
+        "distance": "Maksymalna odległość",
+        "km": "{{km}} km",
+        "rate": "Minimalna stawka (zł/h), opcjonalnie"
+      },
+      "availability": {
+        "title": "Kiedy możesz pracować?",
+        "from": "Od kiedy",
+        "datePlaceholder": "Wybierz datę",
+        "days": "W jakie dni",
+        "unavailableNote": "Twój profil nie będzie pokazywany firmom."
+      },
+      "contact": {
+        "title": "Jak się z Tobą skontaktować?",
+        "phone": "Numer telefonu",
+        "phoneHelp": "Firma zobaczy numer dopiero po zaakceptowaniu przez Ciebie zaproszenia",
+        "bio": "Kilka słów o sobie (opcjonalnie)"
+      }
+    },
+    "status": {
+      "now": "Dostępny teraz",
+      "from_date": "Dostępny wkrótce",
+      "side_jobs": "Dorywczo",
+      "unavailable": "Niedostępny"
+    },
+    "experience": {
+      "lt6m": "Poniżej 6 mies.",
+      "6to12m": "6-12 mies.",
+      "1to2y": "1-2 lata",
+      "2to5y": "2-5 lat",
+      "5yplus": "Ponad 5 lat"
+    },
+    "weekdays": {
+      "short": {
+        "1": "Pn",
+        "2": "Wt",
+        "3": "Śr",
+        "4": "Cz",
+        "5": "Pt",
+        "6": "So",
+        "7": "Nd"
+      }
+    },
+    "validation": {
+      "positionsRequired": "Wybierz co najmniej jedno stanowisko",
+      "experienceRequired": "Wybierz doświadczenie dla każdego stanowiska",
+      "cityRequired": "Wybierz miasto",
+      "rateInvalid": "Podaj stawkę od 0 do 9999 zł, maksymalnie z dwoma miejscami po przecinku",
+      "statusRequired": "Wybierz swoją dostępność",
+      "dateRequired": "Wybierz datę",
+      "dateOutOfRange": "Data musi być w ciągu najbliższego roku",
+      "weekdaysRequired": "Wybierz co najmniej jeden dzień",
+      "phoneInvalid": "Podaj poprawny numer z numerem kierunkowym, np. +48 500 100 200",
+      "bioTooLong": "Opis może mieć maksymalnie 500 znaków"
+    },
+    "errors": {
+      "invalidPhone": "Numer telefonu jest nieprawidłowy.",
+      "weekdaysRequired": "Wybierz co najmniej jeden dzień.",
+      "dateRequired": "Wybierz datę, od której jesteś dostępny.",
+      "invalidPositions": "Sprawdź wybrane stanowiska i doświadczenie.",
+      "generic": "Nie udało się zapisać profilu. Sprawdź dane i spróbuj ponownie.",
+      "notWorker": "To konto nie jest kontem pracownika."
+    },
+    "home": {
+      "visible": "Widoczny dla firm",
+      "visibleHelp": "Ukrycie profilu nie usuwa żadnych danych.",
+      "visibilityError": "Nie udało się zmienić widoczności. Spróbuj ponownie.",
+      "confirm": "Potwierdź dostępność",
+      "lastConfirmed": "Ostatnio potwierdzono: {{date}}",
+      "edit": "Edytuj profil",
+      "rateNone": "Stawka do ustalenia",
+      "rate": "od {{rate}} zł/h",
+      "distance": "do {{km}} km od centrum",
+      "fromDate": "od {{date}}"
+    },
+    "edit": {
+      "title": "Edytuj profil",
+      "save": "Zapisz"
+    }
   }
 }

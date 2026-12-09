@@ -13,8 +13,9 @@ Flows in this folder drive the real app against a real Supabase backend.
 
 | Flow | What it checks |
 |---|---|
-| `auth-register-login.yaml` | register a unique user, finish onboarding, see home, sign out, sign in, see home |
-| `onboarding.yaml` | register a unique user, choose a role, accept the consents, see home with the role label |
+| `auth-register-login.yaml` | register a unique user, finish onboarding and the worker setup, see home, sign out, sign in, see home |
+| `onboarding.yaml` | register a unique user, choose the employer role, accept the consents, see home with the role label |
+| `worker-setup.yaml` | register, choose worker, accept consents, complete the four setup steps, see the summary, toggle visibility, confirm availability |
 
 ## Run against Expo Go
 

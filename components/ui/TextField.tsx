@@ -15,10 +15,12 @@ export type TextFieldProps = Omit<TextInputProps, 'secureTextEntry' | 'ref'> & {
   error?: string;
   /** Renders a password field with a show/hide toggle. */
   password?: boolean;
+  /** Shows a live "n / max" counter (use with `maxLength` and `multiline`). */
+  counter?: { max: number };
   ref?: Ref<TextFieldHandle>;
 };
 
-export function TextField({ label, helper, error, password = false, testID, ref, ...rest }: TextFieldProps) {
+export function TextField({ label, helper, error, password = false, counter, testID, ref, ...rest }: TextFieldProps) {
   const { t } = useTranslation();
   const [hidden, setHidden] = useState(true);
   const hasError = Boolean(error);
@@ -39,7 +41,9 @@ export function TextField({ label, helper, error, password = false, testID, ref,
           placeholderTextColor={colors['text-muted']}
           secureTextEntry={password && hidden}
           autoCorrect={password ? false : rest.autoCorrect}
-          className="flex-1 px-4 py-3 text-base text-text"
+          className={`flex-1 px-4 py-3 text-base text-text ${rest.multiline ? 'min-h-multiline' : ''}`}
+          textAlignVertical={rest.multiline ? 'top' : undefined}
+          maxLength={counter?.max}
           {...rest}
         />
         {password ? (
@@ -57,6 +61,11 @@ export function TextField({ label, helper, error, password = false, testID, ref,
           </Pressable>
         ) : null}
       </View>
+      {counter ? (
+        <Text variant="caption" className="mt-1 text-right" testID={testID ? `${testID}-counter` : undefined}>
+          {`${String(rest.value ?? '').length} / ${counter.max}`}
+        </Text>
+      ) : null}
       {hasError ? (
         <Text variant="error" className="mt-1" testID={testID ? `${testID}-error` : undefined}>
           {error}

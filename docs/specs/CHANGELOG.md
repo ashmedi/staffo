@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Iteration 3: worker profile and availability (implemented 2026-12-09, manual check pending)
+- Router: new state "worker setup" (`resolveArea` extended; the worker profile is loaded only for the `worker` role). Workers without a profile are sent to `(worker-setup)`; employers never are.
+- Four-step wizard (positions and experience, area, availability, contact) with one React Hook Form instance in the layout; nothing is saved until "Finish", which calls `save_worker_profile`. Server errors are put on the field and the user is taken to its step.
+- Worker home: profile summary card (no phone number), visibility switch (optimistic, rolls back on error; the only direct write), "Confirm availability", edit button. Edit screen at `profile/edit`, prefilled from `get_my_worker_profile`.
+- Data layer: `features/worker` (schemas, mappers, errors, api, hooks), `features/catalog` (cities, positions).
+- UI primitives: `Chip`, `Switch`, `DateField`; `TextField` got a character counter and a multiline height. Theme tokens `info` and `warning` added for the availability colour dots.
+- Libraries added: `@react-native-community/datetimepicker` 9.2.1 (SDK 58 version, config plugin added to `app.json`) and `libphonenumber-js`.
+- `types/database.ts` regenerated after the migration.
+- Tests: mappers, Zod schema, error mapping, `resolveArea` (worker cases), wizard behaviour, routing for worker and employer (112 tests in total). Maestro: `worker-setup.yaml` and the shared `subflows/worker-wizard.yaml`; `auth-register-login.yaml` now runs the wizard and `onboarding.yaml` uses the employer role.
+- Deferred: manual checklist in Expo Go and the Maestro runs.
+
 ### Iteration 2: onboarding, role choice and consents (implemented 2026-12-09, manual check pending)
 - Router has three areas: `(auth)`, `(onboarding)`, `(app)`, decided by the pure function `resolveArea` (`features/auth/resolveArea.ts`). The splash screen stays up while the session or profile loads. A missing profile row or failed profile query shows an error view with "Try again" and "Sign out".
 - Onboarding screens: role choice (step 1/2), consents (step 2/2), placeholder terms and privacy screens marked as draft (texts in i18n under `legal`). The role is written only by the RPC `complete_onboarding` (`features/onboarding/api.ts`); `LEGAL_VERSION = '0.1-draft'`.

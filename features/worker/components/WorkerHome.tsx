@@ -1,0 +1,169 @@
+import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, View } from 'react-native';
+
+import { Button, Logo, Screen, Switch, Text } from '@/components/ui';
+import { useSignOut } from '@/features/auth/hooks';
+import { usePositions } from '@/features/catalog/hooks';
+import { colors } from '@/theme/tokens';
+
+import { mapWorkerError } from '../errors';
+import { useConfirmAvailability, useMyWorkerProfile, useSetVisibility } from '../hooks';
+import { experienceMonthsToKey, fromDateString } from '../mappers';
+import type { WorkerProfileResponse } from '../schemas';
+
+const statusColor = {
+  now: colors.success,
+  from_date: colors.info,
+  side_jobs: colors.warning,
+  unavailable: colors['text-muted'],
+} as const;
+
+export function WorkerHome({ firstName, role }: { firstName: string | undefined; role: 'worker' }) {
+  const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const profile = useMyWorkerProfile();
+  const signOut = useSignOut();
+  const setVisibility = useSetVisibility();
+  const confirm = useConfirmAvailability();
+
+  const data = profile.data;
+  const formatDateTime = (iso: string) =>
+    new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+
+  return (
+    <Screen>
+      <Logo />
+      <Text variant="title" className="mt-6" testID="home-greeting">
+        {firstName ? t('home.greeting', { name: firstName }) : t('home.greetingFallback')}
+      </Text>
+      <Text variant="caption" className="mt-1" testID="home-role">
+        {t(`home.role.${role}`)}
+      </Text>
+
+      {profile.isPending ? (
+        <ActivityIndicator color={colors.primary} className="mt-8" accessibilityLabel={t('common.loading')} />
+      ) : profile.isError || !data ? (
+        <View className="mt-6">
+          <Text variant="error">{t('common.errors.unknown')}</Text>
+          <Button variant="ghost" title={t('common.retry')} onPress={() => void profile.refetch()} className="self-start" />
+        </View>
+      ) : (
+        <>
+          <Summary data={data} />
+
+          <View className="mt-6 flex-row items-center justify-between">
+            <View className="mr-4 flex-1">
+              <Text variant="heading">{t('worker.home.visible')}</Text>
+              <Text variant="caption">{t('worker.home.visibleHelp')}</Text>
+            </View>
+            <Switch
+              testID="visibility-switch"
+              accessibilityLabel={t('worker.home.visible')}
+              value={data.is_visible}
+              onValueChange={(value) => setVisibility.mutate(value)}
+            />
+          </View>
+          {setVisibility.isError ? (
+            <Text variant="error" className="mt-2" testID="visibility-error">
+              {t('worker.home.visibilityError')}
+            </Text>
+          ) : null}
+
+          {data.status !== 'unavailable' ? (
+            <View className="mt-6">
+              <Button
+                testID="confirm-availability"
+                variant="secondary"
+                title={t('worker.home.confirm')}
+                loading={confirm.isPending}
+                onPress={() => confirm.mutate()}
+              />
+              {confirm.isError ? (
+                <Text variant="error" className="mt-2">
+                  {t(mapWorkerError(confirm.error).key)}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
+          <Text variant="caption" className="mt-2" testID="last-confirmed">
+            {t('worker.home.lastConfirmed', { date: formatDateTime(data.availability_confirmed_at) })}
+          </Text>
+
+          <Button
+            testID="edit-profile"
+            title={t('worker.home.edit')}
+            onPress={() => router.push('/profile/edit')}
+            className="mt-6"
+          />
+        </>
+      )}
+
+      {signOut.isError ? (
+        <Text variant="error" className="mt-2">
+          {t('common.errors.unknown')}
+        </Text>
+      ) : null}
+      <Button
+        testID="home-sign-out"
+        variant="ghost"
+        title={t('home.signOut')}
+        loading={signOut.isPending}
+        onPress={() => signOut.mutate()}
+        className="mt-4"
+      />
+    </Screen>
+  );
+
+}
+
+function Summary({ data }: { data: WorkerProfileResponse }) {
+  const { t, i18n } = useTranslation();
+  const positions = usePositions();
+  const positionName = (id: number) => {
+    const p = positions.data?.find((x) => x.id === id);
+    return p ? t(`positions.${p.slug}`, { defaultValue: p.name }) : '…';
+  };
+  const details =
+    data.status === 'from_date' && data.available_from
+      ? t('worker.home.fromDate', {
+          date: fromDateString(data.available_from).toLocaleDateString(i18n.language, { dateStyle: 'long' }),
+        })
+      : data.status === 'side_jobs'
+        ? data.weekdays.map((d) => t(`worker.weekdays.short.${d}`)).join(', ')
+        : null;
+
+  return (
+    <View testID="worker-summary" className="mt-6 rounded-card border border-border bg-surface p-4">
+      <Text variant="heading">{data.city}</Text>
+      <Text variant="caption">{t('worker.home.distance', { km: data.max_distance_km })}</Text>
+
+      <View className="mt-3 flex-row items-center">
+        <View
+          testID={`status-dot-${data.status}`}
+          style={{ backgroundColor: statusColor[data.status] }}
+          className="mr-2 h-3 w-3 rounded-full"
+        />
+        <Text className="font-semibold">{t(`worker.status.${data.status}`)}</Text>
+      </View>
+      {details ? <Text variant="caption">{details}</Text> : null}
+
+      <View className="mt-3">
+        {data.positions.map((p) => (
+          <Text key={p.position_id}>
+            {positionName(p.position_id)} · {t(`worker.experience.${experienceMonthsToKey(p.experience_months)}`)}
+          </Text>
+        ))}
+      </View>
+
+      <Text className="mt-3">
+        {data.rate_min === null ? t('worker.home.rateNone') : t('worker.home.rate', { rate: data.rate_min })}
+      </Text>
+      {data.bio ? (
+        <Text variant="caption" className="mt-3">
+          {data.bio}
+        </Text>
+      ) : null}
+    </View>
+  );
+}

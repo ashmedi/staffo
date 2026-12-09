@@ -1,0 +1,74 @@
+# Register, choose worker, accept consents, complete the four setup steps, see the summary,
+# then toggle visibility and confirm availability (spec 03).
+# Run: see .maestro/README.md
+appId: ${APP_ID}
+env:
+  APP_ID: host.exp.exponent          # Expo Go. Development build: com.ashmedi.staffo
+  APP_URL: exp://127.0.0.1:8081       # Expo Go URL from `npx expo start`. Development build: staffo://
+  EMAIL_DOMAIN: example.com
+  PASSWORD: maestro-pass-123
+  FIRST_NAME: Maestro
+---
+- evalScript: ${output.email = 'maestro+' + Date.now() + '@' + EMAIL_DOMAIN}
+
+- launchApp:
+    clearState: true
+- openLink: ${APP_URL}
+
+- extendedWaitUntil:
+    visible:
+      id: login-submit
+    timeout: 60000
+- tapOn:
+    id: go-to-register
+- tapOn:
+    id: register-first-name
+- inputText: ${FIRST_NAME}
+- tapOn:
+    id: register-email
+- inputText: ${output.email}
+- tapOn:
+    id: register-password
+- inputText: ${PASSWORD}
+- tapOn:
+    id: register-password-repeat
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: register-submit
+
+# Onboarding (spec 02)
+- extendedWaitUntil:
+    visible:
+      id: role-card-worker
+    timeout: 15000
+- tapOn:
+    id: role-card-worker
+- tapOn:
+    id: role-continue
+- tapOn:
+    id: consent-terms
+- tapOn:
+    id: consent-privacy
+- tapOn:
+    id: consent-adult
+- tapOn:
+    id: consent-finish
+
+- runFlow: subflows/worker-wizard.yaml
+
+- assertVisible:
+    id: home-role
+    text: Pracownik|Worker
+- assertVisible:
+    id: worker-summary
+
+# Visibility switch and availability confirmation
+- tapOn:
+    id: visibility-switch
+- tapOn:
+    id: visibility-switch
+- tapOn:
+    id: confirm-availability
+- assertVisible:
+    id: edit-profile

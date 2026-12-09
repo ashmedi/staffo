@@ -6,3 +6,6 @@ export { TextField, type TextFieldHandle, type TextFieldProps } from './TextFiel
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { SelectableCard, type SelectableCardProps } from './SelectableCard';
 export { StepIndicator } from './StepIndicator';
+export { Chip, type ChipProps } from './Chip';
+export { DateField, type DateFieldProps } from './DateField';
+export { Switch, type SwitchProps } from './Switch';

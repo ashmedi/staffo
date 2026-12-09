@@ -10,6 +10,8 @@ const colors = {
   'text-muted': '#6B778C',
   danger: '#DC2626',
   success: '#16A34A',
+  info: '#2563EB',
+  warning: '#D97706',
 };
 
 // 4 pt scale.

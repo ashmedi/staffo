@@ -6,6 +6,7 @@ import { Button, Logo, Screen, Text } from '@/components/ui';
 import { mapAuthError } from '@/features/auth/errors';
 import { useSignOut } from '@/features/auth/hooks';
 import { useMyProfile } from '@/features/profile/hooks';
+import { WorkerHome } from '@/features/worker/components/WorkerHome';
 import { colors } from '@/theme/tokens';
 
 export default function HomeScreen() {
@@ -16,12 +17,16 @@ export default function HomeScreen() {
   const firstName = profile.data?.first_name?.trim();
   const role = profile.data?.role;
 
+
   useEffect(() => {
     if (profile.isSuccess && !firstName) {
       // Expected only if the backend profile trigger did not run. Do not log user data.
       console.warn('[home] Profile row or first_name missing for the signed-in user');
     }
   }, [profile.isSuccess, firstName]);
+
+  // Workers get the profile summary (spec 03); employers keep the placeholder until iteration 4.
+  if (role === 'worker') return <WorkerHome firstName={firstName} role={role} />;
 
   return (
     <Screen scroll={false}>

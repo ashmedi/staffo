@@ -13,7 +13,7 @@ module.exports = {
     borderRadius: { none: '0px', ...px(radius), full: '9999px' },
     fontSize: px(fontSize),
     extend: {
-      minHeight: { touch: `${touchTarget}px` },
+      minHeight: { touch: `${touchTarget}px`, multiline: `${touchTarget * 2.5}px` },
       minWidth: { touch: `${touchTarget}px` },
     },
   },

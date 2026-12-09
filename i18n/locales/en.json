@@ -155,5 +155,102 @@
         }
       ]
     }
+  },
+  "positions": {
+    "waiter": "Waiter",
+    "cook": "Cook",
+    "barman": "Bartender",
+    "kitchen_help": "Kitchen help"
+  },
+  "worker": {
+    "setup": {
+      "next": "Next",
+      "finish": "Finish",
+      "positions": {
+        "title": "What do you do?",
+        "experience": "Experience",
+        "empty": "No positions available."
+      },
+      "area": {
+        "title": "Where can you work?",
+        "city": "City",
+        "distance": "Maximum distance",
+        "km": "{{km}} km",
+        "rate": "Minimum rate (PLN/h), optional"
+      },
+      "availability": {
+        "title": "When can you work?",
+        "from": "Available from",
+        "datePlaceholder": "Choose a date",
+        "days": "On which days",
+        "unavailableNote": "Your profile will not be shown to employers."
+      },
+      "contact": {
+        "title": "How can they reach you?",
+        "phone": "Phone number",
+        "phoneHelp": "An employer sees the number only after you accept their invitation",
+        "bio": "A few words about you (optional)"
+      }
+    },
+    "status": {
+      "now": "Available now",
+      "from_date": "Available soon",
+      "side_jobs": "Side jobs",
+      "unavailable": "Unavailable"
+    },
+    "experience": {
+      "lt6m": "Under 6 months",
+      "6to12m": "6-12 months",
+      "1to2y": "1-2 years",
+      "2to5y": "2-5 years",
+      "5yplus": "Over 5 years"
+    },
+    "weekdays": {
+      "short": {
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat",
+        "7": "Sun"
+      }
+    },
+    "validation": {
+      "positionsRequired": "Choose at least one position",
+      "experienceRequired": "Choose the experience for every position",
+      "cityRequired": "Choose a city",
+      "rateInvalid": "Enter a rate from 0 to 9999 PLN with at most two decimals",
+      "statusRequired": "Choose your availability",
+      "dateRequired": "Choose a date",
+      "dateOutOfRange": "The date must be within the next year",
+      "weekdaysRequired": "Choose at least one day",
+      "phoneInvalid": "Enter a valid number with the country code, e.g. +48 500 100 200",
+      "bioTooLong": "The description can have at most 500 characters"
+    },
+    "errors": {
+      "invalidPhone": "The phone number is not valid.",
+      "weekdaysRequired": "Choose at least one day.",
+      "dateRequired": "Choose the date you are available from.",
+      "invalidPositions": "Check the selected positions and experience.",
+      "generic": "Could not save your profile. Check the details and try again.",
+      "notWorker": "This account is not a worker account."
+    },
+    "home": {
+      "visible": "Visible to employers",
+      "visibleHelp": "Hiding your profile does not delete any data.",
+      "visibilityError": "Could not change visibility. Please try again.",
+      "confirm": "Confirm availability",
+      "lastConfirmed": "Last confirmed: {{date}}",
+      "edit": "Edit profile",
+      "rateNone": "Rate not specified",
+      "rate": "from {{rate}} PLN/h",
+      "distance": "up to {{km}} km from the centre",
+      "fromDate": "from {{date}}"
+    },
+    "edit": {
+      "title": "Edit profile",
+      "save": "Save"
+    }
   }
 }
