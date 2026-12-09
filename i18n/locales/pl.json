@@ -81,9 +81,11 @@
     "consents": {
       "title": "Jeszcze chwila",
       "subtitle": "Potrzebujemy Twoich zgód, aby założyć konto.",
-      "terms": "Akceptuję <link>Regulamin</link>",
-      "privacy": "Zapoznałem(-am) się z <link>Polityką prywatności</link>",
-      "adult": "Mam ukończone 18 lat"
+      "terms": "Akceptuję Regulamin",
+      "privacy": "Zapoznałem(-am) się z Polityką prywatności",
+      "adult": "Mam ukończone 18 lat",
+      "readTerms": "Przeczytaj Regulamin",
+      "readPrivacy": "Przeczytaj Politykę prywatności"
     },
     "finish": "Zakończ"
   },

@@ -1,10 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Button, Checkbox, Screen, StepIndicator, Text } from '@/components/ui';
-import { colors } from '@/theme/tokens';
 
 import { mapOnboardingError, onboardingErrorKey } from '../errors';
 import { useCompleteOnboarding } from '../hooks';
@@ -40,19 +39,33 @@ export function ConsentsStep({ role }: { role: Role }) {
         {t('onboarding.consents.subtitle')}
       </Text>
       <View className="flex-1">
-        <ConsentCheckbox
-          i18nKey="onboarding.consents.terms"
+        <Checkbox
           testID="consent-terms"
+          label={t('onboarding.consents.terms')}
+          accessibilityLabel={t('onboarding.consents.terms')}
           checked={terms}
           onCheckedChange={setTerms}
-          onOpen={() => openDoc('terms')}
         />
-        <ConsentCheckbox
-          i18nKey="onboarding.consents.privacy"
+        <Button
+          testID="consent-terms-link"
+          variant="ghost"
+          title={t('onboarding.consents.readTerms')}
+          onPress={() => openDoc('terms')}
+          className="mb-2 self-start"
+        />
+        <Checkbox
           testID="consent-privacy"
+          label={t('onboarding.consents.privacy')}
+          accessibilityLabel={t('onboarding.consents.privacy')}
           checked={privacy}
           onCheckedChange={setPrivacy}
-          onOpen={() => openDoc('privacy')}
+        />
+        <Button
+          testID="consent-privacy-link"
+          variant="ghost"
+          title={t('onboarding.consents.readPrivacy')}
+          onPress={() => openDoc('privacy')}
+          className="mb-2 self-start"
         />
         <Checkbox
           testID="consent-adult"
@@ -88,43 +101,3 @@ export function ConsentsStep({ role }: { role: Role }) {
   );
 }
 
-/** Checkbox whose label contains a tappable link, marked with <link>…</link> in the translation. */
-function ConsentCheckbox({
-  i18nKey,
-  testID,
-  checked,
-  onCheckedChange,
-  onOpen,
-}: {
-  i18nKey: 'onboarding.consents.terms' | 'onboarding.consents.privacy';
-  testID: string;
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-  onOpen: () => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <Checkbox
-      testID={testID}
-      accessibilityLabel={t(i18nKey).replace(/<\/?link>/g, '')}
-      label={
-        <Trans
-          i18nKey={i18nKey}
-          components={{
-            link: (
-              <Text
-                testID={`${testID}-link`}
-                accessibilityRole="link"
-                onPress={onOpen}
-                // Explicit style: NativeWind classes may not reach text nested inside a Text.
-                style={{ color: colors.primary, fontWeight: '600', textDecorationLine: 'underline' }}
-              />
-            ),
-          }}
-        />
-      }
-      checked={checked}
-      onCheckedChange={onCheckedChange}
-    />
-  );
-}

@@ -81,9 +81,11 @@
     "consents": {
       "title": "Almost there",
       "subtitle": "We need your consent to create the account.",
-      "terms": "I accept the <link>Terms of Service</link>",
-      "privacy": "I have read the <link>Privacy Policy</link>",
-      "adult": "I am at least 18 years old"
+      "terms": "I accept the Terms of Service",
+      "privacy": "I have read the Privacy Policy",
+      "adult": "I am at least 18 years old",
+      "readTerms": "Read the Terms of Service",
+      "readPrivacy": "Read the Privacy Policy"
     },
     "finish": "Finish"
   },
