@@ -40,3 +40,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Firebase service-account key (secret; upload to EAS credentials)
+firebase-service-account.json
