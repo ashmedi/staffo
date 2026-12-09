@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Iteration 8: push notifications (implemented 2026-12-09, manual check pending)
+- Android only (iOS and emulators are skipped without error). New `features/push`: `api` (RPCs `register_push_token`, `unregister_push_token`, `set_push_enabled`, select of `profiles.push_enabled`), `registration` (the only module touching `expo-notifications`: channel `default`, permission, token with the EAS `projectId`, foreground banner), `navigation` (`notificationTarget`, query invalidation), `hooks`, `unregister`, `PushController`.
+- Permission prompt: a full screen shown once after onboarding (worker: profile saved; employer: company registered, also while awaiting verification) and once at the next start for existing users. "Nie teraz" is remembered per user in local storage. Implemented as a root-level gate: area `notifications` with route group `app/(notifications)/prompt`, shown before the normal area.
+- Token registered at every start when permission is already granted and the switch is on (never prompts at start-up); re-registered when the device token changes; errors are logged by code only. Sign-out removes this device's token first (best effort, 3 s timeout).
+- Settings screen `(app)/settings` (gear next to the logo on both homes): "Powiadomienia" switch with rollback on error, system permission request, and the blocked hint with "Otwórz ustawienia".
+- Foreground push shows a banner and invalidates invitation and request queries; a tap opens `/invitations/<match_id>` (worker) or `/requests/<request_id>` (employer) for a running or closed app; wrong role or malformed ids open home.
+- Types regenerated (`push_enabled`, the three RPCs). `tsconfig.json` and `eslint.config.js` now exclude `backend/` (the Deno Edge Function is not app code). `jest.setup.ts` mocks `expo-notifications` and `expo-device` globally.
+- Tests: target mapping, query invalidation, registration rules, prompt, settings, sign-out order, controller, unregister timeout (455 tests in total).
+- Deferred: the manual checklist on an Android development build with hosted Supabase (spec section 10); the Expo token temporary log from stage 1 was not added (use the Expo tool with a token from a debug session if needed).
+
 ### Iteration 7.1: contact channels (implemented 2026-12-09, manual check pending)
 - Every contact card (worker's accepted view, employer's accepted rows) offers Call (`tel:`), WhatsApp (`https://wa.me/<digits>`), SMS (`sms:`) and Copy, two per row. A malformed number hides Call, WhatsApp and SMS and keeps Copy. A failure to open shows `invitations.contact.openFailed`; a failed copy shows `copyFailed`.
 - New shared `ContactActions` and pure helpers `telUrl`, `smsUrl`, `whatsappUrl` (valid E.164 only, built at press time, numbers never logged). No pre-filled text, no installed-app detection, no chat.

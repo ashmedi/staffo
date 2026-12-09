@@ -515,5 +515,20 @@
       "notFound": "Invitation not found.",
       "contactUnavailable": "The contact details are no longer available."
     }
+  },
+  "notifications": {
+    "prompt": {
+      "title": "Never miss an invitation",
+      "body": "We will tell you when someone invites you or answers an invitation.",
+      "enable": "Turn on notifications",
+      "later": "Not now"
+    },
+    "settings": {
+      "title": "Settings",
+      "switch": "Notifications",
+      "blocked": "Notifications are turned off in your phone settings.",
+      "openSettings": "Open settings",
+      "unavailable": "Notifications are not available in Expo Go, on an emulator or on iPhone. They work in a development build on an Android phone."
+    }
   }
 }

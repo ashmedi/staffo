@@ -60,7 +60,7 @@ Backend items that iterations depend on are listed in each spec under **Backend 
 | 6 | Employer: search workers and send invitations | `06-...` | `search_workers` finished and tested | implemented, manual check pending |
 | 7 | Worker: invitations inbox, accept or decline; contacts after match | `07-...` | `respond_match`, `get_match_contacts` | implemented, manual check pending |
 | 7.1 | Contact channels: WhatsApp and SMS next to Call and Copy | `07.1-contact-channels.md` | none | implemented, manual check pending |
-| 8 | Push notifications (needs a development build) | `08-...` | Edge Function and webhook for push | not written |
+| 8 | Push notifications (needs a development build) | `08-push-notifications.md` | migration `20261209120001`, Edge Function `push` and webhook | implemented, manual check pending |
 
 Order and content may change. Each spec is written only after the previous iteration is tested.
 

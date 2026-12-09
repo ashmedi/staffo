@@ -4,6 +4,7 @@ import { ActivityIndicator, RefreshControl, View } from 'react-native';
 
 import { Button, Logo, Screen, Text } from '@/components/ui';
 import { useSignOut } from '@/features/auth/hooks';
+import { SettingsButton } from '@/features/push/components/SettingsButton';
 import { colors } from '@/theme/tokens';
 
 import { RequestsSection } from '@/features/requests/components/RequestsSection';
@@ -31,7 +32,12 @@ export function EmployerHome({ firstName, role }: { firstName: string | undefine
         />
       }
     >
-      <Logo />
+      <View>
+        <Logo />
+        <View className="absolute right-0 top-0">
+          <SettingsButton />
+        </View>
+      </View>
       <Text variant="title" className="mt-6" testID="home-greeting">
         {firstName ? t('home.greeting', { name: firstName }) : t('home.greetingFallback')}
       </Text>

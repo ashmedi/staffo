@@ -168,6 +168,26 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     }
                   ]
+                },"notifications": {
+                  Row: {
+                    "created_at": string,"data": NonNullable<Json>,"error": string | null,"id": string,"kind": string,"sent_at": string | null,"status": string,"ticket_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"data"?: NonNullable<Json>,"error"?: string | null,"id"?: string,"kind": string,"sent_at"?: string | null,"status"?: string,"ticket_id"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"data"?: NonNullable<Json>,"error"?: string | null,"id"?: string,"kind"?: string,"sent_at"?: string | null,"status"?: string,"ticket_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"positions": {
                   Row: {
                     "id": number,"industry_id": number,"name": string,"slug": string
@@ -210,28 +230,28 @@ isOneToOne: true
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"created_at": string,"first_name": string,"id": string,"role": Database["public"]['Enums']["app_role"] | null
+                    "avatar_path": string | null,"created_at": string,"first_name": string,"id": string,"push_enabled": boolean,"role": Database["public"]['Enums']["app_role"] | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"created_at"?: string,"first_name": string,"id": string,"role"?: Database["public"]['Enums']["app_role"] | null
+                    "avatar_path"?: string | null,"created_at"?: string,"first_name": string,"id": string,"push_enabled"?: boolean,"role"?: Database["public"]['Enums']["app_role"] | null
                   }
                   Update: {
-                    "avatar_path"?: string | null,"created_at"?: string,"first_name"?: string,"id"?: string,"role"?: Database["public"]['Enums']["app_role"] | null
+                    "avatar_path"?: string | null,"created_at"?: string,"first_name"?: string,"id"?: string,"push_enabled"?: boolean,"role"?: Database["public"]['Enums']["app_role"] | null
                   }
                   Relationships: [
                     
                   ]
                 },"push_tokens": {
                   Row: {
-                    "platform": string,"token": string,"user_id": string
+                    "created_at": string,"last_seen_at": string,"platform": string,"token": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "platform": string,"token": string,"user_id": string
+                    "created_at"?: string,"last_seen_at"?: string,"platform": string,"token": string,"user_id": string
                   }
                   Update: {
-                    "platform"?: string,"token"?: string,"user_id"?: string
+                    "created_at"?: string,"last_seen_at"?: string,"platform"?: string,"token"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -432,6 +452,9 @@ isOneToOne: false
 "register_company":
 { Args: { "p_address": string,"p_city_id": number,"p_location_name": string,"p_name": string,"p_phone": string,"p_tax_id": string }; Returns: string
                            },
+"register_push_token":
+{ Args: { "p_platform": string,"p_token": string }; Returns: undefined
+                           },
 "respond_match":
 { Args: { "p_accept": boolean,"p_match": string }; Returns: undefined
                            },
@@ -440,6 +463,12 @@ isOneToOne: false
                            },
 "search_workers":
 { Args: { "p_request": string }; Returns: Json
+                           },
+"set_push_enabled":
+{ Args: { "p_enabled": boolean }; Returns: undefined
+                           },
+"unregister_push_token":
+{ Args: { "p_token": string }; Returns: undefined
                            },
 "update_my_company":
 { Args: { "p_address": string,"p_city_id": number,"p_location_id": string,"p_location_name": string,"p_name": string,"p_phone": string,"p_tax_id": string }; Returns: undefined

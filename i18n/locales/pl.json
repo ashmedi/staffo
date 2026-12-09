@@ -515,5 +515,20 @@
       "notFound": "Nie znaleziono zaproszenia.",
       "contactUnavailable": "Dane kontaktowe nie są już dostępne."
     }
+  },
+  "notifications": {
+    "prompt": {
+      "title": "Nie przegap zaproszeń",
+      "body": "Powiadomimy Cię, gdy ktoś Cię zaprosi lub odpowie na zaproszenie.",
+      "enable": "Włącz powiadomienia",
+      "later": "Nie teraz"
+    },
+    "settings": {
+      "title": "Ustawienia",
+      "switch": "Powiadomienia",
+      "blocked": "Powiadomienia są wyłączone w ustawieniach telefonu.",
+      "openSettings": "Otwórz ustawienia",
+      "unavailable": "Powiadomienia są niedostępne w Expo Go, na emulatorze i na iPhonie. Działają w aplikacji deweloperskiej na telefonie z Androidem."
+    }
   }
 }

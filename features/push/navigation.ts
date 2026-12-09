@@ -1,0 +1,51 @@
+import type { Href } from 'expo-router';
+import type { QueryClient } from '@tanstack/react-query';
+
+import { invitationKey, invitationsKey as myInvitationsKey, matchContactsKey } from '@/features/invitations/hooks';
+import { contactsKey, invitationsKey as requestInvitationsKey, workersKey } from '@/features/matching/hooks';
+import { requestKey, requestsKey } from '@/features/requests/hooks';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const WORKER_KINDS = ['invitation_received', 'invitation_withdrawn', 'request_cancelled'];
+const EMPLOYER_KINDS = ['invitation_accepted', 'invitation_declined'];
+
+const uuid = (value: unknown): string | null => (typeof value === 'string' && UUID.test(value) ? value : null);
+
+/** Spec 08, section 5.6. `null` means "open home". */
+export function notificationTarget(data: unknown, role: string | null | undefined): Href | null {
+  if (typeof data !== 'object' || data === null) return null;
+  const { kind, match_id, request_id } = data as Record<string, unknown>;
+
+  if (role === 'worker' && typeof kind === 'string' && WORKER_KINDS.includes(kind)) {
+    const id = uuid(match_id);
+    return id ? `/invitations/${id}` : null;
+  }
+  if (role === 'employer' && typeof kind === 'string' && EMPLOYER_KINDS.includes(kind)) {
+    const id = uuid(request_id);
+    return id ? `/requests/${id}` : null;
+  }
+  return null;
+}
+
+/** A push arrived while the app is open: refresh everything it can have changed. */
+export function invalidateForNotification(queryClient: QueryClient, data: unknown): void {
+  const { match_id, request_id } = (typeof data === 'object' && data !== null ? data : {}) as Record<string, unknown>;
+  const matchId = uuid(match_id);
+  const requestId = uuid(request_id);
+
+  void queryClient.invalidateQueries({ queryKey: myInvitationsKey });
+  void queryClient.invalidateQueries({ queryKey: requestsKey });
+  if (matchId) {
+    void queryClient.invalidateQueries({ queryKey: invitationKey(matchId) });
+    void queryClient.invalidateQueries({ queryKey: matchContactsKey(matchId) });
+  }
+  if (requestId) {
+    void queryClient.invalidateQueries({ queryKey: requestKey(requestId) });
+    void queryClient.invalidateQueries({
+      queryKey: requestInvitationsKey(requestId),
+    });
+    void queryClient.invalidateQueries({ queryKey: contactsKey(requestId) });
+    void queryClient.invalidateQueries({ queryKey: workersKey(requestId) });
+  }
+}

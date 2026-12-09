@@ -13,6 +13,9 @@ import { resolveArea } from '@/features/auth/resolveArea';
 import { ProfileErrorView } from '@/features/profile/components/ProfileErrorView';
 import { useMyCompany } from '@/features/employer/hooks';
 import { useMyProfile } from '@/features/profile/hooks';
+import { PushController } from '@/features/push/components/PushController';
+import { usePushPrompt } from '@/features/push/hooks';
+import { initPush } from '@/features/push/setup';
 import { useMyWorkerProfile } from '@/features/worker/hooks';
 // Importing i18n also initialises it.
 import i18n, { resolveLanguage } from '@/i18n';
@@ -23,6 +26,7 @@ export { ErrorBoundary } from 'expo-router';
 // Keep the native splash screen until the stored session has been read,
 // so signed-in users never see a flash of the login screen.
 void SplashScreen.preventAutoHideAsync();
+initPush();
 
 export default function RootLayout() {
   return (
@@ -45,7 +49,7 @@ function RootNavigator() {
   // The company is loaded only for employers.
   const isEmployer = profile.data?.role === 'employer';
   const company = useMyCompany({ enabled: isEmployer });
-  const area = isLoading
+  const baseArea = isLoading
     ? 'loading'
     : resolveArea(
         session,
@@ -53,6 +57,11 @@ function RootNavigator() {
         { isPending: workerProfile.isPending, isError: workerProfile.isError, data: workerProfile.data },
         { isPending: company.isPending, isError: company.isError, data: company.data },
       );
+
+  // Once, after onboarding (worker profile saved, company registered), the notification prompt comes first.
+  const promptCandidate = baseArea === 'app' || baseArea === 'awaiting-verification';
+  const prompt = usePushPrompt({ enabled: promptCandidate });
+  const area = prompt.isChecking ? 'loading' : promptCandidate && prompt.needed ? 'notifications' : baseArea;
 
   // The splash screen doubles as the neutral loading view (session and profile).
   useEffect(() => {
@@ -74,26 +83,36 @@ function RootNavigator() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={area === 'app'}>
-        <Stack.Screen name="(app)" />
-      </Stack.Protected>
-      <Stack.Protected guard={area === 'onboarding'}>
-        <Stack.Screen name="(onboarding)" />
-      </Stack.Protected>
-      <Stack.Protected guard={area === 'worker-setup'}>
-        <Stack.Screen name="(worker-setup)" />
-      </Stack.Protected>
-      <Stack.Protected guard={area === 'employer-setup'}>
-        <Stack.Screen name="(employer-setup)" />
-      </Stack.Protected>
-      <Stack.Protected guard={area === 'awaiting-verification'}>
-        <Stack.Screen name="(awaiting-verification)" />
-      </Stack.Protected>
-      <Stack.Protected guard={area === 'auth'}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-    </Stack>
+    <>
+      <PushController
+        ready={area === 'app'}
+        signedIn={promptCandidate && area !== 'notifications'}
+        role={profile.data?.role}
+      />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Protected guard={area === 'notifications'}>
+          <Stack.Screen name="(notifications)" />
+        </Stack.Protected>
+        <Stack.Protected guard={area === 'app'}>
+          <Stack.Screen name="(app)" />
+        </Stack.Protected>
+        <Stack.Protected guard={area === 'onboarding'}>
+          <Stack.Screen name="(onboarding)" />
+        </Stack.Protected>
+        <Stack.Protected guard={area === 'worker-setup'}>
+          <Stack.Screen name="(worker-setup)" />
+        </Stack.Protected>
+        <Stack.Protected guard={area === 'employer-setup'}>
+          <Stack.Screen name="(employer-setup)" />
+        </Stack.Protected>
+        <Stack.Protected guard={area === 'awaiting-verification'}>
+          <Stack.Screen name="(awaiting-verification)" />
+        </Stack.Protected>
+        <Stack.Protected guard={area === 'auth'}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+      </Stack>
+    </>
   );
 }
 

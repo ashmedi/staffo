@@ -7,6 +7,7 @@ import { useSignOut } from '@/features/auth/hooks';
 import { usePositions } from '@/features/catalog/hooks';
 import { WorkerInvitations } from '@/features/invitations/components/WorkerInvitations';
 import { useMyInvitations } from '@/features/invitations/hooks';
+import { SettingsButton } from '@/features/push/components/SettingsButton';
 import { colors } from '@/theme/tokens';
 
 import { mapWorkerError } from '../errors';
@@ -46,7 +47,12 @@ export function WorkerHome({ firstName, role }: { firstName: string | undefined;
         />
       }
     >
-      <Logo />
+      <View>
+        <Logo />
+        <View className="absolute right-0 top-0">
+          <SettingsButton />
+        </View>
+      </View>
       <Text variant="title" className="mt-6" testID="home-greeting">
         {firstName ? t('home.greeting', { name: firstName }) : t('home.greetingFallback')}
       </Text>
