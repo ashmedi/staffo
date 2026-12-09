@@ -57,7 +57,7 @@ export function TextField({ label, helper, error, password = false, counter, con
             hitSlop={8}
             className="min-h-touch min-w-touch items-center justify-center px-3"
           >
-            <Text className="text-sm font-medium text-primary">
+            <Text className="text-sm font-semibold text-text">
               {hidden ? t('common.showPassword') : t('common.hidePassword')}
             </Text>
           </Pressable>

@@ -24,7 +24,7 @@ export default function EditProfileScreen() {
   if (profile.isPending) {
     return (
       <Screen scroll={false} centered>
-        <ActivityIndicator color={colors.primary} accessibilityLabel={t('common.loading')} />
+        <ActivityIndicator color={colors.text} accessibilityLabel={t('common.loading')} />
       </Screen>
     );
   }

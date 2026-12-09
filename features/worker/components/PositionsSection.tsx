@@ -37,7 +37,7 @@ export function PositionsSection() {
   };
 
   if (positions.isPending) {
-    return <ActivityIndicator color={colors.primary} accessibilityLabel={t('common.loading')} />;
+    return <ActivityIndicator color={colors.text} accessibilityLabel={t('common.loading')} />;
   }
   if (positions.isError) {
     return (

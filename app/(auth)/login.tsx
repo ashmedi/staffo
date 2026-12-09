@@ -28,7 +28,7 @@ export default function LoginScreen() {
           <Text
             testID="go-to-register"
             accessibilityRole="link"
-            className="min-h-touch py-3 text-sm font-semibold text-primary"
+            className="min-h-touch py-3 text-sm font-semibold text-text underline"
           >
             {t('auth.login.goToRegister')}
           </Text>

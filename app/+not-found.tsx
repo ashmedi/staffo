@@ -12,7 +12,7 @@ export default function NotFoundScreen() {
         {t('notFound.title')}
       </Text>
       <Link href="/" replace>
-        <Text className="min-h-touch py-3 font-semibold text-primary">{t('notFound.link')}</Text>
+        <Text className="min-h-touch py-3 font-semibold text-text underline">{t('notFound.link')}</Text>
       </Link>
     </Screen>
   );

@@ -1,13 +1,18 @@
+import { Image } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Text } from './Text';
+// The image is 2:1 with built-in white margins; the height sets the displayed size.
+const LOGO_HEIGHT = 80;
 
-/** Text-only placeholder until the brand logo is confirmed. */
 export function Logo() {
   const { t } = useTranslation();
   return (
-    <Text variant="title" className="text-primary" accessibilityRole="image" accessibilityLabel={t('common.appName')}>
-      {t('common.appName')}
-    </Text>
+    <Image
+      source={require('@/assets/images/logo.png')}
+      accessibilityRole="image"
+      accessibilityLabel={t('common.appName')}
+      resizeMode="contain"
+      style={{ height: LOGO_HEIGHT, aspectRatio: 2, alignSelf: 'flex-start' }}
+    />
   );
 }

@@ -81,8 +81,8 @@ Placeholder tokens (the name Staffo is confirmed, but logo and brand colours are
 
 | Token | Value |
 |---|---|
-| `primary` | `#0F766E` |
-| `primary-foreground` | `#FFFFFF` |
+| `primary` | `#D0FE1D` |
+| `primary-foreground` | `#172033` (dark text on the lime primary) |
 | `background` | `#FFFFFF` |
 | `surface` | `#F3F6F8` |
 | `border` | `#DDE4EA` |

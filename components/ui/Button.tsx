@@ -15,7 +15,7 @@ const containerClass: Record<ButtonVariant, string> = {
 const labelClass: Record<ButtonVariant, string> = {
   primary: 'text-primary-foreground',
   secondary: 'text-text',
-  ghost: 'text-primary',
+  ghost: 'text-text',
 };
 
 export type ButtonProps = Omit<PressableProps, 'children'> & {
@@ -52,7 +52,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator
           testID={rest.testID ? `${rest.testID}-loading` : undefined}
-          color={variant === 'primary' ? colors['primary-foreground'] : colors.primary}
+          color={colors['primary-foreground']}
         />
       ) : (
         <Text className={`font-semibold ${labelClass[variant]}`}>{title}</Text>

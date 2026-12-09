@@ -42,7 +42,7 @@ export function WorkerHome({ firstName, role }: { firstName: string | undefined;
       </Text>
 
       {profile.isPending ? (
-        <ActivityIndicator color={colors.primary} className="mt-8" accessibilityLabel={t('common.loading')} />
+        <ActivityIndicator color={colors.text} className="mt-8" accessibilityLabel={t('common.loading')} />
       ) : profile.isError || !data ? (
         <View className="mt-6">
           <Text variant="error">{t('common.errors.unknown')}</Text>

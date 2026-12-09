@@ -33,7 +33,7 @@ export default function HomeScreen() {
       <Logo />
       <View className="flex-1 justify-center">
         {profile.isPending ? (
-          <ActivityIndicator color={colors.primary} accessibilityLabel={t('common.loading')} />
+          <ActivityIndicator color={colors.text} accessibilityLabel={t('common.loading')} />
         ) : (
           <Text variant="title" testID="home-greeting">
             {firstName ? t('home.greeting', { name: firstName }) : t('home.greetingFallback')}

@@ -28,7 +28,7 @@ export function AreaSection() {
     <View>
       <Text className="mb-2 text-sm font-medium text-text">{t('worker.setup.area.city')}</Text>
       {cities.isPending ? (
-        <ActivityIndicator color={colors.primary} accessibilityLabel={t('common.loading')} />
+        <ActivityIndicator color={colors.text} accessibilityLabel={t('common.loading')} />
       ) : cities.isError ? (
         <View>
           <Text variant="error">{t('common.errors.unknown')}</Text>

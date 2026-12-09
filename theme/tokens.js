@@ -1,8 +1,9 @@
 // Design tokens (placeholders until brand colours are confirmed; see AGENTS.md).
 // Plain CommonJS so tailwind.config.js can load it; types live in tokens.d.ts.
 const colors = {
-  primary: '#0F766E',
-  'primary-foreground': '#FFFFFF',
+  primary: '#D0FE1D',
+  // Dark text on the lime primary (white would be unreadable).
+  'primary-foreground': '#172033',
   background: '#FFFFFF',
   surface: '#F3F6F8',
   border: '#DDE4EA',
