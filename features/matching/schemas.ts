@@ -21,6 +21,16 @@ export const searchWorkerSchema = z.object({
 export const searchWorkersSchema = z.array(searchWorkerSchema);
 export type SearchWorker = z.infer<typeof searchWorkerSchema>;
 
+/** Accepted workers of a request with their phone numbers (only for the employer, after acceptance). */
+export const requestContactSchema = z.object({
+  match_id: z.string().min(1),
+  worker_id: z.string().min(1),
+  first_name: z.string(),
+  phone: z.string(),
+});
+export const requestContactListSchema = z.array(requestContactSchema);
+export type RequestContact = z.infer<typeof requestContactSchema>;
+
 export const invitationStatuses = ['pending', 'accepted', 'declined', 'withdrawn', 'expired'] as const;
 export type InvitationStatus = (typeof invitationStatuses)[number];
 

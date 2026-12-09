@@ -1,0 +1,67 @@
+# Sign in as a worker who has a PENDING invitation (seeded with employer-invite.yaml), open it, accept it
+# and see the employer's phone number (spec 07).
+# Run: maestro test .maestro/worker-respond.yaml -e EMAIL=<worker email> -e PASSWORD=<password>
+appId: ${APP_ID}
+env:
+  APP_ID: host.exp.exponent          # Expo Go. Development build: com.ashmedi.staffo
+  APP_URL: exp://127.0.0.1:8081       # Expo Go URL from `npx expo start`. Development build: staffo://
+  EMAIL: ""                           # required: the invited worker
+  PASSWORD: ""                        # required
+---
+- launchApp:
+    clearState: true
+- openLink: ${APP_URL}
+
+- extendedWaitUntil:
+    visible:
+      id: login-submit
+    timeout: 60000
+- tapOn:
+    id: login-email
+- inputText: ${EMAIL}
+- tapOn:
+    id: login-password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login-submit
+
+# Worker home: the pending invitation is in the "Pending" segment
+- extendedWaitUntil:
+    visible:
+      id: invitations-segment-pending
+    timeout: 20000
+- tapOn:
+    id: invitations-segment-pending
+- tapOn:
+    id: invitation-row-.*
+    index: 0
+
+# Details: no phone before accepting
+- extendedWaitUntil:
+    visible:
+      id: invitation-accept
+    timeout: 15000
+- assertNotVisible:
+    id: contact-phone-0
+
+# Accept. The confirmation is a native dialog (no testID): it is tapped by its text.
+- tapOn:
+    id: invitation-accept
+- tapOn: "Potwierdź|Confirm"
+
+# Accepted view: the employer's contact
+- extendedWaitUntil:
+    visible:
+      id: contact-phone-0
+    timeout: 15000
+- assertVisible:
+    id: invitation-status
+    text: Zaakceptowano|Accepted
+- assertVisible:
+    id: contact-call-0
+- assertVisible:
+    id: contact-copy-0
+- tapOn:
+    id: contact-copy-0
+- assertVisible: "Skopiowano|Copied"

@@ -18,6 +18,8 @@ Flows in this folder drive the real app against a real Supabase backend.
 | `employer-setup.yaml` | register, choose employer, accept consents, complete the three company steps, see the awaiting screen, edit the company there (verification is a manual step, see spec 04) |
 | `employer-request.yaml` | sign in as a verified test employer, create a single-shift request, see it in Active, open it, mark it as filled, see it in Archive (see "Verified test employer" below) |
 | `employer-invite.yaml` | sign in as a verified employer with an open request, find workers, invite one, dismiss one, see one pending invitation (see "Seeding for employer-invite" below) |
+| `worker-respond.yaml` | sign in as an invited worker, accept the invitation, see the employer phone (see "Seeding for worker-respond..." below) |
+| `employer-sees-contact.yaml` | sign in as the employer, open the request, see the accepted worker phone and "Accepted: n of N" |
 | `worker-setup.yaml` | register, choose worker, accept consents, complete the four setup steps, see the summary, toggle visibility, confirm availability |
 
 ## Run against Expo Go
@@ -70,3 +72,10 @@ status "available now", and no minimum rate above the request's rate. Create one
 (for example another position) to check that it is not listed. The flow invites the first worker and dismisses the
 second; to repeat it, create a new open request in the app and new workers, because invited and dismissed
 workers never return for the same request.
+
+## Seeding for worker-respond and employer-sees-contact
+
+Run `employer-invite.yaml` first (it invites the first matching worker), then `worker-respond.yaml` with **that
+worker's** account, then `employer-sees-contact.yaml` with the employer's account. The confirmation before accepting
+is a native dialog without a testID, so the flow taps it by its text ("Potwierdź" or "Confirm"). Opening the dialer
+(`Call`) is not automated; check it by hand.

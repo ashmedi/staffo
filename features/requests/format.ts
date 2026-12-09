@@ -13,7 +13,7 @@ const sameDay = (a: Date, b: Date) =>
  * Date and time of a request: a range for single shift and casual, "from <date>" for permanent.
  * `fromWord` is the translated "from".
  */
-export function formatSchedule(request: MyRequest, locale: string, fromWord: string): string {
+export function formatSchedule(request: Pick<MyRequest, 'starts_at' | 'ends_at'>, locale: string, fromWord: string): string {
   const start = new Date(request.starts_at);
   if (!request.ends_at) return `${fromWord} ${formatDay(start, locale)}, ${formatTime(start, locale)}`;
   const end = new Date(request.ends_at);

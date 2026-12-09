@@ -6,17 +6,20 @@ import { ActivityIndicator, Alert, View } from 'react-native';
 import { Badge, Button, Text } from '@/components/ui';
 import { colors } from '@/theme/tokens';
 
+import { ContactCard } from '@/features/invitations/components/ContactCard';
+
 import { mapMatchingError, type MatchingErrorKey } from '../errors';
 import { formatDateTime } from '../format';
-import { useRequestInvitations, useWithdrawInvitation } from '../hooks';
-import { invitationView } from '../mappers';
-import type { Invitation } from '../schemas';
+import { useRequestContacts, useRequestInvitations, useWithdrawInvitation } from '../hooks';
+import { acceptedCount, invitationView } from '../mappers';
+import type { Invitation, RequestContact } from '../schemas';
 
 /** "Invitations" on the request details: every invitation with its status; pending ones can be withdrawn. */
-export function InvitationsSection({ requestId }: { requestId: string }) {
+export function InvitationsSection({ requestId, headcount }: { requestId: string; headcount: number }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const invitations = useRequestInvitations(requestId);
+  const contacts = useRequestContacts(requestId);
   const withdraw = useWithdrawInvitation(requestId);
   const [errorKey, setErrorKey] = useState<MatchingErrorKey | null>(null);
 
@@ -24,11 +27,15 @@ export function InvitationsSection({ requestId }: { requestId: string }) {
   // The first focus is skipped: the query has just loaded.
   const skipFirst = useRef(true);
   const { refetch } = invitations;
+  const { refetch: refetchContacts } = contacts;
   useFocusEffect(
     useCallback(() => {
       if (skipFirst.current) skipFirst.current = false;
-      else void refetch();
-    }, [refetch]),
+      else {
+        void refetch();
+        void refetchContacts();
+      }
+    }, [refetch, refetchContacts]),
   );
 
   const confirmWithdraw = (invitation: Invitation) => {
@@ -51,9 +58,16 @@ export function InvitationsSection({ requestId }: { requestId: string }) {
 
   return (
     <View className="mt-6" testID="invitations-section">
-      <Text variant="heading" className="mb-3">
+      <Text variant="heading" className="mb-1">
         {t('matching.invitations.title')}
       </Text>
+      {invitations.data ? (
+        <Text variant="caption" className="mb-3" testID="invitations-accepted-count">
+          {t('invitations.employer.accepted', { count: acceptedCount(invitations.data), total: headcount })}
+        </Text>
+      ) : (
+        <View className="mb-2" />
+      )}
 
       {invitations.isPending ? (
         <ActivityIndicator color={colors.text} accessibilityLabel={t('common.loading')} />
@@ -90,10 +104,13 @@ export function InvitationsSection({ requestId }: { requestId: string }) {
                   {t('matching.invitations.expires', { date: formatDateTime(invitation.expires_at, i18n.language) })}
                 </Text>
               ) : null}
-              {view.showContactSoon ? (
-                <Text variant="caption" className="mt-1">
-                  {t('matching.invitations.contactSoon')}
-                </Text>
+              {view.showContact ? (
+                <AcceptedContact
+                  matchId={invitation.match_id}
+                  contacts={contacts.data}
+                  failed={contacts.isError}
+                  onRetry={() => void contacts.refetch()}
+                />
               ) : null}
               {view.canWithdraw ? (
                 <Button
@@ -117,6 +134,36 @@ export function InvitationsSection({ requestId }: { requestId: string }) {
           {t(errorKey)}
         </Text>
       ) : null}
+    </View>
+  );
+}
+
+/** The worker's first name and phone on an accepted row. Nothing for a cancelled request (no contacts). */
+function AcceptedContact({
+  matchId,
+  contacts,
+  failed,
+  onRetry,
+}: {
+  matchId: string;
+  contacts: RequestContact[] | undefined;
+  failed: boolean;
+  onRetry: () => void;
+}) {
+  const { t } = useTranslation();
+  if (failed) {
+    return (
+      <View className="mt-2" testID={`contact-error-${matchId}`}>
+        <Text variant="error">{t('invitations.contact.loadError')}</Text>
+        <Button variant="ghost" title={t('common.retry')} onPress={onRetry} className="self-start" />
+      </View>
+    );
+  }
+  const contact = contacts?.find((c) => c.match_id === matchId);
+  if (!contact) return null;
+  return (
+    <View className="mt-3">
+      <ContactCard id={matchId} firstName={contact.first_name} phone={contact.phone} />
     </View>
   );
 }

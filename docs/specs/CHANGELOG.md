@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Iteration 7: worker invitations and contacts (implemented 2026-12-09, manual check pending)
+- Worker home: "Zaproszenia" section with a count of pending (not expired) invitations and an "Oczekujące | Historia" switch (pending by soonest expiry, history newest first). Rows show company, position, time, venue, and expiry (pending) or status (history). Refetches on focus, pull-to-refresh and when the app returns to the foreground. Loading, error and empty states.
+- Invitation details (`invitations/[id]`, worker only): company, position, cooperation, time (no end for permanent work), rate, venue with address, expiry. No phone before acceptance. "Akceptuję" asks for confirmation ("Pracodawca zobaczy Twój numer telefonu."), "Odrzucam" has no dialog; both are final. After accepting: the accepted view with the employer's contact people (name, phone), "Zadzwoń" (dialer) and "Kopiuj" (clipboard). Declined, withdrawn, expired and cancelled show a banner and no actions or contact. Not found for a missing or foreign invitation.
+- Employer request details: accepted rows show the worker's first name and phone with "Zadzwoń" and "Kopiuj" (replaces the "coming soon" caption); "Zaakceptowało: n z N" under the heading; contacts refetch together with the invitations. A cancelled request shows no contact.
+- Worker-only protection of `invitations/[id]` in `(app)/_layout.tsx`.
+- Data layer `features/invitations` (schemas, mappers, errors, api, hooks) and `listRequestContacts` / `useRequestContacts` in `features/matching`. Query keys `['invitations']`, `['invitation', id]`, `['matchContacts', id]`, `['request', id, 'contacts']`. The client never writes `matches`; answers go through `respond_match`. Phone numbers are not logged or persisted (the cache is cleared on sign-out).
+- TanStack Query's `focusManager` is wired to `AppState` in `lib/queryClient.ts`.
+- New dependency: `expo-clipboard` ~58.0.4 (installed with `npx expo install`).
+- `types/database.ts` regenerated after the migration.
+- Tests: mappers, schemas, error mapping, hooks, contact card, worker list, details (worker and employer), routing, focus wiring. Maestro: `worker-respond.yaml`, `employer-sees-contact.yaml`.
+- Deferred: manual checklist in Expo Go and the Maestro runs.
+- Change (2026-12-09): accepting an invitation no longer fills the request. A match is consent to contact, not a hire; the employer may talk to more people than the headcount and closes the request manually. New migration `backend/20261209120000_respond_match_no_autofill.sql` removes the auto-fill and the `request_full` error from `respond_match`; the app drops the `request_full` mapping and message. Spec 07 (contract, decisions, criterion 6, checklist) updated.
+
 ### Iteration 6: find workers and invitations (implemented 2026-12-09, manual check pending)
 - Request details: "Find workers" is enabled for open requests (disabled otherwise, "coming soon" removed) and opens the new matching workers screen. New "Invitations" section (all statuses): first name, status badge (Oczekuje / Zaakceptowano / Odrzucono / Wycofano / Wygasło), expiry of pending ones, "Wycofaj" with confirmation only for pending invitations sent by the company, a "contact details coming soon" caption for accepted ones. Refetches on pull-to-refresh and when the screen regains focus.
 - Matching workers screen (`requests/[id]/workers`): request summary, worker cards (first name, experience range, availability with colour dot and detail, minimum rate or "Stawka do ustalenia", description clamped to three lines with "Więcej", last confirmation date; no phone, distance or percentage), "Zaproś" (card leaves, confirmation message) and "Odrzuć" (optimistic, rolls back with a message on failure). Loading, error, empty, "no longer open" and the 50-results note. Pull-to-refresh.

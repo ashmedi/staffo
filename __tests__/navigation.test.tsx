@@ -83,7 +83,17 @@ jest.mock('@react-native-community/datetimepicker', () => ({
   DateTimePickerAndroid: { open: jest.fn() },
 }));
 let mockRequests: unknown[] = [];
+jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn() }));
+let mockMyInvitation: unknown = null;
+jest.mock('@/features/invitations/hooks', () => ({
+  useMyInvitations: () => ({ data: [], isPending: false, isError: false, isRefetching: false, refetch: jest.fn() }),
+  useInvitation: () => ({ data: mockMyInvitation, isPending: false, isError: false, isRefetching: false, refetch: jest.fn() }),
+  useMatchContacts: () => ({ data: [], isPending: false, isError: false, refetch: jest.fn() }),
+  useRespondMatch: () => ({ mutateAsync: jest.fn(), isPending: false, variables: undefined }),
+}));
 jest.mock('@/features/matching/hooks', () => ({
+  contactsKey: (id: string) => ['request', id, 'contacts'],
+  useRequestContacts: () => ({ data: [], isError: false, refetch: jest.fn() }),
   invitationsKey: (id: string) => ['request', id, 'invitations'],
   workersKey: (id: string) => ['request', id, 'workers'],
   useRequestInvitations: () => ({ data: [], isPending: false, isError: false, refetch: jest.fn() }),
@@ -115,6 +125,7 @@ describe('route guard', () => {
     mockWorkerProfile = workerData;
     mockCompany = companyData;
     mockRequests = [];
+    mockMyInvitation = null;
   });
 
   it('sends signed-out users from the app area to login', async () => {
@@ -297,6 +308,31 @@ describe('route guard', () => {
       const router = await renderRouter('./app', { initialUrl: '/profile/edit' });
       expect(router.getPathname()).toBe('/');
       expect(screen.getByTestId('employer-home-company')).toBeOnTheScreen();
+    });
+
+    it('shows the invitations section on the worker home', async () => {
+      mockSession = signedInSession;
+      await renderRouter('./app', { initialUrl: '/' });
+      expect(screen.getByTestId('worker-invitations')).toBeOnTheScreen();
+      expect(screen.getByTestId('invitations-segment-pending')).toBeOnTheScreen();
+      expect(screen.getByTestId('invitations-empty-pending')).toBeOnTheScreen();
+    });
+
+    it('lets a worker open the invitation route (not found for a missing invitation)', async () => {
+      mockSession = signedInSession;
+      const router = await renderRouter('./app', { initialUrl: '/invitations/5b0c1f3e-7d44-4a52-9e1b-3c8a6d2f9e10' });
+      expect(router.getPathname()).toBe('/invitations/5b0c1f3e-7d44-4a52-9e1b-3c8a6d2f9e10');
+      expect(screen.getByTestId('invitation-not-found')).toBeOnTheScreen();
+    });
+
+    it('redirects an employer from the invitation route to home', async () => {
+      mockSession = signedInSession;
+      mockProfile = { id: 'user-1', first_name: 'Ania', role: 'employer' };
+      mockWorkerProfile = undefined;
+      const router = await renderRouter('./app', { initialUrl: '/invitations/5b0c1f3e-7d44-4a52-9e1b-3c8a6d2f9e10' });
+      expect(router.getPathname()).toBe('/');
+      expect(screen.getByTestId('employer-home-company')).toBeOnTheScreen();
+      expect(screen.queryByTestId('invitation-not-found')).toBeNull();
     });
 
     it('does not show the requests section to a worker', async () => {

@@ -1,0 +1,46 @@
+# Sign in as the verified employer whose request has an ACCEPTED invitation (see worker-respond.yaml),
+# open the request and see the worker's phone number and "Accepted: n of N" (spec 07).
+# Run: maestro test .maestro/employer-sees-contact.yaml -e EMAIL=<employer email> -e PASSWORD=<password>
+appId: ${APP_ID}
+env:
+  APP_ID: host.exp.exponent          # Expo Go. Development build: com.ashmedi.staffo
+  APP_URL: exp://127.0.0.1:8081       # Expo Go URL from `npx expo start`. Development build: staffo://
+  EMAIL: ""                           # required: the verified test employer
+  PASSWORD: ""                        # required
+---
+- launchApp:
+    clearState: true
+- openLink: ${APP_URL}
+
+- extendedWaitUntil:
+    visible:
+      id: login-submit
+    timeout: 60000
+- tapOn:
+    id: login-email
+- inputText: ${EMAIL}
+- tapOn:
+    id: login-password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login-submit
+
+# Home: the request with the accepted worker (active unless the last place was taken, then in the archive)
+- extendedWaitUntil:
+    visible:
+      id: request-tab-active
+    timeout: 20000
+- tapOn:
+    id: request-row-.*
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: invitations-accepted-count
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: contact-phone-.*
+- assertVisible:
+    id: contact-phone-.*
+- assertVisible: "Zaakceptowało: [1-9].*|Accepted: [1-9].*"

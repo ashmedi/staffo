@@ -397,12 +397,13 @@ isOneToOne: false
 { Args: { "p_request": string,"p_worker": string }; Returns: undefined
                            },
 "get_match_contacts":
-{ Args: { "p_match": string }; Returns: {
-              "first_name": string,"phone": string,"user_id": string
-            }[]
+{ Args: { "p_match": string }; Returns: Json
                            },
 "get_my_company":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"get_my_invitation":
+{ Args: { "p_match": string }; Returns: Json
                            },
 "get_my_request":
 { Args: { "p_request": string }; Returns: Json
@@ -413,8 +414,14 @@ isOneToOne: false
 "invite_worker":
 { Args: { "p_request": string,"p_worker": string }; Returns: string
                            },
+"list_my_invitations":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "list_my_requests":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"list_request_contacts":
+{ Args: { "p_request": string }; Returns: Json
                            },
 "list_request_invitations":
 { Args: { "p_request": string }; Returns: Json

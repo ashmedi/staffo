@@ -4,12 +4,20 @@ import { useSignOut } from '@/features/auth/hooks';
 import { myCompanyKey } from '@/features/employer/hooks';
 import { requestKey } from '@/features/requests/hooks';
 
-import { dismissWorker, inviteWorker, listRequestInvitations, searchWorkers, withdrawInvitation } from './api';
+import {
+  dismissWorker,
+  inviteWorker,
+  listRequestContacts,
+  listRequestInvitations,
+  searchWorkers,
+  withdrawInvitation,
+} from './api';
 import { mapMatchingError } from './errors';
 import type { SearchWorker } from './schemas';
 
 export const workersKey = (requestId: string) => ['request', requestId, 'workers'] as const;
 export const invitationsKey = (requestId: string) => ['request', requestId, 'invitations'] as const;
+export const contactsKey = (requestId: string) => ['request', requestId, 'contacts'] as const;
 
 /** A rejected search (for example `not_open`) will not succeed on retry. */
 const isRetryable = (error: unknown) => {
@@ -32,6 +40,17 @@ export function useRequestInvitations(requestId: string | undefined) {
     queryFn: () => listRequestInvitations(requestId as string),
     enabled: Boolean(requestId),
     retry: (count, error) => count < 1 && isRetryable(error),
+  });
+}
+
+/** Contacts of the workers who accepted; fetched together with the invitations, always refetched on use. */
+export function useRequestContacts(requestId: string | undefined) {
+  return useQuery({
+    queryKey: contactsKey(requestId ?? ''),
+    queryFn: () => listRequestContacts(requestId as string),
+    enabled: Boolean(requestId),
+    retry: (count, error) => count < 1 && isRetryable(error),
+    staleTime: 0,
   });
 }
 

@@ -1,5 +1,5 @@
 import { availabilityText } from '../format';
-import { availabilityInfo, invitationView, rateFrom } from '../mappers';
+import { acceptedCount, availabilityInfo, invitationView, rateFrom } from '../mappers';
 import { invitation, worker } from '../__fixtures__';
 
 // A stub of `t` that prints the key and its options, so the tests do not depend on translations.
@@ -41,21 +41,29 @@ describe('rateFrom', () => {
   });
 });
 
+describe('acceptedCount', () => {
+  it('counts the accepted invitations only', () => {
+    const list = [invitation({ status: 'accepted' }), invitation({ status: 'accepted' }), invitation(), invitation({ status: 'declined' })];
+    expect(acceptedCount(list)).toBe(2);
+    expect(acceptedCount([])).toBe(0);
+  });
+});
+
 describe('invitationView', () => {
   it('pending from the company: warning badge, expiry and withdraw', () => {
-    expect(invitationView(invitation())).toEqual({ tone: 'warning', showExpires: true, canWithdraw: true, showContactSoon: false });
+    expect(invitationView(invitation())).toEqual({ tone: 'warning', showExpires: true, canWithdraw: true, showContact: false });
   });
   it('pending from the worker: no actions', () => {
     expect(invitationView(invitation({ initiated_by: 'worker' }))).toMatchObject({ canWithdraw: false, showExpires: true });
   });
   it('accepted: success badge and the contact caption', () => {
     expect(invitationView(invitation({ status: 'accepted' }))).toEqual({
-      tone: 'success', showExpires: false, canWithdraw: false, showContactSoon: true,
+      tone: 'success', showExpires: false, canWithdraw: false, showContact: true,
     });
   });
   it.each(['declined', 'withdrawn', 'expired'] as const)('%s: neutral badge, no actions', (status) => {
     expect(invitationView(invitation({ status }))).toEqual({
-      tone: 'neutral', showExpires: false, canWithdraw: false, showContactSoon: false,
+      tone: 'neutral', showExpires: false, canWithdraw: false, showContact: false,
     });
   });
 });

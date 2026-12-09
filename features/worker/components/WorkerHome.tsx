@@ -1,10 +1,12 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, View } from 'react-native';
 
 import { Button, Logo, Screen, Switch, Text } from '@/components/ui';
 import { useSignOut } from '@/features/auth/hooks';
 import { usePositions } from '@/features/catalog/hooks';
+import { WorkerInvitations } from '@/features/invitations/components/WorkerInvitations';
+import { useMyInvitations } from '@/features/invitations/hooks';
 import { colors } from '@/theme/tokens';
 
 import { mapWorkerError } from '../errors';
@@ -26,13 +28,24 @@ export function WorkerHome({ firstName, role }: { firstName: string | undefined;
   const signOut = useSignOut();
   const setVisibility = useSetVisibility();
   const confirm = useConfirmAvailability();
+  const invitations = useMyInvitations();
 
   const data = profile.data;
   const formatDateTime = (iso: string) =>
     new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
 
   return (
-    <Screen>
+    <Screen
+      refreshControl={
+        <RefreshControl
+          refreshing={profile.isRefetching || invitations.isRefetching}
+          onRefresh={() => {
+            void profile.refetch();
+            void invitations.refetch();
+          }}
+        />
+      }
+    >
       <Logo />
       <Text variant="title" className="mt-6" testID="home-greeting">
         {firstName ? t('home.greeting', { name: firstName }) : t('home.greetingFallback')}
@@ -50,6 +63,9 @@ export function WorkerHome({ firstName, role }: { firstName: string | undefined;
         </View>
       ) : (
         <>
+          <View className="mt-6">
+            <WorkerInvitations />
+          </View>
           <Summary data={data} />
 
           <View className="mt-6 flex-row items-center justify-between">

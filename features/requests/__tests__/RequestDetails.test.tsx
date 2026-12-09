@@ -17,8 +17,12 @@ jest.mock('expo-router', () => ({
 }));
 let mockInvitations: Invitation[] = [];
 const mockWithdraw = jest.fn();
+let mockContacts: { match_id: string; worker_id: string; first_name: string; phone: string }[] = [];
+jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
 jest.mock('@/features/matching/hooks', () => ({
   invitationsKey: (id: string) => ['request', id, 'invitations'],
+  contactsKey: (id: string) => ['request', id, 'contacts'],
+  useRequestContacts: () => ({ data: mockContacts, isError: false, refetch: jest.fn() }),
   useRequestInvitations: () => ({ data: mockInvitations, isPending: false, isError: false, refetch: jest.fn() }),
   useWithdrawInvitation: () => ({ mutateAsync: mockWithdraw, isPending: false, variables: undefined }),
 }));
@@ -69,6 +73,7 @@ describe('RequestDetails', () => {
     mockPush.mockReset();
     mockWithdraw.mockReset();
     mockInvitations = [];
+    mockContacts = [];
     mockRequest = { data: request(), isPending: false, isError: false };
   });
   afterEach(() => jest.restoreAllMocks());
@@ -127,12 +132,37 @@ describe('RequestDetails', () => {
     expect(screen.getByTestId('invitation-status-p1')).toHaveTextContent(/Oczekuje/);
     expect(screen.getByTestId('invitation-row-p1')).toHaveTextContent(/Wygasa:/);
     expect(screen.getByTestId('invitation-status-a1')).toHaveTextContent(/Zaakceptowano/);
-    expect(screen.getByTestId('invitation-row-a1')).toHaveTextContent(/Dane kontaktowe pojawią się wkrótce/);
     expect(screen.getByTestId('invitation-status-d1')).toHaveTextContent(/Odrzucono/);
     expect(screen.getByTestId('invitation-status-w1')).toHaveTextContent(/Wycofano/);
     expect(screen.getByTestId('invitation-status-e1')).toHaveTextContent(/Wygasło/);
     expect(screen.getByTestId('invitation-withdraw-p1')).toBeOnTheScreen();
     for (const id of ['p2', 'a1', 'd1', 'w1', 'e1']) expect(screen.queryByTestId(`invitation-withdraw-${id}`)).toBeNull();
+  });
+
+  it('shows "Accepted: n of N" under the invitations heading', async () => {
+    mockInvitations = [invitation({ match_id: 'a1', status: 'accepted' }), invitation({ match_id: 'p1' })];
+    await renderDetails(ID);
+    // The headcount of the request is 2.
+    expect(screen.getByTestId('invitations-accepted-count')).toHaveTextContent(/Zaakceptowało: 1 z 2/);
+  });
+
+  it('shows the worker\'s first name and phone on an accepted row, with Call and Copy', async () => {
+    mockInvitations = [invitation({ match_id: 'a1', status: 'accepted' }), invitation({ match_id: 'p1' })];
+    mockContacts = [{ match_id: 'a1', worker_id: 'w1', first_name: 'Michał', phone: '+48500100200' }];
+    await renderDetails(ID);
+    expect(screen.getByTestId('contact-phone-a1')).toHaveTextContent('+48500100200');
+    expect(screen.getByTestId('contact-call-a1')).toBeOnTheScreen();
+    expect(screen.getByTestId('contact-copy-a1')).toBeOnTheScreen();
+    // Pending rows show no phone.
+    expect(screen.queryByTestId('contact-phone-p1')).toBeNull();
+  });
+
+  it('shows no contact on an accepted row when the server returns none (cancelled request)', async () => {
+    mockInvitations = [invitation({ match_id: 'a1', status: 'accepted' })];
+    mockContacts = [];
+    await renderDetails(ID);
+    expect(screen.getByTestId('invitation-status-a1')).toHaveTextContent(/Zaakceptowano/);
+    expect(screen.queryByTestId('contact-phone-a1')).toBeNull();
   });
 
   it('withdraws a pending invitation after confirmation', async () => {

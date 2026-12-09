@@ -441,8 +441,7 @@
       "expires": "Expires: {{date}}",
       "withdraw": "Withdraw",
       "withdrawLabel": "Withdraw invitation: {{name}}",
-      "confirmWithdraw": "Withdraw this invitation?",
-      "contactSoon": "Contact details coming soon"
+      "confirmWithdraw": "Withdraw this invitation?"
     },
     "errors": {
       "workerNotAvailable": "This worker is no longer available. We refreshed the list.",
@@ -452,6 +451,64 @@
       "notPending": "This invitation can no longer be withdrawn. We refreshed the list.",
       "notFound": "The request or invitation was not found.",
       "notVerified": "Your company is not verified."
+    }
+  },
+  "invitations": {
+    "title": "Invitations",
+    "segment": {
+      "pending": "Pending",
+      "history": "History"
+    },
+    "emptyPending": "No pending invitations",
+    "emptyHistory": "History is empty",
+    "expires": "Expires: {{date}}",
+    "accept": "Accept",
+    "decline": "Decline",
+    "confirmAccept": "The employer will see your phone number.",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "accepted": "Invitation accepted",
+    "status": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn",
+      "expired": "Expired",
+      "cancelled": "The employer cancelled the request"
+    },
+    "banner": {
+      "declined": "You declined this invitation.",
+      "withdrawn": "The employer withdrew this invitation.",
+      "expired": "This invitation has expired.",
+      "cancelled": "The employer cancelled the request."
+    },
+    "details": {
+      "notFound": "Invitation not found",
+      "notFoundBody": "The invitation does not exist or is not addressed to you.",
+      "expiresLabel": "Invitation expires"
+    },
+    "contact": {
+      "title": "Employer contact",
+      "call": "Call",
+      "copy": "Copy",
+      "copied": "Copied",
+      "callFailed": "Could not open the dialer. Copy the number and call manually.",
+      "callLabel": "Call {{name}}",
+      "copyLabel": "Copy the number of {{name}}",
+      "none": "No contact details.",
+      "loadError": "Could not load the contact details."
+    },
+    "employer": {
+      "accepted": "Accepted: {{count}} of {{total}}"
+    },
+    "errors": {
+      "expired": "This invitation has expired. Showing the current state.",
+      "requestNotOpen": "This request is no longer open. Showing the current state.",
+      "overlap": "You already accepted a shift at the same time.",
+      "notPending": "This invitation was already answered. Showing the current state.",
+      "notVerified": "The company is no longer verified. Try again later.",
+      "notFound": "Invitation not found.",
+      "contactUnavailable": "The contact details are no longer available."
     }
   }
 }

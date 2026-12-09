@@ -28,6 +28,10 @@ export function rateFrom(worker: Pick<SearchWorker, 'rate_min'>): number | null 
   return worker.rate_min === null || worker.rate_min <= 0 ? null : worker.rate_min;
 }
 
+/** How many invitations were accepted (the "n" of "Accepted: n of N"). */
+export const acceptedCount = (invitations: Pick<Invitation, 'status'>[]) =>
+  invitations.filter((i) => i.status === 'accepted').length;
+
 export const invitationTone: Record<InvitationStatus, BadgeTone> = {
   pending: 'warning',
   accepted: 'success',
@@ -41,7 +45,8 @@ export type InvitationView = {
   showExpires: boolean;
   /** Only a pending invitation sent by the company can be withdrawn. */
   canWithdraw: boolean;
-  showContactSoon: boolean;
+  /** The worker's contact is shown (accepted). */
+  showContact: boolean;
 };
 
 export function invitationView(invitation: Pick<Invitation, 'status' | 'initiated_by'>): InvitationView {
@@ -49,6 +54,6 @@ export function invitationView(invitation: Pick<Invitation, 'status' | 'initiate
     tone: invitationTone[invitation.status],
     showExpires: invitation.status === 'pending',
     canWithdraw: invitation.status === 'pending' && invitation.initiated_by === 'company',
-    showContactSoon: invitation.status === 'accepted',
+    showContact: invitation.status === 'accepted',
   };
 }

@@ -7,7 +7,7 @@ import { ActivityIndicator, Alert, RefreshControl, View } from 'react-native';
 import { Button, Screen, Text } from '@/components/ui';
 import { usePositionLabel } from '@/features/catalog/usePositionLabel';
 import { InvitationsSection } from '@/features/matching/components/InvitationsSection';
-import { invitationsKey } from '@/features/matching/hooks';
+import { contactsKey, invitationsKey } from '@/features/matching/hooks';
 import { colors } from '@/theme/tokens';
 
 import { mapRequestError, type RequestErrorKey } from '../errors';
@@ -100,6 +100,7 @@ function Details({
           onRefresh={() => {
             void onRefresh();
             void queryClient.invalidateQueries({ queryKey: invitationsKey(request.id) });
+            void queryClient.invalidateQueries({ queryKey: contactsKey(request.id) });
           }}
         />
       }
@@ -176,7 +177,7 @@ function Details({
         className="mt-2"
       />
 
-      <InvitationsSection requestId={request.id} />
+      <InvitationsSection requestId={request.id} headcount={request.headcount} />
     </Screen>
   );
 }

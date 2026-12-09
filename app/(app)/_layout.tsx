@@ -11,6 +11,7 @@ export default function AppLayout() {
       <Stack.Screen name="index" />
       <Stack.Protected guard={role === 'worker'}>
         <Stack.Screen name="profile/edit" />
+        <Stack.Screen name="invitations/[id]" />
       </Stack.Protected>
       <Stack.Protected guard={role === 'employer'}>
         <Stack.Screen name="company/edit" />

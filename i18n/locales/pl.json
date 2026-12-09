@@ -441,8 +441,7 @@
       "expires": "Wygasa: {{date}}",
       "withdraw": "Wycofaj",
       "withdrawLabel": "Wycofaj zaproszenie: {{name}}",
-      "confirmWithdraw": "Wycofać zaproszenie?",
-      "contactSoon": "Dane kontaktowe pojawią się wkrótce"
+      "confirmWithdraw": "Wycofać zaproszenie?"
     },
     "errors": {
       "workerNotAvailable": "Ten pracownik nie jest już dostępny. Odświeżyliśmy listę.",
@@ -452,6 +451,64 @@
       "notPending": "Tego zaproszenia nie można już wycofać. Odświeżyliśmy listę.",
       "notFound": "Nie znaleziono zapytania lub zaproszenia.",
       "notVerified": "Twoja firma nie jest zweryfikowana."
+    }
+  },
+  "invitations": {
+    "title": "Zaproszenia",
+    "segment": {
+      "pending": "Oczekujące",
+      "history": "Historia"
+    },
+    "emptyPending": "Brak oczekujących zaproszeń",
+    "emptyHistory": "Historia jest pusta",
+    "expires": "Wygasa: {{date}}",
+    "accept": "Akceptuję",
+    "decline": "Odrzucam",
+    "confirmAccept": "Pracodawca zobaczy Twój numer telefonu.",
+    "confirm": "Potwierdź",
+    "cancel": "Anuluj",
+    "accepted": "Zaproszenie zaakceptowane",
+    "status": {
+      "pending": "Oczekuje",
+      "accepted": "Zaakceptowano",
+      "declined": "Odrzucono",
+      "withdrawn": "Wycofano",
+      "expired": "Wygasło",
+      "cancelled": "Pracodawca anulował zapytanie"
+    },
+    "banner": {
+      "declined": "Odrzucono to zaproszenie.",
+      "withdrawn": "Pracodawca wycofał to zaproszenie.",
+      "expired": "To zaproszenie wygasło.",
+      "cancelled": "Pracodawca anulował zapytanie."
+    },
+    "details": {
+      "notFound": "Nie znaleziono zaproszenia",
+      "notFoundBody": "Zaproszenie nie istnieje albo nie jest przeznaczone dla Ciebie.",
+      "expiresLabel": "Zaproszenie wygasa"
+    },
+    "contact": {
+      "title": "Kontakt do pracodawcy",
+      "call": "Zadzwoń",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano",
+      "callFailed": "Nie udało się otworzyć połączenia. Skopiuj numer i zadzwoń ręcznie.",
+      "callLabel": "Zadzwoń: {{name}}",
+      "copyLabel": "Skopiuj numer: {{name}}",
+      "none": "Brak danych kontaktowych.",
+      "loadError": "Nie udało się pobrać danych kontaktowych."
+    },
+    "employer": {
+      "accepted": "Zaakceptowało: {{count}} z {{total}}"
+    },
+    "errors": {
+      "expired": "To zaproszenie wygasło. Pokazujemy aktualny stan.",
+      "requestNotOpen": "To zapytanie nie jest już aktywne. Pokazujemy aktualny stan.",
+      "overlap": "Masz już zaakceptowaną zmianę w tym samym czasie.",
+      "notPending": "Na to zaproszenie odpowiedziano już wcześniej. Pokazujemy aktualny stan.",
+      "notVerified": "Firma nie jest już zweryfikowana. Spróbuj później.",
+      "notFound": "Nie znaleziono zaproszenia.",
+      "contactUnavailable": "Dane kontaktowe nie są już dostępne."
     }
   }
 }
