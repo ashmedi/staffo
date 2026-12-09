@@ -1,5 +1,22 @@
 import { Stack } from 'expo-router';
 
+import { useMyProfile } from '@/features/profile/hooks';
+
+/** Role-specific screens are protected: other roles are redirected to home (deep link, back navigation). */
 export default function AppLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  const role = useMyProfile().data?.role;
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" />
+      <Stack.Protected guard={role === 'worker'}>
+        <Stack.Screen name="profile/edit" />
+      </Stack.Protected>
+      <Stack.Protected guard={role === 'employer'}>
+        <Stack.Screen name="company/edit" />
+        <Stack.Screen name="requests/new" />
+        <Stack.Screen name="requests/[id]" />
+      </Stack.Protected>
+    </Stack>
+  );
 }

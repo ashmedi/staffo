@@ -1,10 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, View } from 'react-native';
 
 import { Button, Logo, Screen, Text } from '@/components/ui';
 import { useSignOut } from '@/features/auth/hooks';
 import { colors } from '@/theme/tokens';
+
+import { RequestsSection } from '@/features/requests/components/RequestsSection';
+import { useMyRequests } from '@/features/requests/hooks';
 
 import { useMyCompany } from '../hooks';
 import { CompanySummary } from './CompanySummary';
@@ -13,10 +16,21 @@ export function EmployerHome({ firstName, role }: { firstName: string | undefine
   const { t } = useTranslation();
   const router = useRouter();
   const company = useMyCompany();
+  const requests = useMyRequests();
   const signOut = useSignOut();
 
   return (
-    <Screen>
+    <Screen
+      refreshControl={
+        <RefreshControl
+          refreshing={requests.isRefetching || company.isRefetching}
+          onRefresh={() => {
+            void company.refetch();
+            void requests.refetch();
+          }}
+        />
+      }
+    >
       <Logo />
       <Text variant="title" className="mt-6" testID="home-greeting">
         {firstName ? t('home.greeting', { name: firstName }) : t('home.greetingFallback')}
@@ -38,14 +52,21 @@ export function EmployerHome({ firstName, role }: { firstName: string | undefine
             <CompanySummary testID="employer-home-company" company={company.data} showVerifiedBadge />
           </View>
           <Button
-            testID="company-edit"
-            title={t('employer.home.edit')}
-            onPress={() => router.push('/company/edit')}
+            testID="new-request"
+            title={t('requests.home.new')}
+            onPress={() => router.push('/requests/new')}
             className="mt-6"
           />
-          <Text variant="caption" className="mt-6" testID="coming-soon">
-            {t('employer.home.comingSoon')}
-          </Text>
+          <View className="mt-8">
+            <RequestsSection />
+          </View>
+          <Button
+            testID="company-edit"
+            variant="secondary"
+            title={t('employer.home.edit')}
+            onPress={() => router.push('/company/edit')}
+            className="mt-8"
+          />
         </>
       )}
 

@@ -16,6 +16,7 @@ Flows in this folder drive the real app against a real Supabase backend.
 | `auth-register-login.yaml` | register a unique user, finish onboarding and the worker setup, see home, sign out, sign in, see home |
 | `onboarding.yaml` | register a unique user, choose the employer role, accept the consents, land in the company setup |
 | `employer-setup.yaml` | register, choose employer, accept consents, complete the three company steps, see the awaiting screen, edit the company there (verification is a manual step, see spec 04) |
+| `employer-request.yaml` | sign in as a verified test employer, create a single-shift request, see it in Active, open it, mark it as filled, see it in Archive (see "Verified test employer" below) |
 | `worker-setup.yaml` | register, choose worker, accept consents, complete the four setup steps, see the summary, toggle visibility, confirm availability |
 
 ## Run against Expo Go
@@ -47,3 +48,15 @@ with first name `Maestro` and password `maestro-pass-123`. Override with `-e EMA
 Test users are not deleted automatically. Remove them from the **local** database when needed,
 for example in Supabase Studio (Authentication → Users, filter `maestro+`). Do not run this flow
 against production.
+
+## Verified test employer
+
+`employer-request.yaml` needs an employer whose company is verified. Prepare one once:
+
+1. Register in the app (or run `employer-setup.yaml`), choose the employer role and finish the company setup.
+2. Verify the company in Supabase Studio (SQL editor), see `docs/specs/04-employer-company.md`, appendix A:
+   `update public.companies set verified_at = now() where id = '<company id>';`
+3. Run the flow with that account:
+   `maestro test .maestro/employer-request.yaml -e EMAIL=<email> -e PASSWORD=<password>`
+
+The flow creates a real request each run (it marks it as filled at the end).

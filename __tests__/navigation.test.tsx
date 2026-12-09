@@ -1,6 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import type { ReactNode } from 'react';
-import { renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
 // The root layout follows the device language; pin it to Polish (the reference text).
 jest.mock('expo-localization', () => {
@@ -77,6 +77,26 @@ jest.mock('@/features/employer/hooks', () => ({
   useUpdateMyCompany: () => ({ mutateAsync: jest.fn(), isPending: false }),
 }));
 
+jest.mock('@react-native-community/datetimepicker', () => ({
+  __esModule: true,
+  default: () => null,
+  DateTimePickerAndroid: { open: jest.fn() },
+}));
+let mockRequests: unknown[] = [];
+jest.mock('@/features/requests/hooks', () => ({
+  useMyRequests: () => ({
+    data: mockRequests,
+    isPending: false,
+    isError: false,
+    isRefetching: false,
+    refetch: jest.fn(),
+  }),
+  useMyRequest: () => ({ data: undefined, isPending: false, isError: false, refetch: jest.fn() }),
+  useCreateRequest: () => ({ mutateAsync: jest.fn() }),
+  useCancelRequest: () => ({ mutateAsync: jest.fn(), isPending: false }),
+  useMarkRequestFilled: () => ({ mutateAsync: jest.fn(), isPending: false }),
+}));
+
 const signedInSession = { user: { id: 'user-1' } } as Session;
 
 describe('route guard', () => {
@@ -85,6 +105,7 @@ describe('route guard', () => {
     mockProfileError = false;
     mockWorkerProfile = workerData;
     mockCompany = companyData;
+    mockRequests = [];
   });
 
   it('sends signed-out users from the app area to login', async () => {
@@ -206,6 +227,29 @@ describe('route guard', () => {
       expect(screen.queryByText(/500100200/)).toBeNull();
     });
 
+    it('shows "New request" and "My requests" on the verified employer home', async () => {
+      await renderRouter('./app', { initialUrl: '/' });
+      expect(screen.getByTestId('new-request')).toBeOnTheScreen();
+      expect(screen.getByTestId('request-tab-active')).toBeOnTheScreen();
+      expect(screen.getByTestId('request-tab-archive')).toBeOnTheScreen();
+      expect(screen.getByTestId('requests-empty-active')).toBeOnTheScreen();
+    });
+
+    it('opens the request form from "New request"', async () => {
+      const router = await renderRouter('./app', { initialUrl: '/' });
+      await fireEvent.press(screen.getByTestId('new-request'));
+      expect(router.getPathname()).toBe('/requests/new');
+      expect(screen.getByTestId('request-submit')).toBeOnTheScreen();
+    });
+
+    it('keeps an unverified employer away from the request routes', async () => {
+      mockCompany = { ...companyData, is_verified: false, verified_at: null };
+      const router = await renderRouter('./app', { initialUrl: '/requests/new' });
+      expect(router.getPathname()).toBe('/');
+      expect(screen.getByTestId('awaiting-title')).toBeOnTheScreen();
+      expect(screen.queryByTestId('request-submit')).toBeNull();
+    });
+
     it('never sends a worker to the company wizard', async () => {
       mockProfile = { id: 'user-1', first_name: 'Ania', role: 'worker' };
       mockWorkerProfile = workerData;
@@ -213,6 +257,35 @@ describe('route guard', () => {
       const router = await renderRouter('./app', { initialUrl: '/company' });
       expect(router.getPathname()).toBe('/');
       expect(screen.getByTestId('worker-summary')).toBeOnTheScreen();
+    });
+  });
+
+  describe('worker and employer routes', () => {
+    it.each(['/requests/new', '/requests/3f2b8d1e-6c1a-4b53-9a8e-2f6d1c0b7a11', '/company/edit'])(
+      'redirects a worker from %s to home',
+      async (url) => {
+        mockSession = signedInSession;
+        const router = await renderRouter('./app', { initialUrl: url });
+        expect(router.getPathname()).toBe('/');
+        expect(screen.getByTestId('worker-summary')).toBeOnTheScreen();
+        expect(screen.queryByTestId('new-request')).toBeNull();
+        expect(screen.queryByTestId('request-tab-active')).toBeNull();
+      },
+    );
+
+    it('redirects an employer from the worker profile edit screen to home', async () => {
+      mockSession = signedInSession;
+      mockProfile = { id: 'user-1', first_name: 'Ania', role: 'employer' };
+      mockWorkerProfile = undefined;
+      const router = await renderRouter('./app', { initialUrl: '/profile/edit' });
+      expect(router.getPathname()).toBe('/');
+      expect(screen.getByTestId('employer-home-company')).toBeOnTheScreen();
+    });
+
+    it('does not show the requests section to a worker', async () => {
+      mockSession = signedInSession;
+      await renderRouter('./app', { initialUrl: '/' });
+      expect(screen.queryByTestId('request-tab-active')).toBeNull();
     });
   });
 });

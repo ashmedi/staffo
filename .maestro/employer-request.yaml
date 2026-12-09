@@ -1,0 +1,117 @@
+# Sign in as a VERIFIED test employer, create a single-shift request, see it in "Active", open it,
+# mark it as filled, see it in "Archive" (spec 05).
+# Needs a verified employer: see "Verified test employer" in .maestro/README.md.
+# Run: maestro test .maestro/employer-request.yaml -e EMAIL=<employer email> -e PASSWORD=<password>
+appId: ${APP_ID}
+env:
+  APP_ID: host.exp.exponent          # Expo Go. Development build: com.ashmedi.staffo
+  APP_URL: exp://127.0.0.1:8081       # Expo Go URL from `npx expo start`. Development build: staffo://
+  EMAIL: ""                           # required: the verified test employer
+  PASSWORD: ""                        # required
+---
+# Tomorrow's day of the month, to pick it in the date dialog
+- evalScript: ${output.tomorrow = String(new Date(Date.now() + 24 * 60 * 60 * 1000).getDate())}
+
+- launchApp:
+    clearState: true
+- openLink: ${APP_URL}
+
+- extendedWaitUntil:
+    visible:
+      id: login-submit
+    timeout: 60000
+- tapOn:
+    id: login-email
+- inputText: ${EMAIL}
+- tapOn:
+    id: login-password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login-submit
+
+# Employer home
+- extendedWaitUntil:
+    visible:
+      id: new-request
+    timeout: 20000
+- tapOn:
+    id: new-request
+
+# New request: single shift tomorrow. The time dialogs keep their default 12:00, so the end equals
+# the start and falls on the next day (the form shows the hint).
+- extendedWaitUntil:
+    visible:
+      id: request-position-waiter
+    timeout: 15000
+- tapOn:
+    id: request-position-waiter
+- tapOn:
+    id: request-coop-single_shift
+- tapOn:
+    id: request-date
+- tapOn: ${output.tomorrow}
+- tapOn: "OK"
+- tapOn:
+    id: request-start-time
+- tapOn: "OK"
+- tapOn:
+    id: request-end-time
+- tapOn: "OK"
+- assertVisible:
+    id: request-next-day-hint
+- tapOn:
+    id: request-rate
+- inputText: "35"
+- hideKeyboard
+- tapOn:
+    id: request-submit
+
+# Details of the new request
+- extendedWaitUntil:
+    visible:
+      id: request-mark-filled
+    timeout: 15000
+- assertVisible:
+    id: request-status
+    text: Aktywne|Active
+- assertVisible:
+    id: request-find
+- tapOn:
+    id: request-back
+
+# It is in "Active" on home
+- extendedWaitUntil:
+    visible:
+      id: request-tab-active
+    timeout: 15000
+- tapOn:
+    id: request-tab-active
+- assertNotVisible:
+    id: requests-empty-active
+
+# Open it again and mark it as filled
+- tapOn:
+    text: Kelner|Waiter
+- extendedWaitUntil:
+    visible:
+      id: request-mark-filled
+    timeout: 15000
+- tapOn:
+    id: request-mark-filled
+- tapOn: "Tak|Yes"
+- extendedWaitUntil:
+    visible:
+      id: request-status
+      text: Obsadzone|Filled
+    timeout: 15000
+- assertNotVisible:
+    id: request-mark-filled
+- tapOn:
+    id: request-back
+
+# It moved to "Archive"
+- tapOn:
+    id: request-tab-archive
+- assertVisible:
+    text: Obsadzone|Filled

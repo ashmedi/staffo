@@ -304,13 +304,103 @@
     },
     "home": {
       "verified": "Zweryfikowana firma",
-      "edit": "Edytuj dane firmy",
-      "comingSoon": "Wyszukiwanie pracowników pojawi się wkrótce"
+      "edit": "Edytuj dane firmy"
     },
     "edit": {
       "title": "Dane firmy",
       "save": "Zapisz",
       "locked": "Aby zmienić nazwę lub NIP, skontaktuj się z nami."
+    }
+  },
+  "requests": {
+    "home": {
+      "title": "Moje zapytania",
+      "new": "Nowe zapytanie",
+      "active": "Aktywne",
+      "archive": "Archiwum",
+      "emptyActive": "Nie masz jeszcze zapytań. Utwórz pierwsze, żeby znaleźć dostępnych ludzi.",
+      "emptyArchive": "Archiwum jest puste"
+    },
+    "form": {
+      "title": "Nowe zapytanie",
+      "venue": "Lokal",
+      "position": "Stanowisko",
+      "cooperation": "Rodzaj współpracy",
+      "date": "Data",
+      "startDate": "Data rozpoczęcia",
+      "startTime": "Od godziny",
+      "endTime": "Do godziny",
+      "endsNextDay": "Koniec następnego dnia",
+      "endDate": "Data zakończenia",
+      "pickDate": "Wybierz datę",
+      "pickTime": "Wybierz godzinę",
+      "rate": "Stawka (zł/h)",
+      "rateHelp": "Stawka godzinowa",
+      "headcount": "Liczba osób",
+      "headcountLess": "Mniej osób",
+      "headcountMore": "Więcej osób",
+      "experience": "Minimalne doświadczenie",
+      "submit": "Utwórz zapytanie"
+    },
+    "cooperation": {
+      "single_shift": "Jednorazowa zmiana",
+      "casual": "Praca dorywcza",
+      "permanent": "Na stałe"
+    },
+    "status": {
+      "open": "Aktywne",
+      "filled": "Obsadzone",
+      "cancelled": "Anulowane",
+      "expired": "Wygasłe"
+    },
+    "experience": {
+      "none": "Bez wymagań",
+      "m6": "Od 6 mies.",
+      "y1": "Od 1 roku",
+      "y2": "Od 2 lat",
+      "y5": "Od 5 lat"
+    },
+    "format": {
+      "from": "od",
+      "rate": "{{rate, number}} zł/h",
+      "rateAndPeople": "{{rate, number}} zł/h · liczba osób: {{count}}"
+    },
+    "details": {
+      "markFilled": "Oznacz jako obsadzone",
+      "cancel": "Anuluj zapytanie",
+      "similar": "Utwórz podobne",
+      "find": "Znajdź pracowników",
+      "soon": "Wkrótce",
+      "confirmCancel": "Anulować to zapytanie?",
+      "confirmFilled": "Oznaczyć zapytanie jako obsadzone?",
+      "confirmYes": "Tak",
+      "confirmNo": "Nie",
+      "notFound": "Nie znaleziono zapytania",
+      "notFoundBody": "Zapytanie nie istnieje albo nie masz do niego dostępu.",
+      "when": "Termin"
+    },
+    "validation": {
+      "positionRequired": "Wybierz stanowisko",
+      "cooperationRequired": "Wybierz rodzaj współpracy",
+      "dateRequired": "Wybierz datę",
+      "timeRequired": "Wybierz godzinę",
+      "startInPast": "Początek musi być w przyszłości",
+      "startTooFar": "Początek może być najwyżej 90 dni od dziś",
+      "endRequired": "Podaj godzinę zakończenia",
+      "endDateRequired": "Podaj datę zakończenia",
+      "endBeforeStart": "Koniec musi być po początku",
+      "rateRequired": "Podaj stawkę",
+      "rateInvalid": "Podaj stawkę większą od 0, do 9999 zł, maksymalnie z dwoma miejscami po przecinku",
+      "headcountInvalid": "Liczba osób musi być od 1 do 20"
+    },
+    "errors": {
+      "startInvalid": "Termin rozpoczęcia jest nieprawidłowy. Wybierz datę w przyszłości, do 90 dni od dziś.",
+      "endInvalid": "Termin zakończenia jest nieprawidłowy.",
+      "invalidRate": "Stawka jest nieprawidłowa.",
+      "invalidHeadcount": "Liczba osób jest nieprawidłowa.",
+      "notVerified": "Twoja firma nie jest jeszcze zweryfikowana.",
+      "notOpen": "Status zapytania zmienił się w międzyczasie. Pokazujemy aktualny stan.",
+      "generic": "Nie udało się zapisać zapytania. Sprawdź dane i spróbuj ponownie."
     }
   }
 }

@@ -56,7 +56,7 @@ Backend items that iterations depend on are listed in each spec under **Backend 
 | 2 | Role choice and consents (terms, privacy, 18+); phone moved to iteration 3 | `02-onboarding-role-consents.md` | migration `20261209060000` | implemented, manual check pending |
 | 3 | Worker profile and availability | `03-worker-profile.md` | migration `20261209070000` | implemented, manual check pending |
 | 4 | Employer: company, location, "awaiting verification" state | `04-employer-company.md` | migration `20261209080000` | implemented, manual check pending |
-| 5 | Employer: create a request | `05-...` | none | not written |
+| 5 | Employer: create a request | `05-employer-requests.md` | migration `20261209090000` | implemented, manual check pending |
 | 6 | Employer: search workers and send invitations | `06-...` | `search_workers` finished and tested | not written |
 | 7 | Worker: invitations inbox, accept or decline; contacts after match | `07-...` | `respond_match`, `get_match_contacts` | not written |
 | 8 | Push notifications (needs a development build) | `08-...` | Edge Function and webhook for push | not written |

@@ -8,8 +8,7 @@ import {
   type ExperienceKey,
 } from './constants';
 import { PHONE_PREFIX, normalizePhone } from '@/lib/phone';
-
-import { parseRate } from './mappers';
+import { parseRate } from '@/lib/rate';
 
 const msg = (key: string) => ({ message: key });
 

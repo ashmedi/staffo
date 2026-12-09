@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Iteration 5: employer requests (implemented 2026-12-09, manual check pending)
+- Employer home: "New request" button and "My requests" with an Active / Archive switch (Active: open, soonest first; Archive: filled, cancelled and expired, newest first), empty states, pull-to-refresh. The "coming soon" note is removed.
+- New request form: venue line (first venue), position, cooperation type (single shift, casual, permanent), date and time inputs per type (a single shift whose end is not later than the start ends the next day, with a hint; permanent has no end), hourly rate, headcount stepper 1-20, minimum experience. Client validation mirrors the backend (start in the future and within 90 days, end required and after the start, rate above 0). On success the screen is replaced by the request details. "Create similar" prefills everything except dates (`?from=<id>`).
+- Request details: status badge, all data, "Mark as filled" and "Cancel request" with confirmation (only for open requests; `not_open` refetches and shows a message), "Create similar", a disabled "Find workers" button with "Coming soon".
+- Employer-only routes (`requests/new`, `requests/[id]`, `company/edit`) and the worker-only `profile/edit` are protected in `(app)/_layout.tsx`: other roles are redirected to home.
+- Data layer `features/requests` (schemas, mappers, format, errors, api, hooks). All writes go through the RPC functions; the client never writes `requests`.
+- UI primitives: `TimeField`, `Stepper`, `SegmentedSwitch`; `Badge` got more tones (used by the request `StatusBadge`). The rate parser moved to `lib/rate.ts` (shared with the worker feature).
+- `types/database.ts` regenerated after the migration.
+- Tests: mappers (all cooperation types, next-day rule, grouping), Zod schema, error mapping, form, details, home list, routing for worker and employer (239 tests in total). Maestro: `employer-request.yaml` (needs a verified employer; see `.maestro/README.md`).
+- Deferred: manual checklist in Expo Go and the Maestro run.
+
 ### Iteration 4: employer company, venue and verification (implemented 2026-12-09, manual check pending)
 - Router: new states "company setup" and "awaiting verification" (`resolveArea` extended; the company is loaded only for employers). Unverified employers can only reach the awaiting screen and its edit screen; workers never reach the company wizard.
 - Three-step company wizard (company and NIP, first venue, contact phone) with one form in the layout; nothing is saved until "Finish", which calls `register_company`. NIP is normalised and its checksum validated on the client. Server errors go on the field and take the user to its step.

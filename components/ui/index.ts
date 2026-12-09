@@ -11,3 +11,7 @@ export { DateField, type DateFieldProps } from './DateField';
 export { Switch, type SwitchProps } from './Switch';
 export { Badge, type BadgeProps } from './Badge';
 export { StatusView, type StatusViewProps } from './StatusView';
+export { SegmentedSwitch, type SegmentedSwitchProps, type SegmentOption } from './SegmentedSwitch';
+export { Stepper, type StepperProps } from './Stepper';
+export { TimeField, type TimeFieldProps } from './TimeField';
+export type { BadgeTone } from './Badge';

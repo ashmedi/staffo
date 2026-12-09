@@ -304,13 +304,103 @@
     },
     "home": {
       "verified": "Verified company",
-      "edit": "Edit company details",
-      "comingSoon": "Searching for workers is coming soon"
+      "edit": "Edit company details"
     },
     "edit": {
       "title": "Company details",
       "save": "Save",
       "locked": "To change the name or tax ID, contact us."
+    }
+  },
+  "requests": {
+    "home": {
+      "title": "My requests",
+      "new": "New request",
+      "active": "Active",
+      "archive": "Archive",
+      "emptyActive": "You have no requests yet. Create one to find available people.",
+      "emptyArchive": "The archive is empty"
+    },
+    "form": {
+      "title": "New request",
+      "venue": "Venue",
+      "position": "Position",
+      "cooperation": "Type of cooperation",
+      "date": "Date",
+      "startDate": "Start date",
+      "startTime": "From",
+      "endTime": "Until",
+      "endsNextDay": "Ends the next day",
+      "endDate": "End date",
+      "pickDate": "Choose a date",
+      "pickTime": "Choose a time",
+      "rate": "Rate (PLN/h)",
+      "rateHelp": "Hourly rate",
+      "headcount": "Number of people",
+      "headcountLess": "Fewer people",
+      "headcountMore": "More people",
+      "experience": "Minimum experience",
+      "submit": "Create request"
+    },
+    "cooperation": {
+      "single_shift": "Single shift",
+      "casual": "Casual work",
+      "permanent": "Permanent"
+    },
+    "status": {
+      "open": "Active",
+      "filled": "Filled",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    },
+    "experience": {
+      "none": "No requirement",
+      "m6": "From 6 months",
+      "y1": "From 1 year",
+      "y2": "From 2 years",
+      "y5": "From 5 years"
+    },
+    "format": {
+      "from": "from",
+      "rate": "{{rate, number}} PLN/h",
+      "rateAndPeople": "{{rate, number}} PLN/h · people: {{count}}"
+    },
+    "details": {
+      "markFilled": "Mark as filled",
+      "cancel": "Cancel request",
+      "similar": "Create similar",
+      "find": "Find workers",
+      "soon": "Coming soon",
+      "confirmCancel": "Cancel this request?",
+      "confirmFilled": "Mark this request as filled?",
+      "confirmYes": "Yes",
+      "confirmNo": "No",
+      "notFound": "Request not found",
+      "notFoundBody": "The request does not exist or you do not have access to it.",
+      "when": "When"
+    },
+    "validation": {
+      "positionRequired": "Choose a position",
+      "cooperationRequired": "Choose the type of cooperation",
+      "dateRequired": "Choose a date",
+      "timeRequired": "Choose a time",
+      "startInPast": "The start must be in the future",
+      "startTooFar": "The start can be at most 90 days from today",
+      "endRequired": "Enter the end time",
+      "endDateRequired": "Enter the end date",
+      "endBeforeStart": "The end must be after the start",
+      "rateRequired": "Enter the rate",
+      "rateInvalid": "Enter a rate above 0, up to 9999 PLN, with at most two decimals",
+      "headcountInvalid": "The number of people must be between 1 and 20"
+    },
+    "errors": {
+      "startInvalid": "The start is not valid. Choose a date in the future, within 90 days from today.",
+      "endInvalid": "The end is not valid.",
+      "invalidRate": "The rate is not valid.",
+      "invalidHeadcount": "The number of people is not valid.",
+      "notVerified": "Your company is not verified yet.",
+      "notOpen": "The request status changed in the meantime. Showing the current state.",
+      "generic": "Could not save the request. Check the details and try again."
     }
   }
 }

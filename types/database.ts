@@ -381,11 +381,17 @@ isOneToOne: false
             "apply_to_request":
 { Args: { "p_request": string }; Returns: string
                            },
+"cancel_request":
+{ Args: { "p_request": string }; Returns: undefined
+                           },
 "complete_onboarding":
 { Args: { "p_legal_version": string,"p_role": Database["public"]['Enums']["app_role"] }; Returns: undefined
                            },
 "confirm_availability":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"create_request":
+{ Args: { "p_cooperation": Database["public"]['Enums']["cooperation_type"],"p_ends_at": string,"p_headcount": number,"p_min_experience_months": number,"p_position_id": number,"p_rate": number,"p_starts_at": string }; Returns: string
                            },
 "get_match_contacts":
 { Args: { "p_match": string }; Returns: {
@@ -395,11 +401,20 @@ isOneToOne: false
 "get_my_company":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"get_my_request":
+{ Args: { "p_request": string }; Returns: Json
+                           },
 "get_my_worker_profile":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "invite_worker":
 { Args: { "p_request": string,"p_worker": string }; Returns: string
+                           },
+"list_my_requests":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"mark_request_filled":
+{ Args: { "p_request": string }; Returns: undefined
                            },
 "register_company":
 { Args: { "p_address": string,"p_city_id": number,"p_location_name": string,"p_name": string,"p_phone": string,"p_tax_id": string }; Returns: string

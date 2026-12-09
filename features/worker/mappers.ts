@@ -1,4 +1,5 @@
 import { normalizePhone } from '@/lib/phone';
+import { parseRate } from '@/lib/rate';
 
 import { experienceRanges, type ExperienceKey } from './constants';
 import type { WorkerFormValues, WorkerProfileResponse } from './schemas';
@@ -15,18 +16,6 @@ export function experienceMonthsToKey(months: number): ExperienceKey {
     if (range.months <= months) result = range.key;
   }
   return result;
-}
-
-/**
- * Minimum rate per hour. '' means "not specified" (null). Comma or dot, 0-9999,
- * at most two decimals. Returns undefined when the text is not a valid rate.
- */
-export function parseRate(input: string): number | null | undefined {
-  const text = input.trim().replace(',', '.');
-  if (text === '') return null;
-  if (!/^\d{1,4}(\.\d{1,2})?$/.test(text)) return undefined;
-  const value = Number(text);
-  return value >= 0 && value <= 9999 ? value : undefined;
 }
 
 export function toDateString(date: Date): string {
