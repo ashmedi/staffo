@@ -46,3 +46,6 @@ firebase-service-account.json
 
 # Firebase client config: kept out of the public repository, add it locally (spec 08, section 4)
 google-services.json
+
+# Supabase CLI local state (project ref, database host)
+supabase/.temp/
