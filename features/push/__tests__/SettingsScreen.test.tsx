@@ -61,6 +61,20 @@ describe('SettingsScreen', () => {
     await waitFor(() => expect(screen.getByTestId('push-switch').props.value).toBe(true));
   });
 
+  it('shows OFF until the phone permission is granted, and ON once the user allows it', async () => {
+    mockGetPermission.mockResolvedValue({ status: 'undetermined', canAskAgain: true });
+    mockRequestPermission.mockImplementation(async () => {
+      mockGetPermission.mockResolvedValue(granted);
+      return granted;
+    });
+    await renderScreen();
+    await waitFor(() => expect(screen.getByTestId('push-switch').props.value).toBe(false));
+    expect(screen.queryByTestId('push-blocked')).toBeNull();
+    await fireEvent(screen.getByTestId('push-switch'), 'valueChange', true);
+    await waitFor(() => expect(screen.getByTestId('push-switch').props.value).toBe(true));
+    await waitFor(() => expect(mockRegister).toHaveBeenCalled());
+  });
+
   it('switching off calls set_push_enabled(false) and keeps the token', async () => {
     await renderScreen();
     await waitFor(() => expect(screen.getByTestId('push-switch').props.value).toBe(true));

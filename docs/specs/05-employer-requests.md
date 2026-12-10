@@ -1,6 +1,6 @@
 # 05. Employer requests
 
-Status: **implemented, awaiting manual verification** (2026-12-09). Automated checks pass (tsc, lint, Jest: 239 tests). Not yet done: the manual checklist in Expo Go (it needs a verified employer) and the Maestro run (`employer-request.yaml`, see `.maestro/README.md`).
+Status: **implemented, awaiting manual verification** (2026-12-09). Automated checks pass (tsc, lint, Jest: 239 tests). Not yet done: the manual checklist in Expo Go (it needs a verified employer) and the Maestro run (`employer-request.yaml`, see `.maestro/README.md`). Changed 2026-12-10 (review Q-01): a failed load of the request details offers a retry instead of "Request not found".
 Read first: `AGENTS.md`, `docs/specs/00-overview.md`, and specs `01` to `04`.
 
 ## 1. Goal
@@ -112,7 +112,7 @@ A single scrolling form with the sections below and a sticky "Utwórz zapytanie"
 - **"Create similar":** when opened with `?from=<id>`, prefill position, cooperation type, rate, headcount and minimum experience from that request. Dates and times start empty. If the source request cannot be loaded, show an empty form.
 
 ### 3.4 Request details (`requests/[id].tsx`)
-- Loads `get_my_request(id)`. `null` or an error shows a "Request not found" view with a back button.
+- Loads `get_my_request(id)`. `null` (or `request_not_found`) shows a "Request not found" view with a back button. Any other error shows its message with "Try again" and a back button; if the request is already on screen, it stays and the message is shown above it.
 - Shows: status badge, position, cooperation type, venue (name, address, city), date and time (a range for single shift and casual, "od <date>" for permanent), rate, headcount and minimum experience.
 - **Actions when the status is `open`:**
   - **"Oznacz jako obsadzone" / "Mark as filled"** (confirmation dialog) calls `mark_request_filled`.

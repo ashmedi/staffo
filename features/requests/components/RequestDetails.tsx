@@ -30,8 +30,30 @@ export function RequestDetails({ id }: { id: string | undefined }) {
       </Screen>
     );
   }
-  // `null`, an invalid id or an error: "Request not found" with a way back.
-  if (!validId || request.isError || !request.data) {
+  const loadError = request.isError ? mapRequestError(request.error) : null;
+
+  // The request could not be loaded (for example offline): say why and offer a retry.
+  if (validId && !request.data && loadError && !loadError.notFound) {
+    return (
+      <Screen scroll={false} centered>
+        <View testID="request-load-error">
+          <Text variant="error" className="mb-6">
+            {t(loadError.key)}
+          </Text>
+          <Button testID="request-retry" title={t('common.retry')} onPress={() => void request.refetch()} />
+          <Button
+            testID="request-back"
+            variant="ghost"
+            title={t('common.back')}
+            onPress={() => router.back()}
+            className="mt-2"
+          />
+        </View>
+      </Screen>
+    );
+  }
+  // `null` or an invalid id: "Request not found" with a way back.
+  if (!validId || !request.data) {
     return (
       <Screen scroll={false} centered>
         <View testID="request-not-found">
@@ -44,7 +66,15 @@ export function RequestDetails({ id }: { id: string | undefined }) {
       </Screen>
     );
   }
-  return <Details request={request.data} onRefresh={() => request.refetch()} refreshing={request.isRefetching} />;
+  return (
+    <Details
+      request={request.data}
+      onRefresh={() => request.refetch()}
+      refreshing={request.isRefetching}
+      // A failed refresh keeps the request on screen, with a message.
+      refreshErrorKey={loadError?.key ?? null}
+    />
+  );
 }
 
 function Row({ label, value, testID }: { label: string; value: string; testID?: string }) {
@@ -60,10 +90,12 @@ function Details({
   request,
   onRefresh,
   refreshing,
+  refreshErrorKey,
 }: {
   request: MyRequest;
   onRefresh: () => unknown;
   refreshing: boolean;
+  refreshErrorKey: RequestErrorKey | null;
 }) {
   const queryClient = useQueryClient();
   const { t, i18n } = useTranslation();
@@ -109,6 +141,11 @@ function Details({
         <Button testID="request-back" variant="ghost" title={t('common.back')} onPress={() => router.back()} />
         <StatusBadge status={request.status} testID="request-status" />
       </View>
+      {refreshErrorKey ? (
+        <Text variant="error" className="mb-4" testID="request-refresh-error">
+          {t(refreshErrorKey)}
+        </Text>
+      ) : null}
       <Text variant="title" className="mb-6" testID="request-position">
         {positionLabel(request.position_id)}
       </Text>

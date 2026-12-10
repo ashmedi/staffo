@@ -29,13 +29,14 @@ jest.mock('@/features/matching/hooks', () => ({
 jest.mock('@/features/catalog/hooks', () => ({
   usePositions: () => ({ isPending: false, isError: false, data: [{ id: 1, slug: 'waiter', name: 'Kelner' }] }),
 }));
-let mockRequest: { data: MyRequest | null | undefined; isPending: boolean; isError: boolean } = {
+let mockRequest: { data: MyRequest | null | undefined; isPending: boolean; isError: boolean; error?: unknown } = {
   data: undefined, isPending: false, isError: false,
 };
+const mockRefetch = jest.fn();
 const mockMarkFilled = jest.fn();
 const mockCancel = jest.fn();
 jest.mock('../hooks', () => ({
-  useMyRequest: () => mockRequest,
+  useMyRequest: () => ({ ...mockRequest, refetch: mockRefetch }),
   useMarkRequestFilled: () => ({ mutateAsync: mockMarkFilled, isPending: false }),
   useCancelRequest: () => ({ mutateAsync: mockCancel, isPending: false }),
 }));
@@ -72,6 +73,7 @@ describe('RequestDetails', () => {
     mockCancel.mockReset();
     mockPush.mockReset();
     mockWithdraw.mockReset();
+    mockRefetch.mockReset();
     mockInvitations = [];
     mockContacts = [];
     mockRequest = { data: request(), isPending: false, isError: false };
@@ -223,7 +225,7 @@ describe('RequestDetails', () => {
 
   it.each([
     ['null (does not exist)', { data: null, isPending: false, isError: false }, ID],
-    ['an error', { data: undefined, isPending: false, isError: true }, ID],
+    ['request_not_found', { data: undefined, isPending: false, isError: true, error: { message: 'request_not_found' } }, ID],
     ['an invalid id', { data: undefined, isPending: false, isError: false }, 'not-a-uuid'],
   ])('shows "Request not found" for %s', async (_name, state, id) => {
     mockRequest = state as typeof mockRequest;
@@ -231,5 +233,25 @@ describe('RequestDetails', () => {
     expect(screen.getByTestId('request-not-found')).toBeOnTheScreen();
     expect(screen.getByTestId('request-back')).toBeOnTheScreen();
     expect(screen.queryByTestId('request-mark-filled')).toBeNull();
+  });
+
+  it.each([
+    ['offline', { message: 'Network request failed' }, /Brak połączenia z internetem/],
+    ['an unknown error', new Error('boom'), /./],
+  ])('offers a retry instead of "not found" when loading fails (%s)', async (_name, error, text) => {
+    mockRequest = { data: undefined, isPending: false, isError: true, error };
+    await renderDetails(ID);
+    expect(screen.getByTestId('request-load-error')).toHaveTextContent(text);
+    expect(screen.queryByTestId('request-not-found')).toBeNull();
+    expect(screen.getByTestId('request-back')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('request-retry'));
+    expect(mockRefetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the loaded request and shows a message when a refresh fails', async () => {
+    mockRequest = { data: request(), isPending: false, isError: true, error: { message: 'Network request failed' } };
+    await renderDetails(ID);
+    expect(screen.getByTestId('request-position')).toBeOnTheScreen();
+    expect(screen.getByTestId('request-refresh-error')).toHaveTextContent(/Brak połączenia z internetem/);
   });
 });

@@ -20,8 +20,11 @@ export function SettingsScreen() {
   const register = useRegisterToken();
   const supported = isPushSupported();
 
+  const granted = permission.data?.status === 'granted';
   // The system will not ask (any more): only the phone settings can change it.
-  const blocked = supported && permission.data?.status !== 'granted' && permission.data?.canAskAgain === false;
+  const blocked = supported && !granted && permission.data?.canAskAgain === false;
+  // The permission query never runs where push is unsupported, so do not wait for it there.
+  const loading = enabled.isPending || (supported && permission.isPending);
 
   const turnOn = async () => {
     let state = permission.data;
@@ -45,7 +48,7 @@ export function SettingsScreen() {
         {t('notifications.settings.title')}
       </Text>
 
-      {enabled.isPending ? (
+      {loading ? (
         <ActivityIndicator color={colors.text} className="mt-8" accessibilityLabel={t('common.loading')} />
       ) : enabled.isError ? (
         <View className="mt-6">
@@ -66,7 +69,8 @@ export function SettingsScreen() {
             <Switch
               testID="push-switch"
               accessibilityLabel={t('notifications.settings.switch')}
-              value={enabled.data === true && !blocked}
+              // On only when notifications can arrive: the account switch and the phone permission.
+              value={enabled.data === true && granted}
               disabled={setEnabled.isPending || !supported}
               onValueChange={onChange}
             />

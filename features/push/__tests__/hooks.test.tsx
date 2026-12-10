@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
@@ -88,6 +88,21 @@ describe('usePushRegistration', () => {
     await waitFor(() => expect(mockGetPermission).toHaveBeenCalled());
     expect(mockGetToken).not.toHaveBeenCalled();
     expect(mockRegister).not.toHaveBeenCalled();
+  });
+
+  it('registers when permission is granted in the phone settings and the app returns to the foreground', async () => {
+    mockGetPermission.mockResolvedValue({ status: 'denied', canAskAgain: false });
+    await hook(() => usePushRegistration({ enabled: true }));
+    await waitFor(() => expect(mockGetPermission).toHaveBeenCalled());
+    expect(mockRegister).not.toHaveBeenCalled();
+
+    mockGetPermission.mockResolvedValue({ status: 'granted', canAskAgain: true });
+    await act(async () => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    await waitFor(() => expect(mockRegister).toHaveBeenCalledTimes(1));
+    focusManager.setFocused(undefined);
   });
 
   it('skips off-device (emulator, iOS)', async () => {

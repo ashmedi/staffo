@@ -1,8 +1,8 @@
 # Staffo review report: phases 1 to 3
 
-Date: 2026-12-10 (second run). Branch `main`, commit `3b9ebcb`. Scope: Phase 1 (baseline), Phase 2 (spec conformance, iterations 1-8 including 7.1) and Phase 3 (backend contract). Phases 4-10 were **not** run. This run changed only the two files in `docs/review/`. Raw command output: `docs/review/commands.txt`.
+Date: 2026-12-10 (third run). Branch `main`, commit `4263857`. Scope: Phase 1 (baseline), Phase 2 (spec conformance, iterations 1-8 including 7.1) and Phase 3 (backend contract). Phases 4-10 were **not** run. This run changed only the two files in `docs/review/`. Raw command output: `docs/review/commands.txt`.
 
-The first run (commit `29b9323`) found F-01 to F-22 and Q-01 to Q-04. F-01 to F-07 have since been fixed. In this run all Phase 1 commands were run again, the scripted Phase 2 and 3 checks were repeated, and the changes since the first run were reviewed. `backend/`, `types/database.ts`, every `api.ts` and `schemas.ts`, the translations and the spec requirements have not changed, so the manual reading of them from the first run still applies.
+The first run (commit `29b9323`) found F-01 to F-22 and Q-01 to Q-04; F-01 to F-07 have since been fixed. Since the second run (commit `3b9ebcb`) the backend moved from `backend/` to `supabase/` with the files unchanged, one grant migration was added, and `supabase/` was excluded from type check and lint. No app code, test, translation or spec requirement changed. In this run all Phase 1 commands and the scripted Phase 2 checks (translations, spec strings, testIDs) were run again, the database calls, direct writes and grants were checked again, and the new migration was compared with the Edge Function. The manual reading behind the conformance matrix and the Zod/SQL comparison comes from the first run.
 
 ## 1. Summary
 
@@ -11,18 +11,16 @@ The first run (commit `29b9323`) found F-01 to F-22 and Q-01 to Q-04. F-01 to F-
 | Blocker | 0 | 1 |
 | High | 0 | 1 |
 | Medium | 1 | 5 |
-| Low | 15 | 0 |
-| Question | 4 | 0 |
+| Low | 15 | 1 |
+| Question | 0 | 3 (+1 won't fix) |
 
 **Verdict: ready for testers after fixes.** One small fix is left that testers would hit (F-08, the placeholder support address). All automated checks pass and the backend contract matches. The largest risk is what nobody has checked yet: according to the spec status lines, iterations 2-8 have never been verified on a device, no Maestro run is recorded for any iteration, and no EAS build has been run with the new configuration.
 
-**Five most important open problems**
+**Most important open problems**
 
 1. **F-08 (Medium):** unverified employers are told to write to `support@example.com`.
-2. **Q-02:** the notification switch shows ON when the phone permission was never granted, so users may believe they will be notified.
-3. **F-12 (Low):** permission granted in the phone settings takes effect only after an app restart.
-4. **Q-03:** `apply_to_request` is callable although applying is not built.
-5. **Q-01:** an offline user sees "Request not found" with no retry.
+2. **F-24 (Low):** spec setup steps point to the old backend folder and miss the new grant migration.
+3. **F-13 (Low):** Maestro flows would stop at the notification prompt on a development build.
 
 ## Baseline (Phase 1)
 
@@ -37,7 +35,7 @@ Installed versions (lock file): Expo 58.1.2, React Native 0.88.2, React 19.3.0, 
 | `npx expo install --check` | Pass |
 | `npm audit --omit=dev` | 20 moderate (F-20) |
 
-**Coverage:** 81.8% statements, 77.3% branches, 74.3% functions, 83.8% lines.
+**Coverage:** 81.8% statements, 77.4% branches, 74.3% functions, 83.8% lines.
 
 | Folder | Statements / lines % |
 |---|---|
@@ -78,22 +76,23 @@ File and line references of fixed findings point to commit `29b9323`.
 | F-09 | Low | Worker | `features/worker/errors.ts:49-50` | `not_a_worker` is shown as a banner on the form. | Spec 03 §5: "error view". | Show the error view. | S | Open |
 | F-10 | Low | Invitations | `features/invitations/components/InvitationDetails.tsx:104`, `199` | On `contact_unavailable` the contact card disappears silently; `invitations.errors.contactUnavailable` is mapped but never displayed. | Spec 07 §5 gives this code that message key. | Show the message where the card was. | S | Open |
 | F-11 | Low | Test ids | `features/invitations/components/InvitationDetails.tsx:122-126` | testID `invitation-confirm` does not exist (native `Alert` buttons cannot have one). The Maestro flow taps by text. | Spec 07 §8. | Record the deviation in the spec. | S | Open |
-| F-12 | Low | Push | `features/push/hooks.ts:86-101` | If the user grants permission in the phone settings and returns, the token is not registered until the app restarts: the effect does not re-run on foreground. | Spec 08, settings flow; code reading, not verified on a device. | Re-check permission when the app becomes active. | S | Open |
+| F-12 | Low | Push | `features/push/hooks.ts:86-101` | If the user grants permission in the phone settings and returns, the token is not registered until the app restarts: the effect does not re-run on foreground. | Spec 08, settings flow; code reading, not verified on a device. | Re-check permission when the app becomes active. | S | Fixed: the token is registered on return to the app (tested; not on a device) |
 | F-13 | Low | Maestro | `.maestro/README.md` ("Run against a development build"), all flows that sign in | On an Android development build the notification prompt appears after onboarding or sign-in; no flow dismisses it, so they would stop there. | `app/_layout.tsx:62-64`. Not run. | Add an optional "Nie teraz" step to the flows. | S | Open |
 | F-14 | Low | Maestro | `.maestro/employer-sees-contact.yaml:29` | Stale comment: says the request moves to the archive when the last place is taken. That behaviour was removed. | Spec 07 §9 "Filling" (changed 2026-12-09). | Update the comment. | S | Open |
 | F-15 | Low | Docs | `docs/specs/00-overview.md:3`, `:40` | Overview is out of date: lists `create_company` (replaced in iteration 4), describes direct table writes that no longer happen, status "draft". | Migrations `...080000` onwards. | Update the overview. | S | Open |
 | F-16 | Low | Maintainability | `WorkerHome.tsx:18` and `WorkerCard.tsx:12` (`statusColor`); `WorkerHome.tsx:143-148` (repeats `usePositionLabel`) and `:35-36` (repeats `formatDateTime`); `employer/components/CompanyWizardStep.tsx:58` (uses `worker.setup.next`); `WizardStep.tsx` / `CompanyWizardStep.tsx`; `matching/schemas.ts:34` and `invitations/schemas.ts:8` (two `invitationStatuses`) | Leftover duplication and cross-feature imports from building iteration by iteration. | Phase 2 cross-iteration check. | Consolidate when next touching these files. | M | Open |
 | F-17 | Low | i18n | `i18n/locales/pl.json`, `en.json`: `home.subtitle` | Unused key. | No reference in `app`, `features`, `components`. | Delete. | S | Open |
 | F-18 | Low | Validation | `employer/api.ts:21`, `requests/api.ts:27`, `matching/api.ts:23`, `catalog/api.ts:5-18`, `profile/api.ts`, `push/api.ts:29-32` | The three id-returning RPCs and the table selects are not validated at runtime (generated types only). All `jsonb` results are. | Review Phase 3: RPC results validated with Zod. | Optional: `z.string()` on the ids. | S | Open |
-| F-19 | Low | Validation | `features/worker/schemas.ts:105`, `features/employer/schemas.ts:67` | Zod requires `city_id` (worker) and `tax_id` (company), but both columns are nullable. A row created outside the RPCs would make the whole profile or company fail to load. | Schema in `backend/`. | Make the columns `not null` in the backend (see section 4). | S | Open |
+| F-19 | Low | Validation | `features/worker/schemas.ts:105`, `features/employer/schemas.ts:67` | Zod requires `city_id` (worker) and `tax_id` (company), but both columns are nullable. A row created outside the RPCs would make the whole profile or company fail to load. | Schema in `supabase/migrations/`. | Make the columns `not null` in the backend (see section 4). | S | Open |
 | F-20 | Low | Dependencies | `package-lock.json` | `npm audit --omit=dev`: 20 moderate, all through `glob` and `minimatch` in build and test tooling. The offered fixes are breaking downgrades. | `commands.txt`. | Do not force-fix; revisit on the next SDK patch. | S | Open |
 | F-21 | Low | Tests | Jest run | "A worker process has failed to exit gracefully": some test leaves a timer or handle open. | `commands.txt`. | Find it with `--detectOpenHandles`. | S | Open |
 | F-22 | Low | Spec drift | `theme/tokens.js`; `features/push/components/PushController.tsx` | Tokens are in `.js` (spec 01 says `tokens.ts`); push listeners are in `PushController`, not `navigation.ts` (spec 08 §5.7). Both work. | Specs 01 and 08. | Update the specs. | S | Open |
 | F-23 | Low | Spec drift | `docs/specs/08-push-notifications.md:53` | Setup step 4 still says to set `googleServicesFile` in `app.json`. The path now comes from `app.config.js`, the file is gitignored, and EAS builds need the `GOOGLE_SERVICES_JSON` file variable. | `app.config.js`, `.gitignore`, `docs/specs/CHANGELOG.md`. | Update step 4. | S | Open |
-| Q-01 | Question | Requests | `features/requests/components/RequestDetails.tsx:33-45` | A network error shows "Request not found" with only Back. This follows spec 05 §3.4 ("`null` or an error"), but misleads offline users. Should errors get a retry view instead? | Spec 05 §3.4. | If yes: separate error state with "Try again". | S | Open |
-| Q-02 | Question | Push settings | `features/push/components/SettingsScreen.tsx:69` | After "Nie teraz" the switch shows ON although the phone permission was never granted, so no pushes arrive. This follows the spec literally (the switch reflects `profiles.push_enabled`). Should it show OFF until permission is granted? | Spec 08, settings screen. | Your decision. | S | Open |
-| Q-03 | Question | Backend | `backend/20261204161446_initial_schema.sql:194`, `:330` | `apply_to_request` is still callable by any signed-in user, although workers applying is out of scope. An application would appear to the employer as a pending row that no UI can answer. Revoke it for now? | Spec 07 §4. | Backend: revoke `execute`. | S | Open |
-| Q-04 | Question | Backend | `backend/20261209080000_employer_company.sql:108-124` vs `...090000_requests.sql:47-49` | `get_my_company` and `update_my_company` accept only the owner, `create_request` any member. A manager would be sent to company setup. Not reachable today (no way to add managers). Intended? | Spec 04 §4. | Decide before adding managers. | S | Open |
+| F-24 | Low | Spec drift | `docs/specs/02`-`08` (setup sections, e.g. `08-push-notifications.md:22-23`), `supabase/migrations/20261209120001_push_notifications.sql:3` | The specs and one SQL comment still point to `backend/`, which no longer exists. Spec 08 also names the push migration `20261209120000_...` (it is `...120001`) and does not list the new grant migration `20261210000000`, without which notifications stay `pending`. | `git grep backend/`; `docs/specs/CHANGELOG.md:6`. | Update the paths and add the grant migration to the spec 08 setup. The SQL comment is a backend change. | S | Open |
+| Q-01 | Question | Requests | `features/requests/components/RequestDetails.tsx:33-45` | A network error shows "Request not found" with only Back. This follows spec 05 §3.4 ("`null` or an error"), but misleads offline users. Should errors get a retry view instead? | Spec 05 §3.4. | If yes: separate error state with "Try again". | S | Fixed: error view with retry; a failed refresh keeps the request (tested; not on a device) |
+| Q-02 | Question | Push settings | `features/push/components/SettingsScreen.tsx:69` | After "Nie teraz" the switch shows ON although the phone permission was never granted, so no pushes arrive. This follows the spec literally (the switch reflects `profiles.push_enabled`). Should it show OFF until permission is granted? | Spec 08, settings screen. | Your decision. | S | Fixed: the switch is on only with permission granted (tested; not on a device) |
+| Q-03 | Question | Backend | `supabase/migrations/20261204161446_initial_schema.sql:194`, `:330` | `apply_to_request` is still callable by any signed-in user, although workers applying is out of scope. An application would appear to the employer as a pending row that no UI can answer. Revoke it for now? | Spec 07 §4. | Backend: revoke `execute`. | S | Won't fix (user decision, 2026-12-10) |
+| Q-04 | Question | Backend | `supabase/migrations/20261209080000_employer_company.sql:108-124` vs `...090000_requests.sql:47-49` | `get_my_company` and `update_my_company` accept only the owner, `create_request` any member. A manager would be sent to company setup. Not reachable today (no way to add managers). Intended? | Spec 04 §4. | Decide before adding managers. | S | Fixed: migration `20261210010000`, applied (reported by the user) |
 
 ## 3. Spec conformance matrix
 
@@ -101,7 +100,7 @@ File and line references of fixed findings point to commit `29b9323`.
 
 ### General checks (all iterations)
 
-- **i18n:** `pl.json` and `en.json` have identical key sets (336 each). 159 of 162 spec string rows match exactly in both languages. The other 3 (`employer.home.comingSoon`, `requests.details.soon`, `matching.invitations.contactSoon`) were removed on purpose by later iterations.
+- **i18n:** `pl.json` and `en.json` have identical key sets (358 each, counting every item of the legal text arrays). 159 of 162 spec string rows match exactly in both languages. The other 3 (`employer.home.comingSoon`, `requests.details.soon`, `matching.invitations.contactSoon`) were removed on purpose by later iterations.
 - **Legal text:** matches spec 02 appendix A in both languages.
 - **testIDs:** all listed ids exist, except `invitation-confirm` (F-11). `contact-call` and `contact-copy` carry a suffix, as spec 07.1 documents.
 - **Required Jest tests:** present for every iteration.
@@ -266,7 +265,7 @@ Also: the error handling rows that were Partial (F-05, F-06) are fixed.
 
 ## 4. Backend contract (Phase 3) and backend questions
 
-**Result: no mismatch that breaks the app.**
+**Result: no mismatch that breaks the app.** The new migration `20261210000000_push_service_role_grants.sql` grants exactly what the `push` function uses: select and update on `notifications`, select and delete on `push_tokens`. Direct reads by the app (`cities`, `positions`, `industries`, `profiles`) have explicit grants to `authenticated`.
 
 | Check | Result |
 |---|---|
@@ -287,11 +286,15 @@ Also: the error handling rows that were Partial (F-05, F-06) are fixed.
 **Requested backend changes or decisions** (nothing was changed)
 
 1. `worker_profiles.city_id` and `companies.tax_id`: set `not null` after checking existing rows (F-19).
-2. `revoke execute on function public.apply_to_request(uuid) from authenticated` until applying is built (Q-03).
-3. Decide the manager role's access to company functions (Q-04).
+2. ~~Revoke `apply_to_request`~~: left callable by user decision (Q-03).
+3. ~~Apply `20261210010000_company_manager_access.sql`~~: applied (Q-04).
 4. Optional: enforce the `available_from` range in `save_worker_profile`.
 
-Note: the review instructions refer to `supabase/`; the backend is actually in `backend/`.
+5. Cosmetic: fix the old `backend/` path in the comment of `20261209120001_push_notifications.sql` (F-24).
+
+**Q-04: managers can view and edit the company** (decided 2026-12-10): written as `supabase/migrations/20261210010000_company_manager_access.sql`, on the user's request. Applied by the user; behaviour not verified.
+
+For Phase 4 (noticed, not assessed): `authenticated` can still insert into `consents` directly (`initial_schema.sql:287`), although the app records consents only through `complete_onboarding`.
 
 ## 5. Improvement suggestions (not defects)
 
@@ -310,6 +313,6 @@ Note: the review instructions refer to `supabase/`; the backend is actually in `
 - **Maestro flows:** read, not run.
 - **EAS build:** not run, so the file variable and the `eas.json` environments are untested.
 - **Live database:** SQL migrations were read, not executed. No data was touched. Whether the hosted project has all migrations applied is unknown.
-- **Edge Function and database webhook:** read only for the payload contract; not run (Phase 9).
+- **Edge Function and database webhook:** read only for the payload contract and table access; not run (Phase 9).
 - **Library API usage against official docs** for the installed versions: not checked systematically; type check, lint and `expo-doctor` pass.
 - **Git history for secrets:** Phase 4.

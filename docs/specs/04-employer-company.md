@@ -1,6 +1,6 @@
 # 04. Employer company, venue and verification
 
-Status: **implemented, awaiting manual verification** (2026-12-09). Automated checks pass (tsc, lint, Jest: 162 tests). Not yet done: the manual checklist in Expo Go (including the verification step in Studio) and the Maestro run. The placeholder `SUPPORT_EMAIL` (`lib/config.ts`) must be replaced.
+Status: **implemented, awaiting manual verification** (2026-12-09). Automated checks pass (tsc, lint, Jest: 162 tests). Not yet done: the manual checklist in Expo Go (including the verification step in Studio) and the Maestro run. The placeholder `SUPPORT_EMAIL` (`lib/config.ts`) must be replaced. Changed 2026-12-10 (review Q-04): company managers can view and edit the company (migration `20261210010000_company_manager_access.sql`, applied).
 Read first: `AGENTS.md`, `docs/specs/00-overview.md`, and specs `01` to `03`.
 
 ## 1. Goal
@@ -31,9 +31,9 @@ Then regenerate `types/database.ts`. If the functions are missing from the types
 | `p_city_id` | smallint | id from `cities` |
 | `p_phone` | text | E.164, for example `+48500100200` |
 
-**`update_my_company`** takes the same parameters plus `p_location_id` (uuid of the venue to edit). It edits the caller's own company, venue and phone. **When the company is verified, `p_name` and `p_tax_id` must stay unchanged**, otherwise it fails with `company_locked`. Address, venue name, city and phone stay editable.
+**`update_my_company`** takes the same parameters plus `p_location_id` (uuid of the venue to edit). It edits the company the caller owns or manages, its venue, and the caller's own phone. **When the company is verified, `p_name` and `p_tax_id` must stay unchanged**, otherwise it fails with `company_locked`. Address, venue name, city and phone stay editable.
 
-**`get_my_company()`** returns `null` (no company yet) or:
+**`get_my_company()`** (for the owner or a manager) returns `null` (no company yet) or:
 
 ```json
 {

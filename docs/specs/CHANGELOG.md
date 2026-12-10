@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Review decisions (2026-12-10)
+- Request details: when loading fails (for example offline) the screen shows the error with "Try again" instead of "Request not found". A failed refresh keeps the request on screen.
+- Notification settings: the switch is on only when notifications are enabled for the account and the phone permission is granted.
+- Backend: new migration `20261210010000_company_manager_access.sql` lets company managers view and edit the company (before: owner only). Applied.
+- Push: permission granted in the phone settings now takes effect when the user returns to the app, not only after a restart.
+
 ### Push delivery fix (2026-12-10)
 - Backend: new migration `20261210000000_push_service_role_grants.sql` gives the `push` Edge Function access to `notifications` and `push_tokens`. Without it notifications stayed `pending` on a hosted project.
 - Removed a duplicate of the function under `supabase/migrations/functions/`.

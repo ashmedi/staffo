@@ -62,13 +62,14 @@ export function useSetPushEnabled() {
  * a failure is logged by code only (never the token) and the UI carries on.
  */
 export function useRegisterToken() {
-  const signOut = useSignOut();
+  // `mutate` is stable (the mutation object is not), so the callback does not change on every render.
+  const { mutate: signOut } = useSignOut();
   return useCallback(async () => {
     try {
       await registerPushToken(await getPushToken(), 'android' /* only Android is supported (isPushSupported) */);
     } catch (error) {
       const info = mapPushError(error);
-      if (info.signOut) signOut.mutate();
+      if (info.signOut) signOut();
       else if (__DEV__)
         console.warn('[push] registration failed', {
           code: info.code ?? 'unknown',
@@ -77,27 +78,24 @@ export function useRegisterToken() {
   }, [signOut]);
 }
 
-/** Spec 08, section 5.3: at every start, when permission is already granted and the switch is on. */
+/**
+ * Spec 08, section 5.3: at every start, when permission is already granted and the switch is on.
+ * Also when permission is granted later in the phone settings and the user returns to the app.
+ */
 export function usePushRegistration({ enabled }: { enabled: boolean }) {
   const register = useRegisterToken();
   const pushEnabled = usePushEnabled();
-  const active = enabled && isPushSupported() && pushEnabled.data === true;
+  const permission = usePushPermission();
+  const active =
+    enabled && isPushSupported() && pushEnabled.data === true && permission.data?.status === 'granted';
 
   useEffect(() => {
     if (!active) return;
-    let cancelled = false;
-    void getPermission()
-      .then((permission) => {
-        if (!cancelled && permission.status === 'granted') return register();
-      })
-      .catch(() => undefined);
+    void register();
 
     // A new device token means a new Expo token: register again.
     const subscription = getNotifications()?.addPushTokenListener(() => void register());
-    return () => {
-      cancelled = true;
-      subscription?.remove();
-    };
+    return () => subscription?.remove();
   }, [active, register]);
 }
 
