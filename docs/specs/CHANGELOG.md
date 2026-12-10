@@ -5,6 +5,7 @@
 ### Review fixes (2026-12-10)
 - Session: the query cache is now cleared whenever the signed-in account ends or changes (revoked or expired session, another account), not only on "Sign out". Before, the next account on the same phone could be shown the previous account's cached data.
 - Tests: Jest timeout raised to 60 s, so the first wizard tests no longer time out on a cold cache.
+- Build: `google-services.json` is no longer expected in the repository. New `app.config.js` reads its path from the EAS file variable `GOOGLE_SERVICES_JSON`, falling back to the local file; each profile in `eas.json` names its environment.
 
 ### Iteration 8: push notifications (implemented 2026-12-09, manual check pending)
 - Android only (iOS and emulators are skipped without error). New `features/push`: `api` (RPCs `register_push_token`, `unregister_push_token`, `set_push_enabled`, select of `profiles.push_enabled`), `registration` (the only module touching `expo-notifications`: channel `default`, permission, token with the EAS `projectId`, foreground banner), `navigation` (`notificationTarget`, query invalidation), `hooks`, `unregister`, `PushController`.
