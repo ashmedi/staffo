@@ -1,0 +1,550 @@
+Staffo review: raw command output (phases 1-3)
+Branch main, commit 29b9323. Node v26.14.0, npm 11.21.3. Secrets and phone numbers are redacted.
+
+==================================================================
+$ npx tsc --noEmit
+# exit 0, no output
+==================================================================
+
+
+==================================================================
+$ npx expo lint
+# exit 0
+==================================================================
+env: load .env.local
+env: export EXPO_PUBLIC_SUPABASE_KEY EXPO_PUBLIC_SUPABASE_URL
+
+
+==================================================================
+$ npx jest --coverage (run in parallel with expo-doctor and audit)
+# exit 1: 2 tests timed out
+==================================================================
+FAIL __tests__/employer-wizard.test.tsx (81.044 s)
+  ● employer wizard › shows the industry read-only and keeps Next disabled until the name and a valid NIP are entered
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 5000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+        [0m [90m 40 |[39m   beforeEach(() [33m=>[39m mockRegister[33m.[39mmockReset())[33m;[39m
+         [90m 41 |[39m
+        [31m[1m>[22m[39m[90m 42 |[39m   it([32m'shows the industry read-only and keeps Next disabled until the name and a valid NIP are entered'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+         [90m    |[39m   [31m[1m^[22m[39m
+         [90m 43 |[39m     [36mawait[39m renderRouter([32m'./app'[39m[33m,[39m { initialUrl[33m:[39m [32m'/company'[39m })[33m;[39m
+         [90m 44 |[39m     expect(screen[33m.[39mgetByTestId([32m'company-industry'[39m))[33m.[39mtoHaveTextContent([32m'Gastronomia'[39m)[33m;[39m
+         [90m 45 |[39m     expect(isDisabled([32m'wizard-next'[39m))[33m.[39mtoBe([36mtrue[39m)[33m;[39m[0m
+
+          at it (__tests__/employer-wizard.test.tsx:42:3)
+          at Object.describe (__tests__/employer-wizard.test.tsx:39:1)
+
+FAIL __tests__/worker-wizard.test.tsx (82.085 s)
+  ● worker wizard › keeps Next disabled until a position and its experience are chosen
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 5000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+        [0m [90m 43 |[39m   beforeEach(() [33m=>[39m mockSave[33m.[39mmockReset())[33m;[39m
+         [90m 44 |[39m
+        [31m[1m>[22m[39m[90m 45 |[39m   it([32m'keeps Next disabled until a position and its experience are chosen'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+         [90m    |[39m   [31m[1m^[22m[39m
+         [90m 46 |[39m     [36mawait[39m renderRouter([32m'./app'[39m[33m,[39m { initialUrl[33m:[39m [32m'/positions'[39m })[33m;[39m
+         [90m 47 |[39m     expect(isDisabled([32m'wizard-next'[39m))[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+         [90m 48 |[39m     [36mawait[39m fireEvent[33m.[39mpress(screen[33m.[39mgetByTestId([32m'position-chip-waiter'[39m))[33m;[39m[0m
+
+          at it (__tests__/worker-wizard.test.tsx:45:3)
+          at Object.describe (__tests__/worker-wizard.test.tsx:42:1)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+-----------------------------------|---------|----------|---------|---------|--------------------------------
+File                               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s              
+-----------------------------------|---------|----------|---------|---------|--------------------------------
+All files                          |   80.79 |    76.58 |   73.03 |   82.69 |                                
+ app                               |   78.12 |    62.96 |   83.33 |   88.88 |                                
+  _layout.tsx                      |   78.12 |    62.96 |   83.33 |   88.88 | 76-78                          
+ app/(app)                         |     100 |      100 |     100 |     100 |                                
+  _layout.tsx                      |     100 |      100 |     100 |     100 |                                
+  index.tsx                        |     100 |      100 |     100 |     100 |                                
+ app/(app)/company                 |       0 |      100 |       0 |       0 |                                
+  edit.tsx                         |       0 |      100 |       0 |       0 | 4                              
+ app/(app)/invitations             |     100 |      100 |     100 |     100 |                                
+  [id].tsx                         |     100 |      100 |     100 |     100 |                                
+ app/(app)/profile                 |       0 |        0 |       0 |       0 |                                
+  edit.tsx                         |       0 |        0 |       0 |       0 | 20-97                          
+ app/(app)/requests                |   88.88 |       50 |     100 |    87.5 |                                
+  new.tsx                          |   88.88 |       50 |     100 |    87.5 | 22                             
+ app/(app)/requests/[id]           |      50 |      100 |      50 |      50 |                                
+  index.tsx                        |       0 |      100 |       0 |       0 | 6-7                            
+  workers.tsx                      |     100 |      100 |     100 |     100 |                                
+ app/(auth)                        |     100 |      100 |     100 |     100 |                                
+  _layout.tsx                      |     100 |      100 |     100 |     100 |                                
+  login.tsx                        |     100 |      100 |     100 |     100 |                                
+  register.tsx                     |     100 |      100 |     100 |     100 |                                
+ app/(awaiting-verification)       |     100 |      100 |     100 |     100 |                                
+  _layout.tsx                      |     100 |      100 |     100 |     100 |                                
+  index.tsx                        |     100 |      100 |     100 |     100 |                                
+ app/(employer-setup)              |     100 |      100 |     100 |     100 |                                
+  _layout.tsx                      |     100 |      100 |     100 |     100 |                                
+  company.tsx                      |     100 |      100 |     100 |     100 |                                
+  contact.tsx                      |     100 |      100 |     100 |     100 |                                
+  location.tsx                     |     100 |      100 |     100 |     100 |                                
+ app/(onboarding)                  |     100 |      100 |     100 |     100 |                                
+  _layout.tsx                      |     100 |      100 |     100 |     100 |                                
+  role.tsx                         |     100 |      100 |     100 |     100 |                                
+ app/(worker-setup)                |     100 |       50 |     100 |     100 |                                
+  _layout.tsx                      |     100 |      100 |     100 |     100 |                                
+  area.tsx                         |     100 |      100 |     100 |     100 |                                
+  availability.tsx                 |     100 |      100 |     100 |     100 |                                
+  contact.tsx                      |     100 |       50 |     100 |     100 | 13                             
+  positions.tsx                    |     100 |      100 |     100 |     100 |                                
+ assets/images                     |     100 |      100 |     100 |     100 |                                
+  logo.png                         |     100 |      100 |     100 |     100 |                                
+ components/ui                     |   82.89 |    83.81 |    77.5 |   84.28 |                                
+  Badge.tsx                        |     100 |      100 |     100 |     100 |                                
+  Button.tsx                       |     100 |    92.85 |     100 |     100 | 54                             
+  Checkbox.tsx                     |     100 |      100 |     100 |     100 |                                
+  Chip.tsx                         |     100 |      100 |     100 |     100 |                                
+  DateField.tsx                    |      40 |    76.19 |      20 |   44.44 | 36-45,70                       
+  ExpandableText.tsx               |     100 |    94.11 |     100 |     100 | 38                             
+  Logo.tsx                         |     100 |      100 |     100 |     100 |                                
+  Screen.tsx                       |     100 |       90 |     100 |     100 | 33                             
+  SegmentedSwitch.tsx              |     100 |      100 |     100 |     100 |                                
+  SelectableCard.tsx               |     100 |      100 |     100 |     100 |                                
+  StatusView.tsx                   |     100 |       50 |     100 |     100 | 30-38                          
+  StepIndicator.tsx                |     100 |      100 |     100 |     100 |                                
+  Stepper.tsx                      |   83.33 |       50 |   66.66 |   83.33 | 33                             
+  Switch.tsx                       |     100 |      100 |     100 |     100 |                                
+  Text.tsx                         |     100 |      100 |     100 |     100 |                                
+  TextField.tsx                    |     100 |    89.18 |     100 |     100 | 53,67-68,72                    
+  TimeField.tsx                    |   57.14 |       65 |   33.33 |   61.53 | 31-39,63                       
+  Toast.tsx                        |     100 |      100 |     100 |     100 |                                
+  index.ts                         |       0 |        0 |       0 |       0 |                                
+ features/auth                     |   62.63 |    70.49 |   45.45 |   62.16 |                                
+  AuthProvider.tsx                 |    5.55 |        0 |       0 |    6.25 | 11-37                          
+  api.ts                           |       0 |        0 |       0 |       0 | 8-38                           
+  errors.ts                        |     100 |    94.73 |     100 |     100 | 36                             
+  hooks.ts                         |     100 |      100 |     100 |     100 |                                
+  resolveArea.ts                   |      96 |    96.15 |     100 |   94.11 | 68                             
+  schemas.ts                       |     100 |      100 |     100 |     100 |                                
+ features/auth/components          |   84.78 |    89.28 |   71.42 |   86.04 |                                
+  FormError.tsx                    |     100 |      100 |     100 |     100 |                                
+  LoginForm.tsx                    |    64.7 |     62.5 |      50 |   68.75 | 26-31,58                       
+  RegisterForm.tsx                 |   96.15 |      100 |   85.71 |      96 | 129                            
+ features/catalog                  |     100 |       50 |     100 |     100 |                                
+  usePositionLabel.ts              |     100 |       50 |     100 |     100 | 11                             
+ features/catalog/components       |      80 |       70 |      60 |   77.77 |                                
+  CityPicker.tsx                   |      80 |       70 |      60 |   77.77 | 34,45                          
+ features/employer                 |   68.08 |    69.35 |      70 |   70.37 |                                
+  api.ts                           |       0 |        0 |       0 |       0 | 11-27                          
+  errors.ts                        |     100 |       96 |     100 |     100 | 58                             
+  hooks.ts                         |   11.11 |        0 |   14.28 |    12.5 | 15-42                          
+  mappers.ts                       |     100 |    78.94 |     100 |     100 | 62-65                          
+  schemas.ts                       |     100 |      100 |     100 |     100 |                                
+ features/employer/components      |   80.91 |    68.11 |   70.83 |   82.05 |                                
+  AwaitingVerification.tsx         |      65 |       25 |      40 |   70.58 | 20,36-64                       
+  CompanyForm.tsx                  |   52.17 |       30 |   55.55 |      50 | 19-39,108                      
+  CompanySummary.tsx               |     100 |    85.71 |     100 |     100 | 34                             
+  CompanyWizardStep.tsx            |     100 |     87.5 |     100 |     100 | 41                             
+  EmployerHome.tsx                 |   58.33 |    66.66 |   33.33 |   58.33 | 29-53,73-89                    
+  fieldError.ts                    |       0 |        0 |       0 |       0 |                                
+  sections.tsx                     |   97.56 |    88.88 |     100 |     100 | 26,40                          
+  useSubmitCompanyForm.ts          |   95.65 |    83.33 |     100 |     100 | 27                             
+ features/invitations              |   79.16 |    74.66 |   76.66 |   81.48 |                                
+  api.ts                           |       0 |        0 |       0 |       0 | 7-30                           
+  contactLinks.ts                  |     100 |      100 |     100 |     100 |                                
+  errors.ts                        |     100 |      100 |     100 |     100 |                                
+  hooks.ts                         |    90.9 |     61.9 |      80 |   89.65 | 24-30                          
+  mappers.ts                       |     100 |     92.3 |     100 |     100 | 49                             
+  schemas.ts                       |     100 |      100 |     100 |     100 |                                
+ features/invitations/__fixtures__ |     100 |      100 |     100 |     100 |                                
+  index.ts                         |     100 |      100 |     100 |     100 |                                
+ features/invitations/components   |   94.73 |       90 |      90 |   96.59 |                                
+  ContactActions.tsx               |   95.83 |    91.66 |     100 |     100 | 28                             
+  ContactCard.tsx                  |     100 |      100 |     100 |     100 |                                
+  InvitationDetails.tsx            |   93.61 |       88 |      80 |   95.34 | 72,209                         
+  InvitationRow.tsx                |     100 |      100 |     100 |     100 |                                
+  WorkerInvitations.tsx            |   93.33 |    92.85 |     100 |    92.3 | 31                             
+ features/matching                 |   71.87 |    58.75 |   65.21 |   73.83 |                                
+  api.ts                           |       0 |        0 |       0 |       0 | 14-46                          
+  errors.ts                        |     100 |      100 |     100 |     100 |                                
+  format.ts                        |    92.3 |       75 |     100 |   91.66 | 26                             
+  hooks.ts                         |   77.19 |    36.66 |   64.28 |   76.08 | 24-52                          
+  mappers.ts                       |     100 |    91.66 |     100 |     100 | 18                             
+  schemas.ts                       |     100 |      100 |     100 |     100 |                                
+ features/matching/__fixtures__    |     100 |      100 |     100 |     100 |                                
+  index.ts                         |     100 |      100 |     100 |     100 |                                
+ features/matching/components      |   92.07 |    83.33 |   83.33 |   94.31 |                                
+  InvitationsSection.tsx           |   88.88 |    76.92 |   81.81 |   90.62 | 77,112,155                     
+  WorkerCard.tsx                   |     100 |      100 |     100 |     100 |                                
+  WorkersList.tsx                  |   92.98 |    85.71 |      80 |   95.83 | 72,132                         
+ features/onboarding               |   80.64 |    79.16 |   66.66 |      92 |                                
+  api.ts                           |       0 |        0 |       0 |       0 | 8-12                           
+  errors.ts                        |     100 |      100 |     100 |     100 |                                
+  hooks.ts                         |   76.92 |       50 |      75 |     100 | 14-27                          
+  legal.ts                         |     100 |      100 |     100 |     100 |                                
+  schemas.ts                       |     100 |      100 |     100 |     100 |                                
+ features/onboarding/components    |   86.66 |      100 |   69.23 |   85.18 |                                
+  ConsentsStep.tsx                 |   89.47 |      100 |   71.42 |    87.5 | 53,97                          
+  RoleStep.tsx                     |   85.71 |      100 |      75 |   85.71 | 31                             
+  SignOutButton.tsx                |      75 |      100 |      50 |      75 | 16                             
+ features/profile                  |      10 |        0 |       0 |   11.11 |                                
+  api.ts                           |       0 |        0 |       0 |       0 | 5-11                           
+  hooks.ts                         |   16.66 |        0 |       0 |   16.66 | 9-17                           
+ features/profile/components       |      75 |      100 |      50 |      75 |                                
+  ProfileErrorView.tsx             |      75 |      100 |      50 |      75 | 24                             
+ features/push                     |   78.28 |    77.04 |   70.58 |   80.13 |                                
+  api.ts                           |    7.69 |        0 |      25 |   11.11 | 7-25,31-32                     
+  errors.ts                        |     100 |      100 |     100 |     100 |                                
+  hooks.ts                         |   97.18 |    86.11 |   95.65 |   98.41 | 93                             
+  navigation.ts                    |     100 |      100 |     100 |     100 |                                
+  notifications.ts                 |     100 |      100 |     100 |     100 |                                
+  registration.ts                  |   26.08 |    31.57 |      30 |    23.8 | 13-15,30-41,47-67,73           
+  setup.ts                         |      75 |      100 |      50 |     100 |                                
+  storage.ts                       |   14.28 |      100 |       0 |   16.66 | 5-14                           
+  unregister.ts                    |     100 |      100 |     100 |     100 |                                
+ features/push/components          |   91.13 |    88.37 |   84.21 |   97.01 |                                
+  NotificationPrompt.tsx           |      90 |       50 |     100 |     100 | 15                             
+  PushController.tsx               |   97.22 |    85.71 |     100 |     100 | 35,61                          
+  SettingsButton.tsx               |      75 |      100 |      50 |      75 | 16                             
+  SettingsScreen.tsx               |    86.2 |    92.59 |      75 |   95.83 | 105                            
+ features/requests                 |   76.12 |     81.3 |   63.15 |   76.03 |                                
+  api.ts                           |       0 |        0 |       0 |       0 | 8-37                           
+  constants.ts                     |     100 |      100 |     100 |     100 |                                
+  errors.ts                        |     100 |    96.29 |     100 |     100 | 64                             
+  format.ts                        |   93.33 |    85.71 |     100 |   91.66 | 23                             
+  hooks.ts                         |   16.66 |        0 |      10 |   13.33 | 13-53                          
+  mappers.ts                       |     100 |    97.05 |     100 |     100 | 96                             
+  schemas.ts                       |     100 |      100 |     100 |     100 |                                
+ features/requests/components      |   86.75 |    80.59 |   74.07 |   87.94 |                                
+  RequestDetails.tsx               |   81.57 |    94.73 |      75 |   83.33 | 27,42,101-109                  
+  RequestForm.tsx                  |   87.23 |    76.31 |   70.96 |    88.5 | 98,142,152,204-206,223-256,331 
+  RequestRow.tsx                   |     100 |      100 |     100 |     100 |                                
+  RequestsSection.tsx              |   88.88 |       70 |      75 |    87.5 | 41                             
+  StatusBadge.tsx                  |     100 |      100 |     100 |     100 |                                
+ features/worker                   |   98.79 |    89.85 |     100 |   98.64 |                                
+  constants.ts                     |     100 |      100 |     100 |     100 |                                
+  errors.ts                        |     100 |    95.65 |     100 |     100 | 59                             
+  mappers.ts                       |   95.65 |    77.77 |     100 |   95.23 | 50                             
+  schemas.ts                       |     100 |      100 |     100 |     100 |                                
+ features/worker/components        |   84.67 |    60.24 |      75 |    86.4 |                                
+  AreaSection.tsx                  |     100 |       50 |     100 |     100 | 51                             
+  AvailabilitySection.tsx          |   81.81 |    66.66 |   66.66 |   85.71 | 54-57                          
+  ContactSection.tsx               |     100 |       75 |     100 |     100 | 49                             
+  PositionsSection.tsx             |      80 |       50 |      80 |   83.87 | 25,40,43-46,51                 
+  WizardStep.tsx                   |     100 |     87.5 |     100 |     100 | 46                             
+  WorkerHome.tsx                   |   72.41 |    56.25 |   46.15 |   71.42 | 44-134,155                     
+  fieldError.ts                    |     100 |       75 |     100 |     100 | 9                              
+  useSubmitWorkerForm.ts           |   90.47 |    42.85 |     100 |   94.11 | 32                             
+ i18n                              |   66.66 |    66.66 |      50 |      80 |                                
+  index.ts                         |   66.66 |    66.66 |      50 |      80 | 28                             
+ lib                               |     100 |       90 |     100 |     100 |                                
+  config.ts                        |     100 |      100 |     100 |     100 |                                
+  phone.ts                         |     100 |      100 |     100 |     100 |                                
+  queryClient.ts                   |     100 |      100 |     100 |     100 |                                
+  rate.ts                          |     100 |     87.5 |     100 |     100 | 10                             
+ test                              |     100 |      100 |     100 |     100 |                                
+  styleMock.js                     |     100 |      100 |     100 |     100 |                                
+ theme                             |     100 |      100 |     100 |     100 |                                
+  tokens.js                        |     100 |      100 |     100 |     100 |                                
+-----------------------------------|---------|----------|---------|---------|--------------------------------
+
+Summary of all failing tests
+FAIL __tests__/employer-wizard.test.tsx (81.044 s)
+  ● employer wizard › shows the industry read-only and keeps Next disabled until the name and a valid NIP are entered
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 5000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+        [0m [90m 40 |[39m   beforeEach(() [33m=>[39m mockRegister[33m.[39mmockReset())[33m;[39m
+         [90m 41 |[39m
+        [31m[1m>[22m[39m[90m 42 |[39m   it([32m'shows the industry read-only and keeps Next disabled until the name and a valid NIP are entered'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+         [90m    |[39m   [31m[1m^[22m[39m
+         [90m 43 |[39m     [36mawait[39m renderRouter([32m'./app'[39m[33m,[39m { initialUrl[33m:[39m [32m'/company'[39m })[33m;[39m
+         [90m 44 |[39m     expect(screen[33m.[39mgetByTestId([32m'company-industry'[39m))[33m.[39mtoHaveTextContent([32m'Gastronomia'[39m)[33m;[39m
+         [90m 45 |[39m     expect(isDisabled([32m'wizard-next'[39m))[33m.[39mtoBe([36mtrue[39m)[33m;[39m[0m
+
+          at it (__tests__/employer-wizard.test.tsx:42:3)
+          at Object.describe (__tests__/employer-wizard.test.tsx:39:1)
+
+FAIL __tests__/worker-wizard.test.tsx (82.085 s)
+  ● worker wizard › keeps Next disabled until a position and its experience are chosen
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 5000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+        [0m [90m 43 |[39m   beforeEach(() [33m=>[39m mockSave[33m.[39mmockReset())[33m;[39m
+         [90m 44 |[39m
+        [31m[1m>[22m[39m[90m 45 |[39m   it([32m'keeps Next disabled until a position and its experience are chosen'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+         [90m    |[39m   [31m[1m^[22m[39m
+         [90m 46 |[39m     [36mawait[39m renderRouter([32m'./app'[39m[33m,[39m { initialUrl[33m:[39m [32m'/positions'[39m })[33m;[39m
+         [90m 47 |[39m     expect(isDisabled([32m'wizard-next'[39m))[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+         [90m 48 |[39m     [36mawait[39m fireEvent[33m.[39mpress(screen[33m.[39mgetByTestId([32m'position-chip-waiter'[39m))[33m;[39m[0m
+
+          at it (__tests__/worker-wizard.test.tsx:45:3)
+          at Object.describe (__tests__/worker-wizard.test.tsx:42:1)
+
+
+Test Suites: 2 failed, 50 passed, 52 total
+Tests:       2 failed, 456 passed, 458 total
+Snapshots:   0 total
+Time:        116.497 s
+Ran all test suites.
+
+
+==================================================================
+$ npx jest
+# exit 0: 458/458
+==================================================================
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Test Suites: 52 passed, 52 total
+Tests:       458 passed, 458 total
+Snapshots:   0 total
+Time:        37.116 s, estimated 112 s
+Ran all test suites.
+
+
+==================================================================
+$ npx jest __tests__/employer-wizard __tests__/worker-wizard --no-cache
+# exit 1: the same 2 tests time out
+==================================================================
+FAIL __tests__/employer-wizard.test.tsx (79.394 s)
+  ● employer wizard › shows the industry read-only and keeps Next disabled until the name and a valid NIP are entered
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 5000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+        [0m [90m 40 |[39m   beforeEach(() [33m=>[39m mockRegister[33m.[39mmockReset())[33m;[39m
+         [90m 41 |[39m
+        [31m[1m>[22m[39m[90m 42 |[39m   it([32m'shows the industry read-only and keeps Next disabled until the name and a valid NIP are entered'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+         [90m    |[39m   [31m[1m^[22m[39m
+         [90m 43 |[39m     [36mawait[39m renderRouter([32m'./app'[39m[33m,[39m { initialUrl[33m:[39m [32m'/company'[39m })[33m;[39m
+         [90m 44 |[39m     expect(screen[33m.[39mgetByTestId([32m'company-industry'[39m))[33m.[39mtoHaveTextContent([32m'Gastronomia'[39m)[33m;[39m
+         [90m 45 |[39m     expect(isDisabled([32m'wizard-next'[39m))[33m.[39mtoBe([36mtrue[39m)[33m;[39m[0m
+
+          at it (__tests__/employer-wizard.test.tsx:42:3)
+          at Object.describe (__tests__/employer-wizard.test.tsx:39:1)
+
+FAIL __tests__/worker-wizard.test.tsx (79.363 s)
+  ● worker wizard › keeps Next disabled until a position and its experience are chosen
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 5000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+        [0m [90m 43 |[39m   beforeEach(() [33m=>[39m mockSave[33m.[39mmockReset())[33m;[39m
+         [90m 44 |[39m
+        [31m[1m>[22m[39m[90m 45 |[39m   it([32m'keeps Next disabled until a position and its experience are chosen'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+         [90m    |[39m   [31m[1m^[22m[39m
+         [90m 46 |[39m     [36mawait[39m renderRouter([32m'./app'[39m[33m,[39m { initialUrl[33m:[39m [32m'/positions'[39m })[33m;[39m
+         [90m 47 |[39m     expect(isDisabled([32m'wizard-next'[39m))[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+         [90m 48 |[39m     [36mawait[39m fireEvent[33m.[39mpress(screen[33m.[39mgetByTestId([32m'position-chip-waiter'[39m))[33m;[39m[0m
+
+          at it (__tests__/worker-wizard.test.tsx:45:3)
+          at Object.describe (__tests__/worker-wizard.test.tsx:42:1)
+
+Test Suites: 2 failed, 2 total
+Tests:       2 failed, 8 passed, 10 total
+Snapshots:   0 total
+Time:        81.031 s
+Ran all test suites matching __tests__/employer-wizard|__tests__/worker-wizard.
+
+
+==================================================================
+$ npx jest __tests__/employer-wizard __tests__/worker-wizard (warm cache)
+# exit 0: 10/10
+==================================================================
+
+Test Suites: 2 passed, 2 total
+Tests:       10 passed, 10 total
+Snapshots:   0 total
+Time:        13.967 s, estimated 80 s
+Ran all test suites matching __tests__/employer-wizard|__tests__/worker-wizard.
+
+
+==================================================================
+$ npx --yes expo-doctor
+# exit 0
+==================================================================
+Running 20 checks on your project...
+20/20 checks passed. No issues detected!
+
+
+==================================================================
+$ CI=1 npx expo install --check
+# exit 0
+==================================================================
+env: load .env.local
+env: export EXPO_PUBLIC_SUPABASE_KEY EXPO_PUBLIC_SUPABASE_URL
+Dependencies are up to date
+
+
+==================================================================
+$ npm audit --omit=dev
+# exit 1: 20 moderate
+==================================================================
+# npm audit report
+
+glob  <=14.0.5
+Severity: moderate
+Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal - https://github.com/advisories/GHSA-3g3m-2fjr-6pw4
+Glob : `ignore` patterns lack the braceExpandMax limit applied to `pattern` - https://github.com/advisories/GHSA-qxr8-q827-836c
+Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces - https://github.com/advisories/GHSA-c6wh-w8c3-cv3g
+Depends on vulnerable versions of minimatch
+fix available via `npm audit fix --force`
+Will install jest@30.4.2, which is a breaking change
+node_modules/@jest/core/node_modules/glob
+node_modules/@jest/reporters/node_modules/test-exclude/node_modules/glob
+node_modules/glob
+node_modules/jest-config/node_modules/test-exclude/node_modules/glob
+node_modules/jest-runner/node_modules/glob
+node_modules/jest-runtime/node_modules/test-exclude/node_modules/glob
+node_modules/jest-snapshot/node_modules/glob
+  @jest/reporters  >=30.5.0
+  Depends on vulnerable versions of @jest/transform
+  Depends on vulnerable versions of glob
+  node_modules/@jest/reporters
+    @jest/core  >=30.5.0
+    Depends on vulnerable versions of @jest/reporters
+    Depends on vulnerable versions of @jest/transform
+    Depends on vulnerable versions of jest-config
+    Depends on vulnerable versions of jest-resolve-dependencies
+    Depends on vulnerable versions of jest-runner
+    Depends on vulnerable versions of jest-runtime
+    Depends on vulnerable versions of jest-snapshot
+    node_modules/@jest/core
+      jest  >=30.5.0
+      Depends on vulnerable versions of @jest/core
+      Depends on vulnerable versions of jest-cli
+      node_modules/jest
+      jest-cli  >=30.5.0
+      Depends on vulnerable versions of @jest/core
+      Depends on vulnerable versions of jest-config
+      node_modules/jest-cli
+  jest-config  >=30.5.0
+  Depends on vulnerable versions of babel-jest
+  Depends on vulnerable versions of glob
+  Depends on vulnerable versions of jest-circus
+  Depends on vulnerable versions of jest-runner
+  node_modules/jest-config
+  jest-runtime  >=30.5.0
+  Depends on vulnerable versions of @jest/globals
+  Depends on vulnerable versions of @jest/transform
+  Depends on vulnerable versions of glob
+  Depends on vulnerable versions of jest-snapshot
+  node_modules/jest-runtime
+    jest-circus  >=30.5.0
+    Depends on vulnerable versions of @jest/expect
+    Depends on vulnerable versions of jest-runtime
+    Depends on vulnerable versions of jest-snapshot
+    node_modules/jest-circus
+    jest-runner  >=30.5.0
+    Depends on vulnerable versions of @jest/transform
+    Depends on vulnerable versions of jest-runtime
+    node_modules/jest-runner
+  test-exclude  >=7.0.0
+  Depends on vulnerable versions of glob
+  Depends on vulnerable versions of minimatch
+  node_modules/@jest/core/node_modules/test-exclude
+  node_modules/@jest/reporters/node_modules/test-exclude
+  node_modules/jest-config/node_modules/test-exclude
+  node_modules/jest-runner/node_modules/test-exclude
+  node_modules/jest-runtime/node_modules/test-exclude
+  node_modules/jest-snapshot/node_modules/test-exclude
+    babel-plugin-istanbul  >=8.0.0
+    Depends on vulnerable versions of test-exclude
+    node_modules/@jest/core/node_modules/babel-plugin-istanbul
+    node_modules/@jest/reporters/node_modules/babel-plugin-istanbul
+    node_modules/jest-config/node_modules/babel-plugin-istanbul
+    node_modules/jest-runner/node_modules/babel-plugin-istanbul
+    node_modules/jest-runtime/node_modules/babel-plugin-istanbul
+    node_modules/jest-snapshot/node_modules/babel-plugin-istanbul
+      @jest/transform  >=30.5.0
+      Depends on vulnerable versions of babel-plugin-istanbul
+      node_modules/@jest/core/node_modules/@jest/transform
+      node_modules/@jest/reporters/node_modules/@jest/transform
+      node_modules/jest-config/node_modules/@jest/transform
+      node_modules/jest-runner/node_modules/@jest/transform
+      node_modules/jest-runtime/node_modules/@jest/transform
+      node_modules/jest-snapshot/node_modules/@jest/transform
+        babel-jest  >=30.5.0
+        Depends on vulnerable versions of @jest/transform
+        Depends on vulnerable versions of babel-plugin-istanbul
+        node_modules/jest-config/node_modules/babel-jest
+        jest-snapshot  >=30.5.0
+        Depends on vulnerable versions of @jest/transform
+        node_modules/jest-snapshot
+          @jest/expect  >=30.5.0
+          Depends on vulnerable versions of jest-snapshot
+          node_modules/@jest/expect
+            @jest/globals  >=30.5.0
+            Depends on vulnerable versions of @jest/expect
+            node_modules/@jest/globals
+          jest-resolve-dependencies  >=30.5.0
+          Depends on vulnerable versions of jest-snapshot
+          node_modules/jest-resolve-dependencies
+
+minimatch  7.0.0 - 11.0.7
+Severity: moderate
+minimatch has potential denial of service via globparts amplification - https://github.com/advisories/GHSA-g3hv-75wg-m249
+minimatch: minimatch.escape() output matches more or less than the literal input - https://github.com/advisories/GHSA-c859-jr93-m5j4
+fix available via `npm audit fix --force`
+Will install expo@52.0.49, which is a breaking change
+node_modules/@jest/core/node_modules/glob/node_modules/minimatch
+node_modules/@jest/reporters/node_modules/test-exclude/node_modules/glob/node_modules/minimatch
+node_modules/jest-config/node_modules/test-exclude/node_modules/glob/node_modules/minimatch
+node_modules/jest-runner/node_modules/glob/node_modules/minimatch
+node_modules/jest-runtime/node_modules/test-exclude/node_modules/glob/node_modules/minimatch
+node_modules/jest-snapshot/node_modules/glob/node_modules/minimatch
+node_modules/minimatch
+  @expo/fingerprint  >=0.11.12-canary-20250303-4dba60e
+  Depends on vulnerable versions of minimatch
+  node_modules/@expo/fingerprint
+    expo  >=53.0.0-canary-20241211-61c49bd
+    Depends on vulnerable versions of @expo/fingerprint
+    node_modules/expo
+
+20 moderate severity vulnerabilities
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
