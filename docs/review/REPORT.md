@@ -20,6 +20,7 @@ Date: 2026-12-10. Branch `main`, commit `29b9323`. Scope: Phase 1 (baseline), Ph
 |---|---|---|
 | F-01 | Fixed | `testTimeout` 60 s in `package.json`. `npx jest --no-cache`: 462/462 pass |
 | F-02 | Fixed | Reproduced with a new test, then fixed in `features/auth/AuthProvider.tsx`: the cache is cleared when the account ends or changes. Not checked on a device |
+| F-07 | Open | Decided: `google-services.json` stays out of the repository (now in `.gitignore`). A fresh clone and EAS builds still need the file supplied |
 | All others | Open | |
 
 The verdict, findings and baseline below describe commit `29b9323`, before these fixes. The conformance matrix reflects the fixes.
