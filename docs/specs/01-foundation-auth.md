@@ -1,6 +1,6 @@
 # 01. Foundation, registration, login and session
 
-Status: **done** (2026-12-08). Acceptance criteria 1-10 verified (Jest, plus manual checks on a phone in Expo Go). Deferred: criterion 11, the Maestro run (the flow is written; the emulator on the dev machine was too slow, run it on a USB-connected Android phone). Fixed 2026-12-10 (review F-02): cached server data is cleared however a session ends, not only on "Sign out". Fixed 2026-12-10 (review F-04): a read that fails because the session is gone now signs the user out.
+Status: **done** (2026-12-08). Acceptance criteria 1-10 verified (Jest, plus manual checks on a phone in Expo Go). Deferred: criterion 11, the Maestro run (the flow is written; the emulator on the dev machine was too slow, run it on a USB-connected Android phone). Fixed 2026-12-10 (review F-02): cached server data is cleared however a session ends, not only on "Sign out". Fixed 2026-12-10 (review F-04): a read that fails because the session is gone now signs the user out. Changed 2026-12-10: forms stay above the keyboard on Android (confirmed on a phone).
 Read first: `AGENTS.md`, `docs/specs/00-overview.md`.
 
 ## 1. Goal

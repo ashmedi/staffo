@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Keyboard fix (2026-12-10)
+- Android: the keyboard no longer covers the lower fields of forms (reported on the registration screen); `Screen` uses `KeyboardAvoidingView` with `padding` on both platforms. Confirmed on a phone.
+
 ### Review decisions (2026-12-10)
 - Request details: when loading fails (for example offline) the screen shows the error with "Try again" instead of "Request not found". A failed refresh keeps the request on screen.
 - Notification settings: the switch is on only when notifications are enabled for the account and the phone permission is granted.

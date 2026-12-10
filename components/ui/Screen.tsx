@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View, type RefreshControlProps } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, View, type RefreshControlProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export type ScreenProps = {
@@ -28,10 +28,9 @@ export function Screen({ children, scroll = true, centered = false, refreshContr
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
+      {/* `padding` on both platforms: Android is edge-to-edge, so the window does not shrink for the
+          keyboard and `height` leaves the lower fields covered. */}
+      <KeyboardAvoidingView className="flex-1" behavior="padding">
         {content}
       </KeyboardAvoidingView>
     </SafeAreaView>
