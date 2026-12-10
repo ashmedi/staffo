@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Push delivery fix (2026-12-10)
+- Backend: new migration `20261210000000_push_service_role_grants.sql` gives the `push` Edge Function access to `notifications` and `push_tokens`. Without it notifications stayed `pending` on a hosted project.
+- Removed a duplicate of the function under `supabase/migrations/functions/`.
+
 ### Review fixes (2026-12-10)
 - Push: a notification tapped while signed out is discarded; before, its screen opened after the next sign-in.
 - Session: any query failing with `not_authenticated`, 401 or an expired token signs the user out (before, only writes did).
