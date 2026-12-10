@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Review fixes (2026-12-10)
+- Session: the query cache is now cleared whenever the signed-in account ends or changes (revoked or expired session, another account), not only on "Sign out". Before, the next account on the same phone could be shown the previous account's cached data.
+- Tests: Jest timeout raised to 60 s, so the first wizard tests no longer time out on a cold cache.
+
 ### Iteration 8: push notifications (implemented 2026-12-09, manual check pending)
 - Android only (iOS and emulators are skipped without error). New `features/push`: `api` (RPCs `register_push_token`, `unregister_push_token`, `set_push_enabled`, select of `profiles.push_enabled`), `registration` (the only module touching `expo-notifications`: channel `default`, permission, token with the EAS `projectId`, foreground banner), `navigation` (`notificationTarget`, query invalidation), `hooks`, `unregister`, `PushController`.
 - Permission prompt: a full screen shown once after onboarding (worker: profile saved; employer: company registered, also while awaiting verification) and once at the next start for existing users. "Nie teraz" is remembered per user in local storage. Implemented as a root-level gate: area `notifications` with route group `app/(notifications)/prompt`, shown before the normal area.
