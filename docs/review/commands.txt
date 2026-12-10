@@ -1,5 +1,5 @@
-Staffo review: raw command output (phases 1-3)
-Branch main, commit 29b9323. Node v26.14.0, npm 11.21.3. Secrets and phone numbers are redacted.
+Staffo review: raw command output (phases 1-3, second run)
+Branch main, commit 3b9ebcb. Node v26.14.0, npm 11.21.3. Secrets and phone numbers are redacted.
 
 ==================================================================
 $ npx tsc --noEmit
@@ -16,64 +16,16 @@ env: export EXPO_PUBLIC_SUPABASE_KEY EXPO_PUBLIC_SUPABASE_URL
 
 
 ==================================================================
-$ npx jest --coverage (run in parallel with expo-doctor and audit)
-# exit 1: 2 tests timed out
+$ npx jest --no-cache --coverage
+# exit 0: 473/473
 ==================================================================
-FAIL __tests__/employer-wizard.test.tsx (81.044 s)
-  ● employer wizard › shows the industry read-only and keeps Next disabled until the name and a valid NIP are entered
-
-    thrown: "Exceeded timeout of 5000 ms for a test.
-    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
-
-      at _getError (node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
-          at Array.map (<anonymous>)
-
-    Cause:
-        thrown: "Exceeded timeout of 5000 ms for a test.
-        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
-
-        [0m [90m 40 |[39m   beforeEach(() [33m=>[39m mockRegister[33m.[39mmockReset())[33m;[39m
-         [90m 41 |[39m
-        [31m[1m>[22m[39m[90m 42 |[39m   it([32m'shows the industry read-only and keeps Next disabled until the name and a valid NIP are entered'[39m[33m,[39m [36masync[39m () [33m=>[39m {
-         [90m    |[39m   [31m[1m^[22m[39m
-         [90m 43 |[39m     [36mawait[39m renderRouter([32m'./app'[39m[33m,[39m { initialUrl[33m:[39m [32m'/company'[39m })[33m;[39m
-         [90m 44 |[39m     expect(screen[33m.[39mgetByTestId([32m'company-industry'[39m))[33m.[39mtoHaveTextContent([32m'Gastronomia'[39m)[33m;[39m
-         [90m 45 |[39m     expect(isDisabled([32m'wizard-next'[39m))[33m.[39mtoBe([36mtrue[39m)[33m;[39m[0m
-
-          at it (__tests__/employer-wizard.test.tsx:42:3)
-          at Object.describe (__tests__/employer-wizard.test.tsx:39:1)
-
-FAIL __tests__/worker-wizard.test.tsx (82.085 s)
-  ● worker wizard › keeps Next disabled until a position and its experience are chosen
-
-    thrown: "Exceeded timeout of 5000 ms for a test.
-    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
-
-      at _getError (node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
-          at Array.map (<anonymous>)
-
-    Cause:
-        thrown: "Exceeded timeout of 5000 ms for a test.
-        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
-
-        [0m [90m 43 |[39m   beforeEach(() [33m=>[39m mockSave[33m.[39mmockReset())[33m;[39m
-         [90m 44 |[39m
-        [31m[1m>[22m[39m[90m 45 |[39m   it([32m'keeps Next disabled until a position and its experience are chosen'[39m[33m,[39m [36masync[39m () [33m=>[39m {
-         [90m    |[39m   [31m[1m^[22m[39m
-         [90m 46 |[39m     [36mawait[39m renderRouter([32m'./app'[39m[33m,[39m { initialUrl[33m:[39m [32m'/positions'[39m })[33m;[39m
-         [90m 47 |[39m     expect(isDisabled([32m'wizard-next'[39m))[33m.[39mtoBe([36mtrue[39m)[33m;[39m
-         [90m 48 |[39m     [36mawait[39m fireEvent[33m.[39mpress(screen[33m.[39mgetByTestId([32m'position-chip-waiter'[39m))[33m;[39m[0m
-
-          at it (__tests__/worker-wizard.test.tsx:45:3)
-          at Object.describe (__tests__/worker-wizard.test.tsx:42:1)
-
 A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
 -----------------------------------|---------|----------|---------|---------|--------------------------------
 File                               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s              
 -----------------------------------|---------|----------|---------|---------|--------------------------------
-All files                          |   80.79 |    76.58 |   73.03 |   82.69 |                                
- app                               |   78.12 |    62.96 |   83.33 |   88.88 |                                
-  _layout.tsx                      |   78.12 |    62.96 |   83.33 |   88.88 | 76-78                          
+All files                          |   81.78 |    77.33 |   74.27 |   83.78 |                                
+ app                               |   78.78 |    62.96 |   83.33 |   89.28 |                                
+  _layout.tsx                      |   78.78 |    62.96 |   83.33 |   89.28 | 77-79                          
  app/(app)                         |     100 |      100 |     100 |     100 |                                
   _layout.tsx                      |     100 |      100 |     100 |     100 |                                
   index.tsx                        |     100 |      100 |     100 |     100 |                                
@@ -131,10 +83,10 @@ All files                          |   80.79 |    76.58 |   73.03 |   82.69 |
   TimeField.tsx                    |   57.14 |       65 |   33.33 |   61.53 | 31-39,63                       
   Toast.tsx                        |     100 |      100 |     100 |     100 |                                
   index.ts                         |       0 |        0 |       0 |       0 |                                
- features/auth                     |   62.63 |    70.49 |   45.45 |   62.16 |                                
-  AuthProvider.tsx                 |    5.55 |        0 |       0 |    6.25 | 11-37                          
+ features/auth                     |   81.98 |    83.11 |   77.77 |   84.26 |                                
+  AuthProvider.tsx                 |    87.5 |       75 |   85.71 |      95 | 31                             
   api.ts                           |       0 |        0 |       0 |       0 | 8-38                           
-  errors.ts                        |     100 |    94.73 |     100 |     100 | 36                             
+  errors.ts                        |     100 |    92.59 |     100 |     100 | 21,42                          
   hooks.ts                         |     100 |      100 |     100 |     100 |                                
   resolveArea.ts                   |      96 |    96.15 |     100 |   94.11 | 68                             
   schemas.ts                       |     100 |      100 |     100 |     100 |                                
@@ -185,18 +137,18 @@ All files                          |   80.79 |    76.58 |   73.03 |   82.69 |
   schemas.ts                       |     100 |      100 |     100 |     100 |                                
  features/matching/__fixtures__    |     100 |      100 |     100 |     100 |                                
   index.ts                         |     100 |      100 |     100 |     100 |                                
- features/matching/components      |   92.07 |    83.33 |   83.33 |   94.31 |                                
+ features/matching/components      |    92.3 |    84.61 |   83.33 |   94.44 |                                
   InvitationsSection.tsx           |   88.88 |    76.92 |   81.81 |   90.62 | 77,112,155                     
   WorkerCard.tsx                   |     100 |      100 |     100 |     100 |                                
-  WorkersList.tsx                  |   92.98 |    85.71 |      80 |   95.83 | 72,132                         
+  WorkersList.tsx                  |   93.33 |     87.5 |      80 |      96 | 74,135                         
  features/onboarding               |   80.64 |    79.16 |   66.66 |      92 |                                
   api.ts                           |       0 |        0 |       0 |       0 | 8-12                           
   errors.ts                        |     100 |      100 |     100 |     100 |                                
   hooks.ts                         |   76.92 |       50 |      75 |     100 | 14-27                          
   legal.ts                         |     100 |      100 |     100 |     100 |                                
   schemas.ts                       |     100 |      100 |     100 |     100 |                                
- features/onboarding/components    |   86.66 |      100 |   69.23 |   85.18 |                                
-  ConsentsStep.tsx                 |   89.47 |      100 |   71.42 |    87.5 | 53,97                          
+ features/onboarding/components    |   83.33 |    88.88 |   69.23 |   85.18 |                                
+  ConsentsStep.tsx                 |   84.21 |    85.71 |   71.42 |    87.5 | 53,97                          
   RoleStep.tsx                     |   85.71 |      100 |      75 |   85.71 | 31                             
   SignOutButton.tsx                |      75 |      100 |      50 |      75 | 16                             
  features/profile                  |      10 |        0 |       0 |   11.11 |                                
@@ -214,9 +166,9 @@ All files                          |   80.79 |    76.58 |   73.03 |   82.69 |
   setup.ts                         |      75 |      100 |      50 |     100 |                                
   storage.ts                       |   14.28 |      100 |       0 |   16.66 | 5-14                           
   unregister.ts                    |     100 |      100 |     100 |     100 |                                
- features/push/components          |   91.13 |    88.37 |   84.21 |   97.01 |                                
+ features/push/components          |   91.86 |    89.36 |      85 |   97.26 |                                
   NotificationPrompt.tsx           |      90 |       50 |     100 |     100 | 15                             
-  PushController.tsx               |   97.22 |    85.71 |     100 |     100 | 35,61                          
+  PushController.tsx               |   97.67 |    88.88 |     100 |     100 | 40,74                          
   SettingsButton.tsx               |      75 |      100 |      50 |      75 | 16                             
   SettingsScreen.tsx               |    86.2 |    92.59 |      75 |   95.83 | 105                            
  features/requests                 |   76.12 |     81.3 |   63.15 |   76.03 |                                
@@ -260,145 +212,11 @@ All files                          |   80.79 |    76.58 |   73.03 |   82.69 |
   tokens.js                        |     100 |      100 |     100 |     100 |                                
 -----------------------------------|---------|----------|---------|---------|--------------------------------
 
-Summary of all failing tests
-FAIL __tests__/employer-wizard.test.tsx (81.044 s)
-  ● employer wizard › shows the industry read-only and keeps Next disabled until the name and a valid NIP are entered
-
-    thrown: "Exceeded timeout of 5000 ms for a test.
-    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
-
-      at _getError (node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
-          at Array.map (<anonymous>)
-
-    Cause:
-        thrown: "Exceeded timeout of 5000 ms for a test.
-        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
-
-        [0m [90m 40 |[39m   beforeEach(() [33m=>[39m mockRegister[33m.[39mmockReset())[33m;[39m
-         [90m 41 |[39m
-        [31m[1m>[22m[39m[90m 42 |[39m   it([32m'shows the industry read-only and keeps Next disabled until the name and a valid NIP are entered'[39m[33m,[39m [36masync[39m () [33m=>[39m {
-         [90m    |[39m   [31m[1m^[22m[39m
-         [90m 43 |[39m     [36mawait[39m renderRouter([32m'./app'[39m[33m,[39m { initialUrl[33m:[39m [32m'/company'[39m })[33m;[39m
-         [90m 44 |[39m     expect(screen[33m.[39mgetByTestId([32m'company-industry'[39m))[33m.[39mtoHaveTextContent([32m'Gastronomia'[39m)[33m;[39m
-         [90m 45 |[39m     expect(isDisabled([32m'wizard-next'[39m))[33m.[39mtoBe([36mtrue[39m)[33m;[39m[0m
-
-          at it (__tests__/employer-wizard.test.tsx:42:3)
-          at Object.describe (__tests__/employer-wizard.test.tsx:39:1)
-
-FAIL __tests__/worker-wizard.test.tsx (82.085 s)
-  ● worker wizard › keeps Next disabled until a position and its experience are chosen
-
-    thrown: "Exceeded timeout of 5000 ms for a test.
-    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
-
-      at _getError (node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
-          at Array.map (<anonymous>)
-
-    Cause:
-        thrown: "Exceeded timeout of 5000 ms for a test.
-        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
-
-        [0m [90m 43 |[39m   beforeEach(() [33m=>[39m mockSave[33m.[39mmockReset())[33m;[39m
-         [90m 44 |[39m
-        [31m[1m>[22m[39m[90m 45 |[39m   it([32m'keeps Next disabled until a position and its experience are chosen'[39m[33m,[39m [36masync[39m () [33m=>[39m {
-         [90m    |[39m   [31m[1m^[22m[39m
-         [90m 46 |[39m     [36mawait[39m renderRouter([32m'./app'[39m[33m,[39m { initialUrl[33m:[39m [32m'/positions'[39m })[33m;[39m
-         [90m 47 |[39m     expect(isDisabled([32m'wizard-next'[39m))[33m.[39mtoBe([36mtrue[39m)[33m;[39m
-         [90m 48 |[39m     [36mawait[39m fireEvent[33m.[39mpress(screen[33m.[39mgetByTestId([32m'position-chip-waiter'[39m))[33m;[39m[0m
-
-          at it (__tests__/worker-wizard.test.tsx:45:3)
-          at Object.describe (__tests__/worker-wizard.test.tsx:42:1)
-
-
-Test Suites: 2 failed, 50 passed, 52 total
-Tests:       2 failed, 456 passed, 458 total
+Test Suites: 54 passed, 54 total
+Tests:       473 passed, 473 total
 Snapshots:   0 total
-Time:        116.497 s
+Time:        102.38 s
 Ran all test suites.
-
-
-==================================================================
-$ npx jest
-# exit 0: 458/458
-==================================================================
-A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
-
-Test Suites: 52 passed, 52 total
-Tests:       458 passed, 458 total
-Snapshots:   0 total
-Time:        37.116 s, estimated 112 s
-Ran all test suites.
-
-
-==================================================================
-$ npx jest __tests__/employer-wizard __tests__/worker-wizard --no-cache
-# exit 1: the same 2 tests time out
-==================================================================
-FAIL __tests__/employer-wizard.test.tsx (79.394 s)
-  ● employer wizard › shows the industry read-only and keeps Next disabled until the name and a valid NIP are entered
-
-    thrown: "Exceeded timeout of 5000 ms for a test.
-    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
-
-      at _getError (node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
-          at Array.map (<anonymous>)
-
-    Cause:
-        thrown: "Exceeded timeout of 5000 ms for a test.
-        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
-
-        [0m [90m 40 |[39m   beforeEach(() [33m=>[39m mockRegister[33m.[39mmockReset())[33m;[39m
-         [90m 41 |[39m
-        [31m[1m>[22m[39m[90m 42 |[39m   it([32m'shows the industry read-only and keeps Next disabled until the name and a valid NIP are entered'[39m[33m,[39m [36masync[39m () [33m=>[39m {
-         [90m    |[39m   [31m[1m^[22m[39m
-         [90m 43 |[39m     [36mawait[39m renderRouter([32m'./app'[39m[33m,[39m { initialUrl[33m:[39m [32m'/company'[39m })[33m;[39m
-         [90m 44 |[39m     expect(screen[33m.[39mgetByTestId([32m'company-industry'[39m))[33m.[39mtoHaveTextContent([32m'Gastronomia'[39m)[33m;[39m
-         [90m 45 |[39m     expect(isDisabled([32m'wizard-next'[39m))[33m.[39mtoBe([36mtrue[39m)[33m;[39m[0m
-
-          at it (__tests__/employer-wizard.test.tsx:42:3)
-          at Object.describe (__tests__/employer-wizard.test.tsx:39:1)
-
-FAIL __tests__/worker-wizard.test.tsx (79.363 s)
-  ● worker wizard › keeps Next disabled until a position and its experience are chosen
-
-    thrown: "Exceeded timeout of 5000 ms for a test.
-    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
-
-      at _getError (node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
-          at Array.map (<anonymous>)
-
-    Cause:
-        thrown: "Exceeded timeout of 5000 ms for a test.
-        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
-
-        [0m [90m 43 |[39m   beforeEach(() [33m=>[39m mockSave[33m.[39mmockReset())[33m;[39m
-         [90m 44 |[39m
-        [31m[1m>[22m[39m[90m 45 |[39m   it([32m'keeps Next disabled until a position and its experience are chosen'[39m[33m,[39m [36masync[39m () [33m=>[39m {
-         [90m    |[39m   [31m[1m^[22m[39m
-         [90m 46 |[39m     [36mawait[39m renderRouter([32m'./app'[39m[33m,[39m { initialUrl[33m:[39m [32m'/positions'[39m })[33m;[39m
-         [90m 47 |[39m     expect(isDisabled([32m'wizard-next'[39m))[33m.[39mtoBe([36mtrue[39m)[33m;[39m
-         [90m 48 |[39m     [36mawait[39m fireEvent[33m.[39mpress(screen[33m.[39mgetByTestId([32m'position-chip-waiter'[39m))[33m;[39m[0m
-
-          at it (__tests__/worker-wizard.test.tsx:45:3)
-          at Object.describe (__tests__/worker-wizard.test.tsx:42:1)
-
-Test Suites: 2 failed, 2 total
-Tests:       2 failed, 8 passed, 10 total
-Snapshots:   0 total
-Time:        81.031 s
-Ran all test suites matching __tests__/employer-wizard|__tests__/worker-wizard.
-
-
-==================================================================
-$ npx jest __tests__/employer-wizard __tests__/worker-wizard (warm cache)
-# exit 0: 10/10
-==================================================================
-
-Test Suites: 2 passed, 2 total
-Tests:       10 passed, 10 total
-Snapshots:   0 total
-Time:        13.967 s, estimated 80 s
-Ran all test suites matching __tests__/employer-wizard|__tests__/worker-wizard.
 
 
 ==================================================================

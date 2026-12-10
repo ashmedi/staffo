@@ -1,42 +1,28 @@
 # Staffo review report: phases 1 to 3
 
-Date: 2026-12-10. Branch `main`, commit `29b9323`. Scope: Phase 1 (baseline), Phase 2 (spec conformance, iterations 1-8 including 7.1) and Phase 3 (backend contract). Phases 4-10 were **not** run. No code, config, spec or backend file was changed. Raw command output: `docs/review/commands.txt`.
+Date: 2026-12-10 (second run). Branch `main`, commit `3b9ebcb`. Scope: Phase 1 (baseline), Phase 2 (spec conformance, iterations 1-8 including 7.1) and Phase 3 (backend contract). Phases 4-10 were **not** run. This run changed only the two files in `docs/review/`. Raw command output: `docs/review/commands.txt`.
+
+The first run (commit `29b9323`) found F-01 to F-22 and Q-01 to Q-04. F-01 to F-07 have since been fixed. In this run all Phase 1 commands were run again, the scripted Phase 2 and 3 checks were repeated, and the changes since the first run were reviewed. `backend/`, `types/database.ts`, every `api.ts` and `schemas.ts`, the translations and the spec requirements have not changed, so the manual reading of them from the first run still applies.
 
 ## 1. Summary
 
-| Severity | Count |
-|---|---|
-| Blocker | 1 |
-| High | 1 |
-| Medium | 6 |
-| Low | 14 |
-| Question | 4 |
-
-**Verdict: ready for testers after fixes.** The app follows the specs closely and the backend contract matches. The Blocker is a test timeout, not a product defect. The largest risk is what nobody has checked yet: according to the spec status lines, iterations 2-8 have never been verified on a device, and no Maestro run is recorded for any iteration.
-
-**Fix status (2026-12-10)**
-
-| ID | Status | What was done |
+| Severity | Open | Fixed |
 |---|---|---|
-| F-01 | Fixed | `testTimeout` 60 s in `package.json`. `npx jest --no-cache`: 462/462 pass |
-| F-02 | Fixed | Reproduced with a new test, then fixed in `features/auth/AuthProvider.tsx`: the cache is cleared when the account ends or changes. Not checked on a device |
-| F-03 | Fixed | Taps made while signed out are discarded (`PushController.tsx`). Not checked on a device |
-| F-04 | Fixed | `useSignOutOnSessionError` signs out when any query reports the session is gone |
-| F-05 | Fixed | Invite and dismiss return to the requests list on `request_not_found` |
-| F-06 | Fixed | A failed refresh keeps the list and shows a message |
-| F-07 | Fixed | `google-services.json` is ignored; `app.config.js` reads the EAS file variable `GOOGLE_SERVICES_JSON`. No EAS build run yet; local builds need the file in the project root |
-| F-08 | Open | Needs the real support address |
-| All others | Open | |
+| Blocker | 0 | 1 |
+| High | 0 | 1 |
+| Medium | 1 | 5 |
+| Low | 15 | 0 |
+| Question | 4 | 0 |
 
-The verdict, findings and baseline below describe commit `29b9323`, before these fixes. The conformance matrix reflects the fixes.
+**Verdict: ready for testers after fixes.** One small fix is left that testers would hit (F-08, the placeholder support address). All automated checks pass and the backend contract matches. The largest risk is what nobody has checked yet: according to the spec status lines, iterations 2-8 have never been verified on a device, no Maestro run is recorded for any iteration, and no EAS build has been run with the new configuration.
 
-**Five most important problems**
+**Five most important open problems**
 
-1. **F-02 (High):** cached data of one account can be shown to the next account on the same phone if the session ends other than through "Sign out" (found by reading the code, not reproduced).
-2. **F-01 (Blocker):** `npx jest` fails on a cold cache (fresh checkout or CI): two tests exceed the 5 s timeout.
-3. **F-07 (Medium):** `google-services.json` is neither committed nor ignored, but `app.json` requires it, so a fresh clone cannot build Android.
-4. **F-03 (Medium):** a notification tapped while signed out opens its screen after the next sign-in; spec 08 says to ignore it.
-5. **F-04 (Medium):** an expired session detected by a read shows an error view instead of signing the user out.
+1. **F-08 (Medium):** unverified employers are told to write to `support@example.com`.
+2. **Q-02:** the notification switch shows ON when the phone permission was never granted, so users may believe they will be notified.
+3. **F-12 (Low):** permission granted in the phone settings takes effect only after an app restart.
+4. **Q-03:** `apply_to_request` is callable although applying is not built.
+5. **Q-01:** an offline user sees "Request not found" with no retry.
 
 ## Baseline (Phase 1)
 
@@ -46,14 +32,12 @@ Installed versions (lock file): Expo 58.1.2, React Native 0.88.2, React 19.3.0, 
 |---|---|
 | `npx tsc --noEmit` | Pass |
 | `npx expo lint` | Pass |
-| `npx jest` (warm cache) | Pass: 52 suites, 458 tests |
-| `npx jest --coverage` | **Fail:** 456 passed, 2 timed out (F-01) |
-| The two wizard files with `--no-cache` | **Fail:** the same 2 time out. Warm cache: 10/10 pass |
+| `npx jest --no-cache --coverage` | Pass: 54 suites, 473 tests (open-handle warning, F-21) |
 | `npx expo-doctor` | Pass, 20/20 |
 | `npx expo install --check` | Pass |
 | `npm audit --omit=dev` | 20 moderate (F-20) |
 
-**Coverage** (from the run with the two timeouts): 80.8% statements, 76.6% branches, 73.0% functions, 82.7% lines.
+**Coverage:** 81.8% statements, 77.3% branches, 74.3% functions, 83.8% lines.
 
 | Folder | Statements / lines % |
 |---|---|
@@ -64,49 +48,52 @@ Installed versions (lock file): Expo 58.1.2, React Native 0.88.2, React 19.3.0, 
 | `features/invitations` (+ `components`) | 79 / 81 (95 / 97) |
 | `features/matching` (+ `components`) | 72 / 74 (92 / 94) |
 | `features/requests` (+ `components`) | 76 / 76 (87 / 88) |
-| `features/push` (+ `components`) | 78 / 80 (91 / 97) |
-| `features/onboarding` (+ `components`) | 81 / 92 (87 / 85) |
+| `features/push` (+ `components`) | 78 / 80 (92 / 97) |
+| `features/onboarding` (+ `components`) | 81 / 92 (83 / 85) |
 | `features/employer` (+ `components`) | 68 / 70 (81 / 82) |
-| `features/auth` (+ `components`) | 63 / 62 (85 / 86) |
+| `features/auth` (+ `components`) | 82 / 84 (85 / 86) |
 | `features/profile` (+ `components`) | **10 / 11** (75) |
-| `components/ui` | 83 / 84 (`DateField` 40, `TimeField` 57) |
+| `components/ui` | 83 / 84 |
 | `i18n` | 67 / 80 |
-| `app` and route groups | mostly 78-100; `(app)/company` and `(app)/profile` **0** |
+| `app` and route groups | mostly 79-100; `(app)/company` and `(app)/profile` **0** |
 
-**Without own tests:** `features/catalog`, `features/profile`, the screens `app/(app)/profile/edit.tsx` and `app/(app)/company/edit.tsx`. The `api.ts` files are almost entirely mocked (0% for auth, employer, invitations, matching, onboarding, profile, requests), so no automated test checks the RPC names and arguments; TypeScript does.
+**Without own tests:** `features/catalog`, `features/profile`, the screens `app/(app)/profile/edit.tsx` and `app/(app)/company/edit.tsx`. The `api.ts` files are almost entirely mocked, so no automated test checks the RPC names and arguments; TypeScript does.
 
-**Maestro:** flows exist for every iteration 1-7 that requires one. None was run here (needs a device).
+**Maestro:** flows exist for every iteration 1-7 that requires one. None was run (needs a device).
 
 ## 2. Findings
 
-| ID | Severity | Area | Where (file:line) | Problem | Evidence or spec reference | Proposed fix | Effort |
-|---|---|---|---|---|---|---|---|
-| F-01 | Blocker | Tests | `__tests__/employer-wizard.test.tsx:42`, `__tests__/worker-wizard.test.tsx:45` | Both tests exceed the 5000 ms timeout on a cold cache. They are timeouts, not failed assertions. | `commands.txt`: fails with `--no-cache`, passes warm. AGENTS.md "All must pass". Review rule: a test failure is a Blocker. | Raise the timeout for these suites (or `testTimeout` globally). | S |
-| F-02 | High | Session, cache | `features/auth/AuthProvider.tsx:21-23`, `features/auth/hooks.ts:29`; keys in `features/worker/hooks.ts:9`, `employer/hooks.ts:8`, `requests/hooks.ts:9`, `invitations/hooks.ts:9` | The query cache is cleared only inside `useSignOut`. If Supabase ends the session itself (refresh token revoked or expired), the cache stays. The keys `['workerProfile']`, `['myCompany']`, `['requests']`, `['invitations']` have no user id, so the next account on the phone can be shown the previous account's data (including their phone number) until a refetch. | Code reading; **not reproduced**. If reproduced it meets the Blocker definition (data leak). Phase 4 should confirm. | Clear the query cache in the auth listener on `SIGNED_OUT` or when the user id changes. | S |
-| F-03 | Medium | Push | `features/push/components/PushController.tsx:36-41`, `54-62` | A tap while not ready returns without clearing the stored response. When the user later signs in, the "closed app" effect reads it and navigates. | Spec 08 §5.6: "If the user is signed out, ignore the target". The existing test covers only the moment of the tap. | Clear the response when the user is signed out (but keep it while the session is still loading). | S |
-| F-04 | Medium | Error handling | `lib/queryClient.ts:4-9`; all `useQuery` hooks | Only mutation `onError` handlers sign out on `not_authenticated` / 401. A failing read just shows an error view with a retry that cannot succeed. | Error tables of specs 03-07: "`not_authenticated` or status 401: sign the user out". | One `QueryCache` `onError` that signs out for these errors. | S |
-| F-05 | Medium | Matching | `features/matching/components/WorkersList.tsx:57-58`; `features/matching/hooks.ts:58-70` | When Invite or Dismiss fails with `request_not_found`, only a message is shown; the user stays on the screen of a request that does not exist. | Spec 06 §5: "go back to the requests list". The withdraw path does this (`InvitationsSection.tsx:51`). | In the `catch`, `router.replace('/')` when `notFound`. | S |
-| F-06 | Medium | Matching | `features/matching/components/WorkersList.tsx:112-128` | Any failed refetch (for example pull-to-refresh offline) replaces the already loaded list with a full error view, because `search.isError` is checked even when data exists. | Spec 06 §5: network failure, "message, keep the screen". | Show the error view only when there is no data; otherwise an inline message. | S |
-| F-07 | Medium | Build config | `app.json:24`; repository root | `app.json` points to `./google-services.json`, which is untracked and not in `.gitignore`. The message of commit `d22cc7c` says it adds the file, but it does not. A fresh clone cannot build Android. | `git status`: `?? google-services.json`. Spec 08 §4 step 4 puts it in the root and says only not to commit *service account* keys. | Decide: commit it (usual for this client config file), or ignore it and provide it as an EAS file secret. | S |
-| F-08 | Medium | Config | `lib/config.ts:2` | `SUPPORT_EMAIL` is still `support@example.com`; unverified employers who write to it reach nobody. | Spec 04 status line: "must be replaced". | Put in the real address before testers. | S |
-| F-09 | Low | Worker | `features/worker/errors.ts:49-50` | `not_a_worker` is shown as a banner on the form. | Spec 03 §5: "error view". | Show the error view. | S |
-| F-10 | Low | Invitations | `features/invitations/components/InvitationDetails.tsx:104`, `199` | On `contact_unavailable` the contact card disappears silently; `invitations.errors.contactUnavailable` is mapped but never displayed. | Spec 07 §5 gives this code that message key. | Show the message where the card was. | S |
-| F-11 | Low | Test ids | `features/invitations/components/InvitationDetails.tsx:122-126` | testID `invitation-confirm` does not exist (native `Alert` buttons cannot have one). The Maestro flow taps by text. | Spec 07 §8. | Record the deviation in the spec. | S |
-| F-12 | Low | Push | `features/push/hooks.ts:86-101` | If the user grants permission in the phone settings and returns, the token is not registered until the app restarts: the effect does not re-run on foreground. | Spec 08, settings flow; code reading, not verified on a device. | Re-check permission when the app becomes active. | S |
-| F-13 | Low | Maestro | `.maestro/README.md` ("Run against a development build"), all flows that sign in | On an Android development build the notification prompt appears after onboarding or sign-in; no flow dismisses it, so they would stop there. | `app/_layout.tsx:62-64`. Not run. | Add an optional "Nie teraz" step to the flows. | S |
-| F-14 | Low | Maestro | `.maestro/employer-sees-contact.yaml:29` | Stale comment: says the request moves to the archive when the last place is taken. That behaviour was removed. | Spec 07 §9 "Filling" (changed 2026-12-09). | Update the comment. | S |
-| F-15 | Low | Docs | `docs/specs/00-overview.md:3`, `:40` | Overview is out of date: lists `create_company` (replaced in iteration 4), describes direct table writes that no longer happen, status "draft". | Migrations `...080000` onwards. | Update the overview. | S |
-| F-16 | Low | Maintainability | `WorkerHome.tsx:18` and `WorkerCard.tsx:12` (`statusColor`); `WorkerHome.tsx:143-148` (repeats `usePositionLabel`) and `:35-36` (repeats `formatDateTime`); `employer/components/CompanyWizardStep.tsx:58` (uses `worker.setup.next`); `WizardStep.tsx` / `CompanyWizardStep.tsx`; `matching/schemas.ts:34` and `invitations/schemas.ts:8` (two `invitationStatuses`) | Leftover duplication and cross-feature imports from building iteration by iteration. | Phase 2 cross-iteration check. | Consolidate when next touching these files. | M |
-| F-17 | Low | i18n | `i18n/locales/pl.json`, `en.json`: `home.subtitle` | Unused key. | No reference in `app`, `features`, `components`. | Delete. | S |
-| F-18 | Low | Validation | `employer/api.ts:21`, `requests/api.ts:27`, `matching/api.ts:23`, `catalog/api.ts:5-18`, `profile/api.ts`, `push/api.ts:29-32` | The three id-returning RPCs and the table selects are not validated at runtime (generated types only). All `jsonb` results are. | Review Phase 3: RPC results validated with Zod. | Optional: `z.string()` on the ids. | S |
-| F-19 | Low | Validation | `features/worker/schemas.ts:105`, `features/employer/schemas.ts:67` | Zod requires `city_id` (worker) and `tax_id` (company), but both columns are nullable. A row created outside the RPCs would make the whole profile or company fail to load. | Schema in `backend/`. | Make the columns `not null` in the backend (see section 4). | S |
-| F-20 | Low | Dependencies | `package-lock.json` | `npm audit --omit=dev`: 20 moderate, all through `glob` and `minimatch` in build and test tooling. The offered fixes are breaking downgrades. | `commands.txt`. | Do not force-fix; revisit on the next SDK patch. | S |
-| F-21 | Low | Tests | Jest run | "A worker process has failed to exit gracefully": some test leaves a timer or handle open. | `commands.txt`. | Find it with `--detectOpenHandles`. | S |
-| F-22 | Low | Spec drift | `theme/tokens.js`; `features/push/components/PushController.tsx` | Tokens are in `.js` (spec 01 says `tokens.ts`); push listeners are in `PushController`, not `navigation.ts` (spec 08 §5.7). Both work. | Specs 01 and 08. | Update the specs. | S |
-| Q-01 | Question | Requests | `features/requests/components/RequestDetails.tsx:33-45` | A network error shows "Request not found" with only Back. This follows spec 05 §3.4 ("`null` or an error"), but misleads offline users. Should errors get a retry view instead? | Spec 05 §3.4. | If yes: separate error state with "Try again". | S |
-| Q-02 | Question | Push settings | `features/push/components/SettingsScreen.tsx:69` | After "Nie teraz" the switch shows ON although the phone permission was never granted, so no pushes arrive. This follows the spec literally (the switch reflects `profiles.push_enabled`). Should it show OFF until permission is granted? | Spec 08, settings screen. | Your decision. | S |
-| Q-03 | Question | Backend | `backend/20261204161446_initial_schema.sql:194`, `:330` | `apply_to_request` is still callable by any signed-in user, although workers applying is out of scope. An application would appear to the employer as a pending row that no UI can answer. Revoke it for now? | Spec 07 §4. | Backend: revoke `execute`. | S |
-| Q-04 | Question | Backend | `backend/20261209080000_employer_company.sql:108-124` vs `...090000_requests.sql:47-49` | `get_my_company` and `update_my_company` accept only the owner, `create_request` any member. A manager would be sent to company setup. Not reachable today (no way to add managers). Intended? | Spec 04 §4. | Decide before adding managers. | S |
+File and line references of fixed findings point to commit `29b9323`.
+
+| ID | Severity | Area | Where (file:line) | Problem | Evidence or spec reference | Proposed fix | Effort | Status |
+|---|---|---|---|---|---|---|---|---|
+| F-01 | Blocker | Tests | `__tests__/employer-wizard.test.tsx:42`, `__tests__/worker-wizard.test.tsx:45` | Both tests exceed the 5000 ms timeout on a cold cache. They are timeouts, not failed assertions. | `commands.txt`: fails with `--no-cache`, passes warm. AGENTS.md "All must pass". Review rule: a test failure is a Blocker. | Raise the timeout for these suites (or `testTimeout` globally). | S | Fixed: `testTimeout` 60 s; cold-cache run passes |
+| F-02 | High | Session, cache | `features/auth/AuthProvider.tsx:21-23`, `features/auth/hooks.ts:29`; keys in `features/worker/hooks.ts:9`, `employer/hooks.ts:8`, `requests/hooks.ts:9`, `invitations/hooks.ts:9` | The query cache is cleared only inside `useSignOut`. If Supabase ends the session itself (refresh token revoked or expired), the cache stays. The keys `['workerProfile']`, `['myCompany']`, `['requests']`, `['invitations']` have no user id, so the next account on the phone can be shown the previous account's data (including their phone number) until a refetch. | Code reading; **not reproduced**. If reproduced it meets the Blocker definition (data leak). Phase 4 should confirm. | Clear the query cache in the auth listener on `SIGNED_OUT` or when the user id changes. | S | Fixed: `AuthProvider` clears the cache when the account ends or changes (tested; not on a device) |
+| F-03 | Medium | Push | `features/push/components/PushController.tsx:36-41`, `54-62` | A tap while not ready returns without clearing the stored response. When the user later signs in, the "closed app" effect reads it and navigates. | Spec 08 §5.6: "If the user is signed out, ignore the target". The existing test covers only the moment of the tap. | Clear the response when the user is signed out (but keep it while the session is still loading). | S | Fixed: signed-out taps are discarded (tested; not on a device) |
+| F-04 | Medium | Error handling | `lib/queryClient.ts:4-9`; all `useQuery` hooks | Only mutation `onError` handlers sign out on `not_authenticated` / 401. A failing read just shows an error view with a retry that cannot succeed. | Error tables of specs 03-07: "`not_authenticated` or status 401: sign the user out". | One `QueryCache` `onError` that signs out for these errors. | S | Fixed: `useSignOutOnSessionError` |
+| F-05 | Medium | Matching | `features/matching/components/WorkersList.tsx:57-58`; `features/matching/hooks.ts:58-70` | When Invite or Dismiss fails with `request_not_found`, only a message is shown; the user stays on the screen of a request that does not exist. | Spec 06 §5: "go back to the requests list". The withdraw path does this (`InvitationsSection.tsx:51`). | In the `catch`, `router.replace('/')` when `notFound`. | S | Fixed: returns to the requests list |
+| F-06 | Medium | Matching | `features/matching/components/WorkersList.tsx:112-128` | Any failed refetch (for example pull-to-refresh offline) replaces the already loaded list with a full error view, because `search.isError` is checked even when data exists. | Spec 06 §5: network failure, "message, keep the screen". | Show the error view only when there is no data; otherwise an inline message. | S | Fixed: list kept, message shown |
+| F-07 | Medium | Build config | `app.json:24`; repository root | `app.json` points to `./google-services.json`, which is untracked and not in `.gitignore`. The message of commit `d22cc7c` says it adds the file, but it does not. A fresh clone cannot build Android. | `git status`: `?? google-services.json`. Spec 08 §4 step 4 puts it in the root and says only not to commit *service account* keys. | Decide: commit it (usual for this client config file), or ignore it and provide it as an EAS file secret. | S | Fixed: file ignored, `app.config.js` reads `GOOGLE_SERVICES_JSON` (no EAS build run yet) |
+| F-08 | Medium | Config | `lib/config.ts:2` | `SUPPORT_EMAIL` is still `support@example.com`; unverified employers who write to it reach nobody. | Spec 04 status line: "must be replaced". | Put in the real address before testers. | S | Open |
+| F-09 | Low | Worker | `features/worker/errors.ts:49-50` | `not_a_worker` is shown as a banner on the form. | Spec 03 §5: "error view". | Show the error view. | S | Open |
+| F-10 | Low | Invitations | `features/invitations/components/InvitationDetails.tsx:104`, `199` | On `contact_unavailable` the contact card disappears silently; `invitations.errors.contactUnavailable` is mapped but never displayed. | Spec 07 §5 gives this code that message key. | Show the message where the card was. | S | Open |
+| F-11 | Low | Test ids | `features/invitations/components/InvitationDetails.tsx:122-126` | testID `invitation-confirm` does not exist (native `Alert` buttons cannot have one). The Maestro flow taps by text. | Spec 07 §8. | Record the deviation in the spec. | S | Open |
+| F-12 | Low | Push | `features/push/hooks.ts:86-101` | If the user grants permission in the phone settings and returns, the token is not registered until the app restarts: the effect does not re-run on foreground. | Spec 08, settings flow; code reading, not verified on a device. | Re-check permission when the app becomes active. | S | Open |
+| F-13 | Low | Maestro | `.maestro/README.md` ("Run against a development build"), all flows that sign in | On an Android development build the notification prompt appears after onboarding or sign-in; no flow dismisses it, so they would stop there. | `app/_layout.tsx:62-64`. Not run. | Add an optional "Nie teraz" step to the flows. | S | Open |
+| F-14 | Low | Maestro | `.maestro/employer-sees-contact.yaml:29` | Stale comment: says the request moves to the archive when the last place is taken. That behaviour was removed. | Spec 07 §9 "Filling" (changed 2026-12-09). | Update the comment. | S | Open |
+| F-15 | Low | Docs | `docs/specs/00-overview.md:3`, `:40` | Overview is out of date: lists `create_company` (replaced in iteration 4), describes direct table writes that no longer happen, status "draft". | Migrations `...080000` onwards. | Update the overview. | S | Open |
+| F-16 | Low | Maintainability | `WorkerHome.tsx:18` and `WorkerCard.tsx:12` (`statusColor`); `WorkerHome.tsx:143-148` (repeats `usePositionLabel`) and `:35-36` (repeats `formatDateTime`); `employer/components/CompanyWizardStep.tsx:58` (uses `worker.setup.next`); `WizardStep.tsx` / `CompanyWizardStep.tsx`; `matching/schemas.ts:34` and `invitations/schemas.ts:8` (two `invitationStatuses`) | Leftover duplication and cross-feature imports from building iteration by iteration. | Phase 2 cross-iteration check. | Consolidate when next touching these files. | M | Open |
+| F-17 | Low | i18n | `i18n/locales/pl.json`, `en.json`: `home.subtitle` | Unused key. | No reference in `app`, `features`, `components`. | Delete. | S | Open |
+| F-18 | Low | Validation | `employer/api.ts:21`, `requests/api.ts:27`, `matching/api.ts:23`, `catalog/api.ts:5-18`, `profile/api.ts`, `push/api.ts:29-32` | The three id-returning RPCs and the table selects are not validated at runtime (generated types only). All `jsonb` results are. | Review Phase 3: RPC results validated with Zod. | Optional: `z.string()` on the ids. | S | Open |
+| F-19 | Low | Validation | `features/worker/schemas.ts:105`, `features/employer/schemas.ts:67` | Zod requires `city_id` (worker) and `tax_id` (company), but both columns are nullable. A row created outside the RPCs would make the whole profile or company fail to load. | Schema in `backend/`. | Make the columns `not null` in the backend (see section 4). | S | Open |
+| F-20 | Low | Dependencies | `package-lock.json` | `npm audit --omit=dev`: 20 moderate, all through `glob` and `minimatch` in build and test tooling. The offered fixes are breaking downgrades. | `commands.txt`. | Do not force-fix; revisit on the next SDK patch. | S | Open |
+| F-21 | Low | Tests | Jest run | "A worker process has failed to exit gracefully": some test leaves a timer or handle open. | `commands.txt`. | Find it with `--detectOpenHandles`. | S | Open |
+| F-22 | Low | Spec drift | `theme/tokens.js`; `features/push/components/PushController.tsx` | Tokens are in `.js` (spec 01 says `tokens.ts`); push listeners are in `PushController`, not `navigation.ts` (spec 08 §5.7). Both work. | Specs 01 and 08. | Update the specs. | S | Open |
+| F-23 | Low | Spec drift | `docs/specs/08-push-notifications.md:53` | Setup step 4 still says to set `googleServicesFile` in `app.json`. The path now comes from `app.config.js`, the file is gitignored, and EAS builds need the `GOOGLE_SERVICES_JSON` file variable. | `app.config.js`, `.gitignore`, `docs/specs/CHANGELOG.md`. | Update step 4. | S | Open |
+| Q-01 | Question | Requests | `features/requests/components/RequestDetails.tsx:33-45` | A network error shows "Request not found" with only Back. This follows spec 05 §3.4 ("`null` or an error"), but misleads offline users. Should errors get a retry view instead? | Spec 05 §3.4. | If yes: separate error state with "Try again". | S | Open |
+| Q-02 | Question | Push settings | `features/push/components/SettingsScreen.tsx:69` | After "Nie teraz" the switch shows ON although the phone permission was never granted, so no pushes arrive. This follows the spec literally (the switch reflects `profiles.push_enabled`). Should it show OFF until permission is granted? | Spec 08, settings screen. | Your decision. | S | Open |
+| Q-03 | Question | Backend | `backend/20261204161446_initial_schema.sql:194`, `:330` | `apply_to_request` is still callable by any signed-in user, although workers applying is out of scope. An application would appear to the employer as a pending row that no UI can answer. Revoke it for now? | Spec 07 §4. | Backend: revoke `execute`. | S | Open |
+| Q-04 | Question | Backend | `backend/20261209080000_employer_company.sql:108-124` vs `...090000_requests.sql:47-49` | `get_my_company` and `update_my_company` accept only the owner, `create_request` any member. A manager would be sent to company setup. Not reachable today (no way to add managers). Intended? | Spec 04 §4. | Decide before adding managers. | S | Open |
 
 ## 3. Spec conformance matrix
 
@@ -312,16 +299,16 @@ Note: the review instructions refer to `supabase/`; the backend is actually in `
 |---|---|---|---|
 | 1 | Run the manual checklists of iterations 2-8 on a real phone with the hosted backend | High | M |
 | 2 | Add CI running tsc, lint and Jest on a clean cache (would have caught F-01) | High | S |
-| 3 | Put sign-out on auth errors and cache clearing in one central place (fixes F-02 and F-04 together) | High | S |
-| 4 | Run the Maestro flows once on a USB-connected phone | Medium | M |
-| 5 | A small test that checks each `api.ts` calls the expected RPC with the expected arguments | Medium | M |
-| 6 | Include the user id in all per-user query keys | Medium | S |
+| 3 | Run the Maestro flows once on a USB-connected phone | Medium | M |
+| 4 | A small test that checks each `api.ts` calls the expected RPC with the expected arguments | Medium | M |
+| 5 | Include the user id in all per-user query keys | Medium | S |
 
 ## 6. What was not verified and why
 
-- **Phases 4-10** (security, architecture and later phases): not requested. F-02 was noticed along the way and belongs in Phase 4.
+- **Phases 4-10** (security, architecture and later phases): not requested. F-02 (fixed) was noticed along the way; Phase 4 should still check the session handling as a whole.
 - **Anything on a device or emulator:** layouts, keyboard, dialer, WhatsApp, SMS, clipboard, real push delivery, session persistence.
 - **Maestro flows:** read, not run.
+- **EAS build:** not run, so the file variable and the `eas.json` environments are untested.
 - **Live database:** SQL migrations were read, not executed. No data was touched. Whether the hosted project has all migrations applied is unknown.
 - **Edge Function and database webhook:** read only for the payload contract; not run (Phase 9).
 - **Library API usage against official docs** for the installed versions: not checked systematically; type check, lint and `expo-doctor` pass.
