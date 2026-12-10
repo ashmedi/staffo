@@ -11,21 +11,26 @@ import { usePushRegistration } from '../hooks';
  * Renders nothing. Keeps the token registered, refreshes data when a push arrives while the app
  * is open, and opens the right screen when a notification is tapped (running or closed app).
  * `ready`: the signed-in area is on screen, so navigating is allowed (the route guards still decide).
+ * `signedOut`: the login area is on screen; taps are discarded, so they do not open after sign-in.
  */
 export function PushController({
   ready,
   signedIn,
+  signedOut,
   role,
 }: {
   ready: boolean;
   signedIn: boolean;
+  signedOut: boolean;
   role: string | null | undefined;
 }) {
   const queryClient = useQueryClient();
   const router = useRouter();
   const readyRef = useRef(ready);
   const roleRef = useRef(role);
+  const signedOutRef = useRef(signedOut);
   readyRef.current = ready;
+  signedOutRef.current = signedOut;
   roleRef.current = role;
 
   usePushRegistration({ enabled: signedIn });
@@ -34,7 +39,10 @@ export function PushController({
     const Notifications = getNotifications();
     if (!Notifications) return; // Expo Go: no push
     const open = (response: NotificationResponse) => {
-      if (!readyRef.current) return;
+      if (!readyRef.current) {
+        if (signedOutRef.current) Notifications.clearLastNotificationResponse();
+        return;
+      }
       const target = notificationTarget(response.notification.request.content.data, roleRef.current);
       Notifications.clearLastNotificationResponse();
       if (target) router.push(target);
@@ -49,6 +57,11 @@ export function PushController({
       tapped.remove();
     };
   }, [queryClient, router]);
+
+  // A tap that started the app while signed out is dropped (spec 08, section 5.6).
+  useEffect(() => {
+    if (signedOut) getNotifications()?.clearLastNotificationResponse();
+  }, [signedOut]);
 
   // Closed app: the tap that started it is handled once, when the area is ready, then cleared.
   useEffect(() => {

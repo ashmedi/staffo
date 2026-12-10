@@ -1,6 +1,6 @@
 # 08. Push notifications
 
-Status: **implemented, awaiting manual verification** (2026-12-09; automated checks green; needs an Android development build and the setup in section 4).
+Status: **implemented, awaiting manual verification** (2026-12-09; automated checks green; needs an Android development build and the setup in section 4). Fixed 2026-12-10 (review F-03): a notification tapped while signed out is discarded.
 Read first: `AGENTS.md`, `docs/specs/00-overview.md`, and specs `05` to `07`.
 
 ## 1. Goal

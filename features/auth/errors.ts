@@ -16,6 +16,12 @@ export function isNetworkError(e: ErrorLike): boolean {
   return typeof e.message === 'string' && NETWORK_MESSAGE.test(e.message);
 }
 
+/** The backend no longer accepts the session: retrying cannot help, the user has to sign in again. */
+export function isSessionError(error: unknown): boolean {
+  const e: ErrorLike = typeof error === 'object' && error !== null ? (error as ErrorLike) : {};
+  return e.message === 'not_authenticated' || e.status === 401 || e.code === 'PGRST301' || e.code === 'PGRST303';
+}
+
 export function mapAuthError(error: unknown): AuthErrorKey {
   const e: ErrorLike = typeof error === 'object' && error !== null ? (error as ErrorLike) : {};
 

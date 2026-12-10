@@ -34,12 +34,12 @@ const response = (data: unknown) => ({ notification: notification(data) });
 const clients: QueryClient[] = [];
 afterEach(() => clients.splice(0).forEach((c) => c.clear()));
 
-async function renderController(props: { ready: boolean; role: string | null }) {
+async function renderController(props: { ready: boolean; role: string | null; signedOut?: boolean }) {
   const queryClient = new QueryClient();
   clients.push(queryClient);
   const tree = (p: typeof props) => (
     <QueryClientProvider client={queryClient}>
-      <PushController signedIn {...p} />
+      <PushController signedIn={!p.signedOut} signedOut={false} {...p} />
     </QueryClientProvider>
   );
   const view = await render(tree(props));
@@ -77,9 +77,26 @@ describe('PushController', () => {
     expect(mockPush).not.toHaveBeenCalled();
   });
 
-  it('ignores taps while signed out or before the area is ready', async () => {
+  it('does not navigate before the area is ready, and keeps the tap for later', async () => {
     await renderController({ ready: false, role: null });
     tapped?.(response({ kind: 'invitation_received', match_id: MATCH }));
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(mockClear).not.toHaveBeenCalled();
+  });
+
+  it('discards a tap made while signed out', async () => {
+    await renderController({ ready: false, role: null, signedOut: true });
+    mockClear.mockClear();
+    tapped?.(response({ kind: 'invitation_received', match_id: MATCH }));
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(mockClear).toHaveBeenCalledTimes(1);
+  });
+
+  it('a tap that started the app while signed out does not open after sign-in', async () => {
+    mockLast = response({ kind: 'invitation_received', match_id: MATCH });
+    mockClear.mockImplementationOnce(() => (mockLast = null));
+    const { rerender } = await renderController({ ready: false, role: null, signedOut: true });
+    await rerender({ ready: true, role: 'worker', signedOut: false });
     expect(mockPush).not.toHaveBeenCalled();
   });
 

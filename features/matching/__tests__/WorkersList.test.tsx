@@ -130,6 +130,22 @@ describe('WorkersList', () => {
     expect(screen.getByTestId('worker-invite-w1').props.accessibilityState.disabled).toBe(false);
   });
 
+  it.each(['invite', 'dismiss'])('goes back to the requests list when "%s" says the request is gone', async (action) => {
+    mockInvite.mockRejectedValue({ message: 'request_not_found' });
+    mockDismiss.mockRejectedValue({ message: 'request_not_found' });
+    await render(<WorkersList id={RID} />);
+    await fireEvent.press(screen.getByTestId(`worker-${action}-w1`));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/'));
+  });
+
+  it('keeps the list and shows a message when a refresh fails', async () => {
+    mockSearch = { ...loaded(two), isError: true, error: { message: 'Network request failed' } };
+    await render(<WorkersList id={RID} />);
+    expect(screen.getByTestId('worker-card-w1')).toBeOnTheScreen();
+    expect(screen.getByTestId('workers-refresh-error')).toHaveTextContent(/Brak połączenia z internetem/);
+    expect(screen.queryByTestId('workers-error')).toBeNull();
+  });
+
   it('shows the network message when the dismissal fails', async () => {
     mockDismiss.mockRejectedValue({ message: 'Network request failed' });
     await render(<WorkersList id={RID} />);

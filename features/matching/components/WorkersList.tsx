@@ -55,7 +55,9 @@ export function WorkersList({ id }: { id: string | undefined }) {
         await dismiss.mutateAsync(workerId);
       }
     } catch (error) {
-      setErrorKey(mapMatchingError(error).key);
+      const info = mapMatchingError(error);
+      if (info.notFound) router.replace('/');
+      else setErrorKey(info.key);
     } finally {
       inFlight.current.delete(workerId);
       setPending(({ [workerId]: _done, ...rest }) => rest);
@@ -109,7 +111,8 @@ export function WorkersList({ id }: { id: string | undefined }) {
     );
   }
 
-  if (search.isError) {
+  // A failed refresh keeps the list that is already on screen (the message is shown above it).
+  if (search.isError && !search.data) {
     return (
       <Screen>
         {header}
@@ -136,6 +139,11 @@ export function WorkersList({ id }: { id: string | undefined }) {
         <View className="mb-4">
           <Toast testID="workers-toast" message={toast} onHide={hideToast} />
         </View>
+      ) : null}
+      {searchError ? (
+        <Text variant="error" className="mb-4" testID="workers-refresh-error">
+          {t(searchError.key)}
+        </Text>
       ) : null}
       {errorKey ? (
         <Text variant="error" className="mb-4" testID="workers-action-error">

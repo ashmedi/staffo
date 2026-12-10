@@ -1,6 +1,6 @@
 # 06. Find workers and send invitations
 
-Status: **implemented, awaiting manual verification** (2026-12-09). Automated checks pass (tsc, lint, Jest). Not yet done: the manual checklist in Expo Go (needs a verified employer with an open request and three worker accounts) and the Maestro run (`employer-invite.yaml`, see `.maestro/README.md`).
+Status: **implemented, awaiting manual verification** (2026-12-09). Automated checks pass (tsc, lint, Jest). Not yet done: the manual checklist in Expo Go (needs a verified employer with an open request and three worker accounts) and the Maestro run (`employer-invite.yaml`, see `.maestro/README.md`). Fixed 2026-12-10 (review F-05, F-06): "request not found" on invite or dismiss returns to the requests list; a failed refresh keeps the list.
 Read first: `AGENTS.md`, `docs/specs/00-overview.md`, and specs `01` to `05`.
 
 ## 1. Goal

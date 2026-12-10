@@ -20,7 +20,12 @@ Date: 2026-12-10. Branch `main`, commit `29b9323`. Scope: Phase 1 (baseline), Ph
 |---|---|---|
 | F-01 | Fixed | `testTimeout` 60 s in `package.json`. `npx jest --no-cache`: 462/462 pass |
 | F-02 | Fixed | Reproduced with a new test, then fixed in `features/auth/AuthProvider.tsx`: the cache is cleared when the account ends or changes. Not checked on a device |
-| F-07 | Open | Decided: `google-services.json` stays out of the repository (now in `.gitignore`). A fresh clone and EAS builds still need the file supplied |
+| F-03 | Fixed | Taps made while signed out are discarded (`PushController.tsx`). Not checked on a device |
+| F-04 | Fixed | `useSignOutOnSessionError` signs out when any query reports the session is gone |
+| F-05 | Fixed | Invite and dismiss return to the requests list on `request_not_found` |
+| F-06 | Fixed | A failed refresh keeps the list and shows a message |
+| F-07 | Fixed | `google-services.json` is ignored; `app.config.js` reads the EAS file variable `GOOGLE_SERVICES_JSON`. No EAS build run yet; local builds need the file in the project root |
+| F-08 | Open | Needs the real support address |
 | All others | Open | |
 
 The verdict, findings and baseline below describe commit `29b9323`, before these fixes. The conformance matrix reflects the fixes.
@@ -222,7 +227,7 @@ Also: error table row `not_a_worker` is Partial (F-09).
 | 12 | Translations; small phone | Not verified | Layout needs a device |
 | 13 | Checks and Maestro pass | Partial | Automated checks pass; Maestro not run |
 
-Also: error handling rows are Partial (F-05, F-06).
+Also: the error handling rows that were Partial (F-05, F-06) are fixed.
 
 ### Iteration 7: worker invitations and contacts
 
@@ -264,7 +269,7 @@ Also: error handling rows are Partial (F-05, F-06).
 | 3 | Invite produces a push | Not verified | SQL trigger present |
 | 4 | Accept and decline notify all members | Not verified | SQL trigger loops over members |
 | 5 | Withdraw and cancel notify | Not verified | SQL: closing withdraws pending, cancel notifies accepted |
-| 6 | Tap opens the right screen | Partial | Tests pass; signed-out tap is replayed (F-03) |
+| 6 | Tap opens the right screen | Not verified | Tests pass, including signed-out taps (F-03 fixed); needs a device |
 | 7 | Switch and blocked hint | Not verified | Tests pass; see F-12, Q-02 |
 | 8 | Sign-out removes token; token moves between users | Not verified | Code and SQL do this; removal is best effort (3 s) |
 | 9 | No sensitive data in pushes; token never logged | Pass | Function payload and code search |

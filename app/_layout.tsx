@@ -8,7 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { AuthProvider } from '@/features/auth/AuthProvider';
-import { useSession } from '@/features/auth/hooks';
+import { useSession, useSignOutOnSessionError } from '@/features/auth/hooks';
 import { resolveArea } from '@/features/auth/resolveArea';
 import { ProfileErrorView } from '@/features/profile/components/ProfileErrorView';
 import { useMyCompany } from '@/features/employer/hooks';
@@ -42,6 +42,7 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const { session, isLoading } = useSession();
+  useSignOutOnSessionError();
   const profile = useMyProfile();
   // The worker profile is loaded only for workers.
   const isWorker = profile.data?.role === 'worker';
@@ -87,6 +88,7 @@ function RootNavigator() {
       <PushController
         ready={area === 'app'}
         signedIn={promptCandidate && area !== 'notifications'}
+        signedOut={area === 'auth'}
         role={profile.data?.role}
       />
       <Stack screenOptions={{ headerShown: false }}>

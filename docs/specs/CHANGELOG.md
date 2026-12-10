@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Review fixes (2026-12-10)
+- Push: a notification tapped while signed out is discarded; before, its screen opened after the next sign-in.
+- Session: any query failing with `not_authenticated`, 401 or an expired token signs the user out (before, only writes did).
+- Matching workers: invite or dismiss on a request that no longer exists returns to the requests list; a failed refresh shows a message and keeps the loaded list.
 - Session: the query cache is now cleared whenever the signed-in account ends or changes (revoked or expired session, another account), not only on "Sign out". Before, the next account on the same phone could be shown the previous account's cached data.
 - Tests: Jest timeout raised to 60 s, so the first wizard tests no longer time out on a cold cache.
 - Build: `google-services.json` is no longer expected in the repository. New `app.config.js` reads its path from the EAS file variable `GOOGLE_SERVICES_JSON`, falling back to the local file; each profile in `eas.json` names its environment.
