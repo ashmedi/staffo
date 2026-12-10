@@ -1,8 +1,8 @@
-# Staffo review report: phases 1 to 3
+# Staffo review report: phases 1 to 6
 
-Date: 2026-12-10 (third run). Branch `main`, commit `4263857`. Scope: Phase 1 (baseline), Phase 2 (spec conformance, iterations 1-8 including 7.1) and Phase 3 (backend contract). Phases 4-10 were **not** run. This run changed only the two files in `docs/review/`. Raw command output: `docs/review/commands.txt`.
+Date: 2026-12-10. Phases 1-3 were last run at commit `4263857` (third run). **Phases 4 to 6** (security and privacy, code quality and architecture, React and Expo practices) were run at commit `1a55e9a`. Phases 7-10 have **not** been run. Only files in `docs/review/` were changed. Raw command output: `docs/review/commands.txt`.
 
-The first run (commit `29b9323`) found F-01 to F-22 and Q-01 to Q-04; F-01 to F-07 have since been fixed. Since the second run (commit `3b9ebcb`) the backend moved from `backend/` to `supabase/` with the files unchanged, one grant migration was added, and `supabase/` was excluded from type check and lint. No app code, test, translation or spec requirement changed. In this run all Phase 1 commands and the scripted Phase 2 checks (translations, spec strings, testIDs) were run again, the database calls, direct writes and grants were checked again, and the new migration was compared with the Edge Function. The manual reading behind the conformance matrix and the Zod/SQL comparison comes from the first run.
+The first run (commit `29b9323`) found F-01 to F-22 and Q-01 to Q-04; F-01 to F-07 and F-12 have since been fixed. Phases 4-6 added F-25 to F-40, Q-05 and Q-06. Between `4263857` and `1a55e9a` the review decisions for Q-01, Q-02, Q-04 and F-12 and a keyboard fix were committed; type check, lint and Jest (478 tests) passed on that code. The baseline numbers and the conformance matrix below were not regenerated.
 
 ## 1. Summary
 
@@ -10,17 +10,17 @@ The first run (commit `29b9323`) found F-01 to F-22 and Q-01 to Q-04; F-01 to F-
 |---|---|---|
 | Blocker | 0 | 1 |
 | High | 0 | 1 |
-| Medium | 1 | 5 |
-| Low | 15 | 1 |
-| Question | 0 | 3 (+1 won't fix) |
+| Medium | 2 | 7 |
+| Low | 28 | 1 |
+| Question | 0 | 4 (+2 won't fix) |
 
-**Verdict: ready for testers after fixes.** One small fix is left that testers would hit (F-08, the placeholder support address). All automated checks pass and the backend contract matches. The largest risk is what nobody has checked yet: according to the spec status lines, iterations 2-8 have never been verified on a device, no Maestro run is recorded for any iteration, and no EAS build has been run with the new configuration.
+**Verdict: ready for testers after fixes.** Phases 4-6 found no secret in the app or its git history, no way for phone numbers to leak through the app, and no blocker or high. One thing is left to fix before testers: the placeholder support address (F-08). F-25 and F-26 were fixed after the review.
 
 **Most important open problems**
 
 1. **F-08 (Medium):** unverified employers are told to write to `support@example.com`.
-2. **F-24 (Low):** spec setup steps point to the old backend folder and miss the new grant migration.
-3. **F-13 (Low):** Maestro flows would stop at the notification prompt on a development build.
+2. **F-28 (Low):** a phone can keep receiving a user's pushes after that user's session has ended, including after signing out offline.
+3. **F-27 (Medium):** lists of up to 200 items render all at once.
 
 ## Baseline (Phase 1)
 
@@ -93,6 +93,24 @@ File and line references of fixed findings point to commit `29b9323`.
 | Q-02 | Question | Push settings | `features/push/components/SettingsScreen.tsx:69` | After "Nie teraz" the switch shows ON although the phone permission was never granted, so no pushes arrive. This follows the spec literally (the switch reflects `profiles.push_enabled`). Should it show OFF until permission is granted? | Spec 08, settings screen. | Your decision. | S | Fixed: the switch is on only with permission granted (tested; not on a device) |
 | Q-03 | Question | Backend | `supabase/migrations/20261204161446_initial_schema.sql:194`, `:330` | `apply_to_request` is still callable by any signed-in user, although workers applying is out of scope. An application would appear to the employer as a pending row that no UI can answer. Revoke it for now? | Spec 07 §4. | Backend: revoke `execute`. | S | Won't fix (user decision, 2026-12-10) |
 | Q-04 | Question | Backend | `supabase/migrations/20261209080000_employer_company.sql:108-124` vs `...090000_requests.sql:47-49` | `get_my_company` and `update_my_company` accept only the owner, `create_request` any member. A manager would be sent to company setup. Not reachable today (no way to add managers). Intended? | Spec 04 §4. | Decide before adding managers. | S | Fixed: migration `20261210010000`, applied (reported by the user) |
+| F-25 | Medium | Forms, data loss | `app/(app)/profile/edit.tsx:31`; `features/employer/components/CompanyForm.tsx:30` | The edit screens show the error view whenever `isError` is true, even though data is loaded. A failed refetch (for example on returning to the app while offline) unmounts the form and discards what the user typed. | Code reading; TanStack Query keeps `data` when a refetch fails. Same pattern as F-06. Not reproduced on a device. | Show the error view only when there is no data. | S | Fixed: the form stays when data is loaded (tested; not on a device) |
+| F-26 | Medium | Session | `features/auth/api.ts:30`; `features/auth/hooks.ts:21-34`; `features/onboarding/components/SignOutButton.tsx:7-18`; `features/employer/components/AwaitingVerification.tsx:59-65` | `signOut()` uses the default `global` scope: if the server cannot be reached, the session stays and the user remains signed in. The onboarding and awaiting-verification screens show no message; the homes show "unknown error". The query cache is cleared anyway. | `@supabase/auth-js` `_signOut` in `node_modules`; Supabase `signOut` docs. AGENTS.md: every screen handles the error state. | Depends on Q-05. With `scope: 'local'` sign-out always succeeds on the device. | S | Fixed: `scope: 'local'`, so sign-out works offline (tested with a mock; not on a device) |
+| F-27 | Medium | Performance | `features/matching/components/WorkersList.tsx:168`; `features/requests/components/RequestsSection.tsx:48`; `features/invitations/components/WorkerInvitations.tsx:76` | Lists are `map` inside a `ScrollView`: up to 200 requests, 100 invitations and 50 worker cards are all rendered at once, and rows are not memoised. | Review Phase 6: `FlatList` for lists. Not profiled. | Use `FlatList` with the rest of the screen as its header. | M | Open |
+| F-28 | Low | Push, privacy | `features/auth/hooks.ts:25-28`; `features/push/unregister.ts:10-23` | The push token is removed only by "Sign out" on that phone while online. If the session ends another way (expired, revoked, signed out from another device) or removal fails, the phone keeps receiving that user's notifications (first name, position, date) until another account registers on it. | Code reading; `register_push_token` is the only thing that moves a token. | Client alone cannot fix an expired session. Option: delete the user's tokens server-side when sessions are revoked. | M | Open |
+| F-29 | Low | Security, config | `app.json:15-25` | `android.allowBackup` is not set, so it is `true`: app data, including the stored session, can be included in Android backups. | Generated manifest (`expo config --type introspect`); Expo config docs: "Defaults to the Android default, which is `true`". Session storage: `lib/supabase.ts:11`. | Set `"allowBackup": false`. | S | Open |
+| F-30 | Low | Config, permissions | `app.json:15-25` | The Android manifest asks for `SYSTEM_ALERT_WINDOW`, `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE`, which the app does not use. | Generated manifest and local `android/app/src/main/AndroidManifest.xml`. Review Phase 6: permissions limited to what is needed. | Add them to `android.blockedPermissions`; check that the dev client still works. | S | Open |
+| F-31 | Low | Backend, consent | `supabase/migrations/20261204161446_initial_schema.sql:287`, `:299` | Any signed-in user can insert rows into `consents` directly, with any kind, version and date, so the table is weak evidence of what was accepted. | The app records consents only through `complete_onboarding`. | Backend: `revoke insert on public.consents from authenticated`. | S | Open |
+| F-32 | Low | Backend, input | `supabase/migrations/20261204161446_initial_schema.sql:14`; `20261206091553_profile_trigger.sql:5`; `20261209060000_profile_role_and_onboarding.sql:15` | `profiles.first_name` has no length limit on the server; the 50-character limit exists only in the app. The name is shown to other users and in push texts. | No check constraint in any migration. | Backend: add `check (char_length(first_name) <= 50)`. | S | Open |
+| F-33 | Low | Error handling | `WorkerHome.tsx:65`; `EmployerHome.tsx:50`; `RequestsSection.tsx:38`; `WorkerInvitations.tsx:60`; `InvitationDetails.tsx:42`; `InvitationsSection.tsx:74` | A failed refresh replaces content that is already on screen with an error view. | Same pattern as F-06, fixed only for matching workers and request details. | Show the error view only without data; otherwise an inline message. | S | Open |
+| F-34 | Low | Async | `features/matching/hooks.ts:90-109` | Dismissing two workers quickly: if the first fails, its rollback restores the old list, including the second worker who was dismissed successfully, until the next refetch. | Code reading: the snapshot is taken per call and there is no refetch after success. | Put back only the failed worker, or invalidate in `onSettled`. | S | Open |
+| F-35 | Low | Money format | `i18n/locales/pl.json:247`, `:425` (and `en.json`) | The worker's minimum rate is interpolated unformatted ("od 35.5 zł/h" in Polish); request rates use the locale format. | Compare `pl.json:365` (`{{rate, number}}`). Review Phase 5: consistent money format. | Use `{{rate, number}}`. | S | Open |
+| F-36 | Low | Navigation | `features/requests/components/RequestDetails.tsx:48`, `:64`, `:141`; `features/matching/components/WorkersList.tsx:74`; `features/push/components/SettingsScreen.tsx:109` | Back calls `router.back()` without checking there is somewhere to go; after opening a `staffo://` link directly it may do nothing. `InvitationDetails.tsx:33` handles this. | Code reading; not verified on a device. Notification taps push on top of home and are not affected. | Share the `canGoBack() ? back() : replace('/')` helper. | S | Open |
+| F-37 | Low | Forms | `features/auth/components/LoginForm.tsx:35`, `:79`; `RegisterForm.tsx:90` | The keyboard's "Done" key submits even while a request is running; only the button is disabled. | Review Phase 6: no double submit. Other forms use a synchronous lock. | Return early while busy. | S | Open |
+| F-38 | Low | Dependencies | `package.json` | `expo-symbols` and `expo-web-browser` are not imported anywhere (template leftovers). | Text search of the source and config. | Remove with `npm uninstall`, then run `expo-doctor` and rebuild. | S | Open |
+| F-39 | Low | Maintainability | The `errors.ts` of auth, employer, invitations, matching, onboarding, push, requests and worker; `features/requests/components/RequestForm.tsx` (337 lines) | The session-error test and the error-to-object cast are repeated in each error mapper although `isSessionError` exists. One file exceeds 300 lines. | Review Phase 5: one shared mapping; flag large files. | Use `isSessionError` everywhere; split the form fields out. | S | Open |
+| F-40 | Low | Offline | `lib/queryClient.ts` | `onlineManager` is not connected to the network state, so queries fail instead of pausing offline and do not refetch on reconnect. | TanStack Query React Native docs. | Optional: connect it with `expo-network` (new dependency, needs approval). | S | Open |
+| Q-05 | Question | Session | `features/auth/api.ts:30` | Signing out on one phone signs the user out on **all** their devices (Supabase default). Is that wanted? | Supabase docs: "the default scope is 'global'". Spec 01 does not say. | For "this device only": `signOut({ scope: 'local' })`, which also fixes most of F-26. | S | Fixed: this phone only (user decision) |
+| Q-06 | Question | Backend, privacy | `supabase/migrations/20261204161446_initial_schema.sql:162-167`, `:293`, `:301-313` | Database rules allow more than the app shows. A verified employer can read every visible, available worker (name, rate, bio, availability) without creating a request, and any signed-in user can read all verified companies including NIP and venue addresses. Phone numbers are **not** exposed. Is this intended? | RLS policies read; not tried against a database. The app reads this data only through functions. | If not: remove the broad `select` policies, since the functions do not need them. | M | Won't fix (user decision, 2026-12-10) |
 
 ## 3. Spec conformance matrix
 
@@ -296,6 +314,50 @@ Also: the error handling rows that were Partial (F-05, F-06) are fixed.
 
 For Phase 4 (noticed, not assessed): `authenticated` can still insert into `consents` directly (`initial_schema.sql:287`), although the app records consents only through `complete_onboarding`.
 
+## Phase 4: security and privacy
+
+| Check | Result |
+|---|---|
+| Secrets in app code | Pass. Only the publishable key, read in `lib/env.ts`, which rejects `sb_secret_` |
+| Secrets in git history (all local refs) | Pass. No match for secret or publishable keys, private keys, JWTs, Google API keys, push tokens or project URLs; no `.env` (except `.env.example`), service-account or `google-services.json` file |
+| Ignored files | Pass. `.env*`, `google-services.json`, `firebase-service-account.json` (present in the project root, never committed), `supabase/.temp/`. The old `review-fixes` branch is gone from GitHub |
+| Logging | Pass. Six `console.warn` calls, all with codes or key names only |
+| Phone numbers | Pass. Not in route params, query keys, storage, logs or push payloads; shown only in accepted-invitation contact views. `private_contacts` cannot be written directly |
+| Session and cache | Cache is cleared when the account ends or changes. Gaps: F-28, F-29 |
+| Route guards | Pass. `resolveArea` plus `Stack.Protected`; role screens guarded in `app/(app)/_layout.tsx`. Unknown roles fall through to the app area, where role screens stay closed |
+| Input handling | Pass. Route params and notification data validated; `tel:`, `sms:`, `wa.me` built only from valid E.164 numbers |
+| Consent and legal | Pass in the app (one RPC, draft badge on legal text). Backend gap: F-31 |
+| Database access rules | Contact functions check membership and match status. F-31, F-32, Q-06 |
+| Dependencies | `npm audit`: see F-20. Unused: F-38 |
+
+## Phase 5: code quality and architecture
+
+| Check | Result |
+|---|---|
+| TypeScript | `strict` on. No `any`, `@ts-ignore`, `@ts-expect-error` or non-null assertions found by search. 2 `eslint-disable` lines, both explained by context. About 30 `as` casts: mostly the error-object cast (F-39), `id as string` behind an `enabled` guard, and 2 commented RPC parameter casts |
+| Structure | Screens in `app/` are thin except the worker profile edit screen. Features import each other's components and hooks (requests and matching, employer and requests, auth and push); see F-16. No problematic import cycle seen in reading, **not checked with a tool** |
+| Duplication | F-16, F-39 |
+| Dead code | F-17, F-38. Unused exports **not checked with a tool** |
+| Size, colours, strings | One file over 300 lines (F-39). No hex colours in `app`, `components` or `features` |
+| Error handling | Every empty catch is intentional (push is best effort). Gaps: F-25, F-26, F-33 |
+| Async | Synchronous locks against double taps; optimistic updates roll back. Gaps: F-34, F-37 |
+| Dates | Entry and display use the device time zone; matching and push texts use Europe/Warsaw. Same result for users in Poland |
+| Money | No arithmetic on money. Formatting gap: F-35 |
+
+## Phase 6: React, React Native and Expo practices
+
+| Check | Result |
+|---|---|
+| Hooks and effects | Pass. Listeners and timers are cleaned up; the token-refresh listener is app-lifetime on purpose |
+| TanStack Query | Keys, invalidation, `focusManager` and clearing on sign-out are in place. Gaps: F-34, F-40 |
+| Lists | F-27 |
+| Navigation | Protected routes used as the Expo Router docs describe. Gap: F-36 |
+| Notification taps | `getLastNotificationResponse` / `clearLastNotificationResponse` are the current APIs in the installed version (the `Async` forms are deprecated). Channel is created before the permission prompt, as the docs require |
+| Forms and keyboard | React Hook Form with Zod. Keyboard fix confirmed on a phone by the user. Gap: F-37 |
+| Platform | iOS and Expo Go are guarded for push. Android back and safe areas not verified on a device |
+| Config | Package id, scheme, plugins, `projectId` and EAS profiles in order. No template screens left. Gaps: F-29, F-30, F-38 |
+| Performance | No heavy work in render paths seen; validation happens in query functions. F-27. Not profiled |
+
 ## 5. Improvement suggestions (not defects)
 
 | Rank | Suggestion | Value | Effort |
@@ -305,14 +367,18 @@ For Phase 4 (noticed, not assessed): `authenticated` can still insert into `cons
 | 3 | Run the Maestro flows once on a USB-connected phone | Medium | M |
 | 4 | A small test that checks each `api.ts` calls the expected RPC with the expected arguments | Medium | M |
 | 5 | Include the user id in all per-user query keys | Medium | S |
+| 6 | Restrict the Firebase API key in Google Cloud to the app's package and signing certificate (the file was briefly on a public branch) | Medium | S |
+| 7 | Move `firebase-service-account.json` out of the project folder once it is uploaded to Expo | Medium | S |
 
 ## 6. What was not verified and why
 
-- **Phases 4-10** (security, architecture and later phases): not requested. F-02 (fixed) was noticed along the way; Phase 4 should still check the session handling as a whole.
+- **Phases 7-10** (UX and accessibility, tests, push deep check, fix plan): not requested.
+- **Unused exports and import cycles:** running `knip` and `madge` through `npx` was blocked by the tool permission check, so these were searched by hand and not exhaustively.
+- **Performance:** not profiled.
 - **Anything on a device or emulator:** layouts, keyboard, dialer, WhatsApp, SMS, clipboard, real push delivery, session persistence.
 - **Maestro flows:** read, not run.
 - **EAS build:** not run, so the file variable and the `eas.json` environments are untested.
 - **Live database:** SQL migrations were read, not executed. No data was touched. Whether the hosted project has all migrations applied is unknown.
 - **Edge Function and database webhook:** read only for the payload contract and table access; not run (Phase 9).
-- **Library API usage against official docs** for the installed versions: not checked systematically; type check, lint and `expo-doctor` pass.
-- **Git history for secrets:** Phase 4.
+- **Library API usage against official docs:** checked for app config permissions and backup, notifications, protected routes, TanStack Query on React Native and Supabase sign-out. NativeWind and the rest were not checked.
+- **GitHub:** whether the commit from the deleted branch is still reachable by its hash was not checked.

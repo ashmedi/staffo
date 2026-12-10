@@ -1,6 +1,6 @@
 # 03. Worker profile and availability
 
-Status: **implemented, awaiting manual verification** (2026-12-09). Automated checks pass (tsc, lint, Jest: 112 tests). Not yet done: the manual checklist in Expo Go and the Maestro runs (criteria 1-9, 12 on a device; 13 for Maestro).
+Status: **implemented, awaiting manual verification** (2026-12-09). Automated checks pass (tsc, lint, Jest: 112 tests). Not yet done: the manual checklist in Expo Go and the Maestro runs (criteria 1-9, 12 on a device; 13 for Maestro). Fixed 2026-12-10 (review F-25): a failed background refresh no longer discards what is typed on the edit screen.
 Read first: `AGENTS.md`, `docs/specs/00-overview.md`, `01-foundation-auth.md`, `02-onboarding-role-consents.md`.
 
 ## 1. Goal

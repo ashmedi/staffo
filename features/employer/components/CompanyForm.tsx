@@ -27,7 +27,8 @@ export function CompanyEditScreen() {
       </Screen>
     );
   }
-  if (company.isError || !company.data) {
+  // Only when there is nothing to edit: a failed background refresh must not throw away typed input.
+  if (!company.data) {
     return (
       <Screen scroll={false} centered>
         <Text variant="error">{t('common.errors.unknown')}</Text>

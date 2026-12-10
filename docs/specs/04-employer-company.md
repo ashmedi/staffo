@@ -1,6 +1,6 @@
 # 04. Employer company, venue and verification
 
-Status: **implemented, awaiting manual verification** (2026-12-09). Automated checks pass (tsc, lint, Jest: 162 tests). Not yet done: the manual checklist in Expo Go (including the verification step in Studio) and the Maestro run. The placeholder `SUPPORT_EMAIL` (`lib/config.ts`) must be replaced. Changed 2026-12-10 (review Q-04): company managers can view and edit the company (migration `20261210010000_company_manager_access.sql`, applied).
+Status: **implemented, awaiting manual verification** (2026-12-09). Automated checks pass (tsc, lint, Jest: 162 tests). Not yet done: the manual checklist in Expo Go (including the verification step in Studio) and the Maestro run. The placeholder `SUPPORT_EMAIL` (`lib/config.ts`) must be replaced. Changed 2026-12-10 (review Q-04): company managers can view and edit the company (migration `20261210010000_company_manager_access.sql`, applied). Fixed 2026-12-10 (review F-25): a failed background refresh no longer discards what is typed on the edit screen.
 Read first: `AGENTS.md`, `docs/specs/00-overview.md`, and specs `01` to `03`.
 
 ## 1. Goal

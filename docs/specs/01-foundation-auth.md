@@ -1,6 +1,6 @@
 # 01. Foundation, registration, login and session
 
-Status: **done** (2026-12-08). Acceptance criteria 1-10 verified (Jest, plus manual checks on a phone in Expo Go). Deferred: criterion 11, the Maestro run (the flow is written; the emulator on the dev machine was too slow, run it on a USB-connected Android phone). Fixed 2026-12-10 (review F-02): cached server data is cleared however a session ends, not only on "Sign out". Fixed 2026-12-10 (review F-04): a read that fails because the session is gone now signs the user out. Changed 2026-12-10: forms stay above the keyboard on Android (confirmed on a phone).
+Status: **done** (2026-12-08). Acceptance criteria 1-10 verified (Jest, plus manual checks on a phone in Expo Go). Deferred: criterion 11, the Maestro run (the flow is written; the emulator on the dev machine was too slow, run it on a USB-connected Android phone). Fixed 2026-12-10 (review F-02): cached server data is cleared however a session ends, not only on "Sign out". Fixed 2026-12-10 (review F-04): a read that fails because the session is gone now signs the user out. Changed 2026-12-10: forms stay above the keyboard on Android (confirmed on a phone). Changed 2026-12-10 (review F-26, Q-05): "Sign out" ends the session on this phone only and works offline.
 Read first: `AGENTS.md`, `docs/specs/00-overview.md`.
 
 ## 1. Goal
@@ -75,7 +75,7 @@ Fields: **email**, **password**. Submit calls `supabase.auth.signInWithPassword`
 
 ### 3.6 Session handling
 - `features/auth/` contains `api.ts` (calls), `schemas.ts` (Zod), `AuthProvider.tsx` (session state via `onAuthStateChange`), `hooks.ts` (`useSession`, `useSignIn`, `useSignUp`, `useSignOut`).
-- On sign-out: call `supabase.auth.signOut()`, clear the TanStack Query cache, return to login.
+- On sign-out: call `supabase.auth.signOut({ scope: 'local' })` (this device only; works offline), clear the TanStack Query cache, return to login.
 - Home reads the user's `profiles.first_name` through a query hook and shows it. If the profile row is missing, show a neutral fallback and log a warning (do not crash).
 
 ## 4. Out of scope

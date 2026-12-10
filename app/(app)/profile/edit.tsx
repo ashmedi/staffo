@@ -28,7 +28,8 @@ export default function EditProfileScreen() {
       </Screen>
     );
   }
-  if (profile.isError || !profile.data) {
+  // Only when there is nothing to edit: a failed background refresh must not throw away typed input.
+  if (!profile.data) {
     return (
       <Screen scroll={false} centered>
         <Text variant="error">{t('common.errors.unknown')}</Text>

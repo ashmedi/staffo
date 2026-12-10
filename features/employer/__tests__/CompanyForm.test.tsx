@@ -2,13 +2,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
-import { CompanyForm } from '../components/CompanyForm';
+import { CompanyEditScreen, CompanyForm } from '../components/CompanyForm';
 import type { CompanyResponse } from '../schemas';
 
 const mockUpdate = jest.fn();
+const mockMyCompany = jest.fn();
 jest.mock('../hooks', () => ({
   useUpdateMyCompany: () => ({ mutateAsync: mockUpdate, isPending: false }),
-  useMyCompany: jest.fn(),
+  useMyCompany: () => mockMyCompany(),
 }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn(), push: jest.fn() }) }));
 jest.mock('@/features/catalog/hooks', () => ({
@@ -62,5 +63,24 @@ describe('CompanyForm (edit)', () => {
     await render(<CompanyForm company={company(true)} />, { wrapper: Wrapper });
     await fireEvent.press(screen.getByTestId('company-edit-save'));
     await waitFor(() => expect(screen.getByTestId('company-edit-error')).toBeOnTheScreen());
+  });
+});
+
+describe('CompanyEditScreen', () => {
+  it('keeps the form and what was typed when a background refresh fails', async () => {
+    const data = company(false);
+    mockMyCompany.mockReturnValue({ data, isPending: false, isError: false, refetch: jest.fn() });
+    const view = await render(<CompanyEditScreen />, { wrapper: Wrapper });
+    await fireEvent.changeText(screen.getByTestId('venue-address'), 'ul. Nowa 5');
+    mockMyCompany.mockReturnValue({ data, isPending: false, isError: true, refetch: jest.fn() });
+    await view.rerender(<CompanyEditScreen />);
+    expect(screen.getByTestId('venue-address').props.value).toBe('ul. Nowa 5');
+  });
+
+  it('shows the error with a retry when the company could not be loaded', async () => {
+    mockMyCompany.mockReturnValue({ data: undefined, isPending: false, isError: true, refetch: jest.fn() });
+    await render(<CompanyEditScreen />, { wrapper: Wrapper });
+    expect(screen.getByText('Spróbuj ponownie')).toBeOnTheScreen();
+    expect(screen.queryByTestId('venue-address')).toBeNull();
   });
 });

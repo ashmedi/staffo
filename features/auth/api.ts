@@ -26,8 +26,12 @@ export async function signUp({ firstName, email, password }: RegisterValues) {
   return data;
 }
 
+/**
+ * This phone only; other devices stay signed in. The local session is removed even when the server
+ * cannot be reached, so signing out works offline.
+ */
 export async function signOut() {
-  const { error } = await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut({ scope: 'local' });
   if (error) throw error;
 }
 

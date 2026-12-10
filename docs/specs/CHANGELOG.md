@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Review fixes F-25 and F-26 (2026-12-10)
+- Editing the worker profile or the company: a failed background refresh (for example offline) keeps the form and what was typed, instead of replacing it with an error.
+- "Sign out" now ends the session on this phone only (before: on all devices) and works offline. Offline, this phone's push token cannot be removed and stays registered (review F-28).
+
 ### Keyboard fix (2026-12-10)
 - Android: the keyboard no longer covers the lower fields of forms (reported on the registration screen); `Screen` uses `KeyboardAvoidingView` with `padding` on both platforms. Confirmed on a phone.
 
