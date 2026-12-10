@@ -11,8 +11,11 @@ jest.mock('@/features/auth/hooks', () => ({
   useSignOut: () => ({ mutate: mockSignOut }),
 }));
 const mockRemove = jest.fn();
-const mockAddTokenListener = jest.fn((_cb: () => void) => ({ remove: mockRemove }));
-jest.mock('expo-notifications', () => ({ addPushTokenListener: (cb: () => void) => mockAddTokenListener(cb) }));
+type DeviceToken = { type: 'android'; data: string };
+type TokenListener = (token: DeviceToken) => void;
+const mockAddTokenListener = jest.fn((_cb: TokenListener) => ({ remove: mockRemove }));
+jest.mock('expo-notifications', () => ({ addPushTokenListener: (cb: TokenListener) => mockAddTokenListener(cb) }));
+const deviceToken = (data: string): DeviceToken => ({ type: 'android', data });
 
 const mockSupported = jest.fn();
 const mockGetPermission = jest.fn();
@@ -22,7 +25,7 @@ jest.mock('../registration', () => ({
   isPushSupported: () => mockSupported(),
   getPermission: () => mockGetPermission(),
   requestPermission: () => mockRequestPermission(),
-  getPushToken: () => mockGetToken(),
+  getPushToken: (...a: unknown[]) => mockGetToken(...a),
 }));
 const mockRegister = jest.fn();
 const mockSetEnabled = jest.fn();
@@ -136,9 +139,34 @@ describe('usePushRegistration', () => {
   it('registers again when the device token changes', async () => {
     await hook(() => usePushRegistration({ enabled: true }));
     await waitFor(() => expect(mockAddTokenListener).toHaveBeenCalled());
+    await waitFor(() => expect(mockRegister).toHaveBeenCalled());
     mockRegister.mockClear();
-    await act(async () => mockAddTokenListener.mock.calls[0][0]());
+    mockGetToken.mockClear();
+    await act(async () => mockAddTokenListener.mock.calls[0][0](deviceToken('fcm-new')));
     await waitFor(() => expect(mockRegister).toHaveBeenCalledTimes(1));
+    // The token from the event is passed on, so the library does not fetch it (and fire the event) again.
+    expect(mockGetToken).toHaveBeenCalledWith(deviceToken('fcm-new'));
+  });
+
+  it('does not loop when fetching the token fires the token event, as the library does', async () => {
+    // expo-notifications emits "new token" every time the device token is fetched, which
+    // getExpoPushTokenAsync does unless it is given one. Capped so a regression cannot hang the test.
+    mockGetToken.mockImplementation(async (given?: DeviceToken) => {
+      if (!given && mockGetToken.mock.calls.length < 20) {
+        mockAddTokenListener.mock.calls.forEach(([listener]) => listener(deviceToken('fcm-1')));
+      }
+      return 'ExponentPushToken[abc]';
+    });
+    await hook(() => usePushRegistration({ enabled: true }));
+    await waitFor(() => expect(mockRegister).toHaveBeenCalled());
+    await act(async () => new Promise<void>((resolve) => setTimeout(resolve, 50)));
+    // Once at start, once for the first event.
+    expect(mockRegister).toHaveBeenCalledTimes(2);
+
+    // The same token again (sign-out fetches it to remove it) must not register it back.
+    mockRegister.mockClear();
+    await act(async () => mockAddTokenListener.mock.calls[0][0](deviceToken('fcm-1')));
+    expect(mockRegister).not.toHaveBeenCalled();
   });
 });
 

@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
+import type { DevicePushToken } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { getNotifications, isExpoGo } from './notifications';
@@ -59,10 +60,15 @@ export function getProjectId(): string {
   return id;
 }
 
-/** The Expo push token of this device. Never log it. */
-export async function getPushToken(): Promise<string> {
+/**
+ * The Expo push token of this device. Never log it.
+ * Without `devicePushToken` the library fetches it, which fires the token listener: always pass it
+ * when calling from that listener, or the two call each other forever.
+ */
+export async function getPushToken(devicePushToken?: DevicePushToken): Promise<string> {
   const { data } = await notifications().getExpoPushTokenAsync({
     projectId: getProjectId(),
+    devicePushToken,
   });
   return data;
 }

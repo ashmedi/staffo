@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Review fix F-41 (2026-12-10)
+- Push: while signed in, the app registered its push token over and over without stopping, because reading the token fired the "token changed" event. It now registers once at start and again only when the token really changes. Confirmed on a phone.
+
 ### Review fix F-28 (2026-12-10)
 - Push: a signed-out phone deletes its Firebase registration, so it stops receiving the previous account's notifications after an expired or revoked session, or after signing out offline (once the app is opened online). Confirmed on a phone.
 

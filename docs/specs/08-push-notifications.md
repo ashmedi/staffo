@@ -1,6 +1,6 @@
 # 08. Push notifications
 
-Status: **implemented, awaiting manual verification** (2026-12-09; automated checks green; needs an Android development build and the setup in section 4). Fixed 2026-12-10 (review F-03): a notification tapped while signed out is discarded. Changed 2026-12-10 (review Q-02): the settings switch is off until the phone permission is granted. Fixed 2026-12-10 (review F-12): permission granted in the phone settings registers the token when the app returns to the foreground. Fixed 2026-12-10 (review F-28): a signed-out phone stops receiving pushes even when the token could not be removed on the server.
+Status: **implemented, awaiting manual verification** (2026-12-09; automated checks green; needs an Android development build and the setup in section 4). Fixed 2026-12-10 (review F-03): a notification tapped while signed out is discarded. Changed 2026-12-10 (review Q-02): the settings switch is off until the phone permission is granted. Fixed 2026-12-10 (review F-12): permission granted in the phone settings registers the token when the app returns to the foreground. Fixed 2026-12-10 (review F-28): a signed-out phone stops receiving pushes even when the token could not be removed on the server. Fixed 2026-12-10 (review F-41): the token-change listener no longer registers in an endless loop (confirmed on a phone).
 Read first: `AGENTS.md`, `docs/specs/00-overview.md`, and specs `05` to `07`.
 
 ## 1. Goal
@@ -98,7 +98,7 @@ The phone must show "Nowe zaproszenie: Kelner, <date>" and the row must become `
 - At every sign-in and app start, when permission is **already granted** and `push_enabled` is true: get the token and call `register_push_token` (it also refreshes `last_seen_at`). Never show a permission prompt here.
 - Registration errors never block the UI. Log only the error code, never the token.
 - Also register when the permission becomes granted while the app is running (for example the user returns from the phone settings).
-- Listen for token changes (`addPushTokenListener`) and register the new one.
+- Listen for token changes (`addPushTokenListener`) and register the new one. Pass the token from the event to `getExpoPushTokenAsync` (`devicePushToken`) and ignore a repeat of the same token: the event also fires whenever the token is fetched, so fetching it again inside the listener loops forever.
 
 ### 5.4 Sign-out
 Before signing out, call `unregister_push_token` for the current token (best effort, give up after 3 seconds), then sign out as before.

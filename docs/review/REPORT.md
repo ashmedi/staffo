@@ -1,25 +1,28 @@
-# Staffo review report: phases 1 to 6
+# Staffo review report: phases 1 to 9
 
-Date: 2026-12-10. Phases 1-3 were last run at commit `4263857` (third run). **Phases 4 to 6** (security and privacy, code quality and architecture, React and Expo practices) were run at commit `1a55e9a`. Phases 7-10 have **not** been run. Only files in `docs/review/` were changed. Raw command output: `docs/review/commands.txt`.
+Date: 2026-12-10. Phases 1-3 were last run at commit `4263857` (third run). **Phases 4 to 6** (security and privacy, code quality and architecture, React and Expo practices) were run at commit `1a55e9a`. **Phases 7 to 9** (UX, accessibility and i18n; tests; push notifications) were run at commit `16a44e0`. Phase 10 (fix plan) has **not** been run. Only files in `docs/review/` were changed. Raw command output: `docs/review/commands.txt`.
 
-The first run (commit `29b9323`) found F-01 to F-22 and Q-01 to Q-04; F-01 to F-07 and F-12 have since been fixed. Phases 4-6 added F-25 to F-40, Q-05 and Q-06. Between `4263857` and `1a55e9a` the review decisions for Q-01, Q-02, Q-04 and F-12 and a keyboard fix were committed; type check, lint and Jest (478 tests) passed on that code. The baseline numbers and the conformance matrix below were not regenerated.
+The first run (commit `29b9323`) found F-01 to F-22 and Q-01 to Q-04; F-01 to F-07 and F-12 have since been fixed. Phases 4-6 added F-25 to F-40, Q-05 and Q-06; phases 7-9 added F-41 to F-50. Between `4263857` and `1a55e9a` the review decisions for Q-01, Q-02, Q-04 and F-12 and a keyboard fix were committed; type check, lint and Jest (478 tests) passed on that code. The baseline numbers and the conformance matrix below were not regenerated.
 
 ## 1. Summary
 
 | Severity | Open | Fixed |
 |---|---|---|
 | Blocker | 0 | 1 |
-| High | 0 | 1 |
-| Medium | 2 | 7 |
-| Low | 27 | 2 |
+| High | 0 | 2 |
+| Medium | 4 | 7 |
+| Low | 34 | 2 |
 | Question | 0 | 4 (+2 won't fix) |
 
-**Verdict: ready for testers after fixes.** Phases 4-6 found no secret in the app or its git history, no way for phone numbers to leak through the app, and no blocker or high. One thing is left to fix before testers: the placeholder support address (F-08). F-25 and F-26 were fixed after the review.
+**Verdict: ready for testers after fixes.** The push registration loop (F-41) has been fixed. Fix next: the settings button and selected states that are hard to see (F-42, F-43), and the placeholder support address (F-08).
 
 **Most important open problems**
 
-1. **F-08 (Medium):** unverified employers are told to write to `support@example.com`.
-2. **F-27 (Medium):** lists of up to 200 items render all at once.
+1. ~~F-41 (High): endless push token registration.~~ Fixed and confirmed on a phone.
+2. **F-43 (Medium):** the selected option (including the irreversible role choice) is marked mainly by lime on white, contrast 1.17:1.
+3. **F-42 (Medium):** the settings gear has no 44 pt touch target, because its size classes do not exist.
+4. **F-08 (Medium):** unverified employers are told to write to `support@example.com`.
+5. **F-27 (Medium):** lists of up to 200 items render all at once.
 
 ## Baseline (Phase 1)
 
@@ -110,6 +113,16 @@ File and line references of fixed findings point to commit `29b9323`.
 | F-40 | Low | Offline | `lib/queryClient.ts` | `onlineManager` is not connected to the network state, so queries fail instead of pausing offline and do not refetch on reconnect. | TanStack Query React Native docs. | Optional: connect it with `expo-network` (new dependency, needs approval). | S | Open |
 | Q-05 | Question | Session | `features/auth/api.ts:30` | Signing out on one phone signs the user out on **all** their devices (Supabase default). Is that wanted? | Supabase docs: "the default scope is 'global'". Spec 01 does not say. | For "this device only": `signOut({ scope: 'local' })`, which also fixes most of F-26. | S | Fixed: this phone only (user decision) |
 | Q-06 | Question | Backend, privacy | `supabase/migrations/20261204161446_initial_schema.sql:162-167`, `:293`, `:301-313` | Database rules allow more than the app shows. A verified employer can read every visible, available worker (name, rate, bio, availability) without creating a request, and any signed-in user can read all verified companies including NIP and venue addresses. Phone numbers are **not** exposed. Is this intended? | RLS policies read; not tried against a database. The app reads this data only through functions. | If not: remove the broad `select` policies, since the functions do not need them. | M | Won't fix (user decision, 2026-12-10) |
+| F-41 | High | Push | `features/push/hooks.ts:99`, `features/push/registration.ts:64` | The token listener starts a loop. It calls `register()`, which calls `getExpoPushTokenAsync` without a device token; the library then calls `getDevicePushTokenAsync`, whose native code emits the "new token" event again, which calls the listener again. Each round is a request to Expo and a `register_push_token` call. The same event during sign-out (`unregister.ts:15`) can re-register the token that is being removed. | `node_modules/expo-notifications` 58.1.11: `build/getExpoPushTokenAsync.js` (calls `getDevicePushTokenAsync` unless `devicePushToken` is passed); `PushTokenModule.kt` (`promise.resolve(token); onNewToken(token)`). Expo docs warn that fetching the device token in this listener "may lead to an infinite loop" (read through a summarising fetch). The test mock never emits the event. | Pass the listener's token to `getExpoPushTokenAsync({ projectId, devicePushToken })` and ignore an event whose token equals the last one handled. Add a test whose mock emits the event like the library does. | S | Fixed: the listener passes its token on and ignores repeats (tested; confirmed on a phone by the user) |
+| F-42 | Medium | Accessibility, layout | `features/push/components/SettingsButton.tsx:17,19`, `components/ui/StatusView.tsx:26` | `h-11`, `w-11`, `h-16`, `w-16` and `text-2xl` are not in this project's scale, so they produce no style. The settings gear is only as big as a 16 pt glyph, and the circle on status screens has no fixed size. | `tailwind.config.js` replaces `spacing` (0, 1, 2, 3, 4, 6, 8) and `fontSize`. AGENTS.md: touch target at least 44x44 pt. Not checked on a device. | Use `min-h-touch min-w-touch` and `text-xl`; give the circle an existing or new token size. | S | Open |
+| F-43 | Medium | Accessibility | `components/ui/SelectableCard.tsx:29`, `Chip.tsx:22`, `Checkbox.tsx:36`, `Switch.tsx:11`, `theme/tokens.js:4` | The primary lime has 1.17:1 contrast on white and 1.08:1 on the surface colour. A selected card differs from an unselected one only by a lime border and a very light grey fill; selected chips, checked boxes and the "on" switch track are similarly faint at their edges. | WCAG 1.4.11 asks 3:1 for the visual state of controls. Computed from the tokens. | Add a non-colour cue to selected states (dark border and a check mark). Changing the brand colour is not needed. | S | Open |
+| F-44 | Low | Accessibility | `components/ui/SegmentedSwitch.tsx:31`, `features/employer/components/CompanySummary.tsx` | Muted text on the surface colour is 4.17:1, below 4.5:1 for small text (on white it is 4.52:1). Red text on surface is 4.45:1. | WCAG 1.4.3; computed from `theme/tokens.js`. | Darken `text-muted` slightly (in `theme/` only). | S | Open |
+| F-45 | Low | Accessibility | `features/requests/components/RequestRow.tsx:23`, `features/invitations/components/InvitationRow.tsx:26`, `features/worker/components/AvailabilitySection.tsx:71` | The row labels replace the row's text for screen readers: a request is read without status, date, rate or headcount; an invitation without status, time, venue or expiry. Weekday chips are read as two-letter abbreviations. | Phase 7: accessibility labels. Not tested with TalkBack. | Include status and time in the labels; add full weekday names as chip labels. | S | Open |
+| F-46 | Low | Push | `features/push/components/PushController.tsx:51,77` | For a wrong role or malformed data the app stays on the current screen instead of opening home. A closed app starts on home anyway, so only the running app differs. | Spec 08 §5.6 (`null` = open home) and acceptance criterion 6. | Navigate to home when the target is `null`. | S | Open |
+| F-47 | Low | Backend, push | `supabase/functions/push/index.ts:33,37-38,61-70` | Database update and delete errors are ignored and the function still answers 200 (this is why rows stayed `pending` unnoticed when grants were missing). A malformed request body or an Expo answer without `data` throws. | Phase 9: error handling. | Backend change: check every `error`, log the code, answer 500; validate the body and the Expo response. | S | Open |
+| F-48 | Low | Backend, push | `supabase/functions/push/index.ts:31-72` | Push receipts are never checked, so dead tokens and delivery errors reported only there go unnoticed; `sent` means only "accepted by Expo". No retry on 429 or 5xx. The row status is not checked before sending, so a repeated webhook call sends twice. | Expo docs: check receipts after about 15 minutes; back off and retry on 429 and 5xx. | Backend change, can wait: claim the row (`pending` only) before sending; add a scheduled receipt check and retry. | M | Open |
+| F-49 | Low | Tests | `features/*/api.ts`, `features/push/registration.ts`, `features/push/storage.ts` | The `api.ts` modules are mocked everywhere and mostly never run (0-17% of lines), so a wrong RPC name or argument would pass all tests. `registration.ts` is at 24%. | Coverage run, `commands.txt`. | Contract tests with a mocked Supabase client (see Phase 8 list). | M | Open |
+| F-50 | Low | Tests, Maestro | `.maestro/employer-request.yaml:13,53` | The flow taps tomorrow's day number in the date dialog. On the last day of a month, "1" is the first day of the shown month (in the past), so the flow fails. | Flow read, not run. | Move to the next month when the day is 1, or keep the default date. | S | Open |
 
 ## 3. Spec conformance matrix
 
@@ -357,6 +370,70 @@ For Phase 4 (noticed, not assessed): `authenticated` can still insert into `cons
 | Config | Package id, scheme, plugins, `projectId` and EAS profiles in order. No template screens left. Gaps: F-29, F-30, F-38 |
 | Performance | No heavy work in render paths seen; validation happens in query functions. F-27. Not profiled |
 
+## Phase 7: UX, accessibility and i18n
+
+The review brief names `#0F766E` as the primary colour; the project uses `#D0FE1D` (AGENTS.md, `theme/tokens.js`). The actual tokens were measured.
+
+| Check | Result |
+|---|---|
+| Loading, empty, error, success states | Mostly pass. Open: failed refresh replaces content (F-33), silent messages (F-09, F-10) |
+| Touch targets 44x44 | Pass except the settings gear (F-42) |
+| Roles and labels (buttons, switch, checkboxes, tabs, chips, toast) | Pass; row labels incomplete (F-45) |
+| Contrast: text on white / surface | 16.27 / 14.99 pass |
+| Contrast: muted text on white / surface | 4.52 pass / 4.17 fail (F-44) |
+| Contrast: dark text on lime | 13.85 pass |
+| Contrast: lime against white / surface (control state) | 1.17 / 1.08 fail (F-43) |
+| Status never shown by colour alone | Pass for badges and the availability dot (text beside it) |
+| Dynamic font size | Nothing disables scaling. Large sizes not tried; the notification prompt and profile error screens do not scroll |
+| 360 dp wide phone | Not verified (needs a device) |
+| Hard-coded strings | None found by search |
+| pl and en keys | Identical: 358 each, same placeholders |
+| Plurals and interpolation | Pass: counts are worded to avoid plural forms |
+| Locale formatting | Dates follow the app language; worker rates do not (F-35) |
+| Device language with Polish fallback | Pass (`i18n/index.ts`) |
+| Push texts in Polish | Pass (Polish only, as spec 08 decides) |
+| Copy and terms | Consistent ("zapytanie", "zaproszenie"); no change suggested |
+
+**Flow** (register, onboarding, setup, home, request, invite, accept, contact, settings), from code: no dead end found. Weak spots are the faint selection on the role screen, which cannot be changed later (F-43), and the small settings gear (F-42).
+
+## Phase 8: tests
+
+57 suites, 490 tests, all pass. Coverage: statements 83.6%, branches 78.7%, functions 75.9%, lines 85.6%. No snapshot, skipped or focused tests. No network: `lib/supabase` is stubbed globally. One use of fake timers. The "worker failed to exit gracefully" warning remains (F-21).
+
+High-risk logic **with** tests: `resolveArea`, error mapping, notification target mapping, sign-out and token cleanup, dismiss rollback. **Gaps:** F-49, and nothing exercises the real behaviour of the token listener (F-41).
+
+Maestro: flows use real `testID`s, create only `maestro+` users, and the README explains seeding and warns against production. Open: F-11, F-13, F-14, F-50. Flows were not run.
+
+**Five most valuable missing tests**
+
+1. **Token listener ends.** Mock `getExpoPushTokenAsync` so that a call without `devicePushToken` fires the registered listener. Render `usePushRegistration`, flush, expect at most two `registerPushToken` calls.
+2. **API contract.** Mock `supabase.rpc` and `from`. For each function in `features/*/api.ts`, expect the RPC name and argument keys used in the migrations, and that `error` is thrown.
+3. **Permission and token.** Real `registration.ts`: the channel is created before the permission request; a missing project id throws; each system status maps correctly.
+4. **Class names exist.** Scan `className` strings for `h-`, `w-`, `p-`, `m-`, `text-<size>` and fail on a value not in `theme/tokens.js` (catches F-42).
+5. **Tap with wrong role.** Emit a response with an employer kind while the role is worker; expect navigation to home and the response cleared (after F-46).
+
+## Phase 9: push notifications
+
+| Check | Result |
+|---|---|
+| Register at start and when permission is granted later | Pass |
+| New token registered | **Fail:** loops (F-41) |
+| Token removed at sign-out; signed-out phone stops receiving | Pass (F-28, confirmed on a phone); race in F-41 |
+| Token moves to the latest user on a shared phone; at most 5 per user | Pass (SQL read) |
+| Permission flow: soft prompt, channel first, blocked state links to settings | Pass |
+| Foreground banner and data refresh | Pass |
+| Tap in background and from closed app, handled once | Pass |
+| Malformed data or wrong role | Ignored safely, but home is not opened (F-46) |
+| Function: webhook secret | Pass: rejects a missing or wrong header, also when the secret is unset |
+| Function: payload content and size | Pass: ids only, plus first name and position in the text; no contact data |
+| Function: batching | Pass: at most 5 messages per call (Expo limit 100) |
+| Function: dead tokens | Partly: from tickets only (F-48) |
+| Function: errors, idempotency, retries, receipts | Fail (F-47, F-48) |
+| Function: logging | Nothing is logged: no leak, but nothing to debug with (F-47) |
+| Function: environment variables | Works. Supabase docs now list `SUPABASE_SERVICE_ROLE_KEY` under "Legacy keys" and offer `SUPABASE_SECRET_KEYS` |
+
+**How to confirm F-41 on the hosted project:** keep the app open and signed in on a phone with notifications allowed, then run this twice, some seconds apart, in the SQL editor: `select last_seen_at, now() from public.push_tokens order by last_seen_at desc limit 3;`. If `last_seen_at` keeps moving without touching the phone, the loop is real.
+
 ## 5. Improvement suggestions (not defects)
 
 | Rank | Suggestion | Value | Effort |
@@ -368,16 +445,18 @@ For Phase 4 (noticed, not assessed): `authenticated` can still insert into `cons
 | 5 | Include the user id in all per-user query keys | Medium | S |
 | 6 | Restrict the Firebase API key in Google Cloud to the app's package and signing certificate (the file was briefly on a public branch) | Medium | S |
 | 7 | Move `firebase-service-account.json` out of the project folder once it is uploaded to Expo | Medium | S |
+| 8 | Backend: move the push function from the legacy service role key to a secret key | Low | S |
 
 ## 6. What was not verified and why
 
-- **Phases 7-10** (UX and accessibility, tests, push deep check, fix plan): not requested.
+- **Phase 10** (fix plan): not requested.
+- **F-41 at run time, TalkBack, large font sizes, 360 dp layout:** need a device.
 - **Unused exports and import cycles:** running `knip` and `madge` through `npx` was blocked by the tool permission check, so these were searched by hand and not exhaustively.
 - **Performance:** not profiled.
 - **Anything on a device or emulator:** layouts, keyboard, dialer, WhatsApp, SMS, clipboard, real push delivery, session persistence.
 - **Maestro flows:** read, not run.
 - **EAS build:** not run, so the file variable and the `eas.json` environments are untested.
 - **Live database:** SQL migrations were read, not executed. No data was touched. Whether the hosted project has all migrations applied is unknown.
-- **Edge Function and database webhook:** read only for the payload contract and table access; not run (Phase 9).
+- **Edge Function and database webhook:** reviewed by reading; not run by this review. Supabase docs do not say whether webhooks retry.
 - **Library API usage against official docs:** checked for app config permissions and backup, notifications, protected routes, TanStack Query on React Native and Supabase sign-out. NativeWind and the rest were not checked.
 - **GitHub:** whether the commit from the deleted branch is still reachable by its hash was not checked.

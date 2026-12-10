@@ -367,3 +367,48 @@ To address all issues (including breaking changes), run:
 exit 1
 
 
+
+
+===== Phases 7-9, commit 16a44e0 =====
+$ node p7.js  (contrast ratios and translation key comparison)
+text on background: 16.27
+text on surface: 14.99
+text-muted on background: 4.52
+text-muted on surface: 4.17
+primary-foreground on primary: 13.85
+danger on background: 4.83
+danger on surface: 4.45
+primary on background: 1.17
+primary on surface: 1.08
+border on background: 1.28
+success on background: 3.30
+warning on background: 3.19
+primary-foreground on border: 12.67
+
+keys pl 358 en 358
+only pl []
+only en []
+placeholder mismatches []
+strings with count [
+  'requests.format.rateAndPeople: {{rate, number}} zł/h · liczba osób: {{count}} | {{rate, number}} PLN/h · people: {{count}}',
+  'invitations.employer.accepted: Zaakceptowało: {{count}} z {{total}} | Accepted: {{count}} of {{total}}'
+]
+
+$ npx jest --coverage
+Test Suites: 57 passed, 57 total
+Tests:       490 passed, 490 total
+Statements 83.56% (1622/1941)  Branches 78.68% (1074/1365)  Functions 75.91% (476/627)  Lines 85.58% (1449/1693)
+Warning: A worker process has failed to exit gracefully and has been force exited.
+
+
+===== Full run of phases 1-9, 2026-12-10 20:24, commit 16a44e0 =====
+tsc --noEmit: pass
+expo lint: pass
+jest --coverage: 57 suites, 490 tests passed (worker exit warning)
+  statements 83.56% branches 78.68% functions 75.91% lines 85.58%
+expo-doctor: 20/20
+expo install --check: up to date
+npm audit: 22 moderate (20 with --omit=dev)
+secret scan of all git refs: no match
+spec strings: 162 rows, 3 differences (removed on purpose)
+translation keys: pl 358, en 358

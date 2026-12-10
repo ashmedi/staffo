@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { DevicePushToken } from 'expo-notifications';
 import { useCallback, useEffect } from 'react';
 
 import { useSignOut, useSession } from '@/features/auth/hooks';
@@ -65,10 +66,11 @@ export function useSetPushEnabled() {
 export function useRegisterToken() {
   // `mutate` is stable (the mutation object is not), so the callback does not change on every render.
   const { mutate: signOut } = useSignOut();
-  return useCallback(async () => {
+  return useCallback(async (devicePushToken?: DevicePushToken) => {
     try {
       await revocationSettled();
-      await registerPushToken(await getPushToken(), 'android' /* only Android is supported (isPushSupported) */);
+      const token = await getPushToken(devicePushToken);
+      await registerPushToken(token, 'android' /* only Android is supported (isPushSupported) */);
     } catch (error) {
       const info = mapPushError(error);
       if (info.signOut) signOut();
@@ -95,8 +97,14 @@ export function usePushRegistration({ enabled }: { enabled: boolean }) {
     if (!active) return;
     void register();
 
-    // A new device token means a new Expo token: register again.
-    const subscription = getNotifications()?.addPushTokenListener(() => void register());
+    // A new device token means a new Expo token: register again. The event also fires whenever the
+    // token is merely fetched (including by sign-out, to remove it), so a repeat is ignored.
+    let lastDeviceToken: unknown;
+    const subscription = getNotifications()?.addPushTokenListener((devicePushToken) => {
+      if (devicePushToken.data === lastDeviceToken) return;
+      lastDeviceToken = devicePushToken.data;
+      void register(devicePushToken);
+    });
     return () => subscription?.remove();
   }, [active, register]);
 }
