@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Review fix F-28 (2026-12-10)
+- Push: a signed-out phone deletes its Firebase registration, so it stops receiving the previous account's notifications after an expired or revoked session, or after signing out offline (once the app is opened online). Confirmed on a phone.
+
 ### Review fixes F-25 and F-26 (2026-12-10)
 - Editing the worker profile or the company: a failed background refresh (for example offline) keeps the form and what was typed, instead of replacing it with an error.
 - "Sign out" now ends the session on this phone only (before: on all devices) and works offline. Offline, this phone's push token cannot be removed and stays registered (review F-28).

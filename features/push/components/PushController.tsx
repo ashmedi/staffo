@@ -6,12 +6,14 @@ import { useEffect, useRef } from 'react';
 import { invalidateForNotification, notificationTarget } from '../navigation';
 import { getNotifications } from '../notifications';
 import { usePushRegistration } from '../hooks';
+import { useRevokeWhenSignedOut } from '../revoke';
 
 /**
  * Renders nothing. Keeps the token registered, refreshes data when a push arrives while the app
  * is open, and opens the right screen when a notification is tapped (running or closed app).
  * `ready`: the signed-in area is on screen, so navigating is allowed (the route guards still decide).
- * `signedOut`: the login area is on screen; taps are discarded, so they do not open after sign-in.
+ * `signedOut`: the login area is on screen; taps are discarded, so they do not open after sign-in,
+ * and this phone stops receiving pushes.
  */
 export function PushController({
   ready,
@@ -34,6 +36,7 @@ export function PushController({
   roleRef.current = role;
 
   usePushRegistration({ enabled: signedIn });
+  useRevokeWhenSignedOut(signedOut);
 
   useEffect(() => {
     const Notifications = getNotifications();

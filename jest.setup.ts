@@ -21,6 +21,8 @@ jest.mock('expo-notifications', () => ({
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
   getLastNotificationResponse: jest.fn(() => null),
   clearLastNotificationResponse: jest.fn(),
+  setAutoServerRegistrationEnabledAsync: jest.fn().mockResolvedValue(undefined),
+  unregisterForNotificationsAsync: jest.fn().mockResolvedValue(undefined),
 }));
 // Tests run as a "development build"; the Expo Go case is tested with its own mock.
 jest.mock('expo', () => ({ ...jest.requireActual('expo'), isRunningInExpoGo: () => false }));

@@ -9,6 +9,8 @@ const REQUEST = '22222222-2222-4222-8222-222222222222';
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('../hooks', () => ({ usePushRegistration: jest.fn() }));
+const mockRevoke = jest.fn();
+jest.mock('../revoke', () => ({ useRevokeWhenSignedOut: (signedOut: boolean) => mockRevoke(signedOut) }));
 
 type Listener = (event: unknown) => void;
 let received: Listener | undefined;
@@ -50,6 +52,13 @@ describe('PushController', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockLast = null;
+  });
+
+  it('stops pushes to this phone only while signed out', async () => {
+    const { rerender } = await renderController({ ready: true, role: 'worker' });
+    expect(mockRevoke).toHaveBeenLastCalledWith(false);
+    await rerender({ ready: false, role: null, signedOut: true });
+    expect(mockRevoke).toHaveBeenLastCalledWith(true);
   });
 
   it('a push in the foreground refreshes the invitation and request queries', async () => {

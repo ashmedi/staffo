@@ -7,6 +7,7 @@ import { getPushEnabled, registerPushToken, setPushEnabled } from './api';
 import { mapPushError } from './errors';
 import { getNotifications } from './notifications';
 import { getPermission, getPushToken, isPushSupported, requestPermission, type PermissionState } from './registration';
+import { revocationSettled } from './revoke';
 import { hasAnsweredPrompt, markPromptAnswered } from './storage';
 
 export const pushEnabledKey = (userId: string) => ['pushEnabled', userId] as const;
@@ -66,6 +67,7 @@ export function useRegisterToken() {
   const { mutate: signOut } = useSignOut();
   return useCallback(async () => {
     try {
+      await revocationSettled();
       await registerPushToken(await getPushToken(), 'android' /* only Android is supported (isPushSupported) */);
     } catch (error) {
       const info = mapPushError(error);

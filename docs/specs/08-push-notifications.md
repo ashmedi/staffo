@@ -1,6 +1,6 @@
 # 08. Push notifications
 
-Status: **implemented, awaiting manual verification** (2026-12-09; automated checks green; needs an Android development build and the setup in section 4). Fixed 2026-12-10 (review F-03): a notification tapped while signed out is discarded. Changed 2026-12-10 (review Q-02): the settings switch is off until the phone permission is granted. Fixed 2026-12-10 (review F-12): permission granted in the phone settings registers the token when the app returns to the foreground.
+Status: **implemented, awaiting manual verification** (2026-12-09; automated checks green; needs an Android development build and the setup in section 4). Fixed 2026-12-10 (review F-03): a notification tapped while signed out is discarded. Changed 2026-12-10 (review Q-02): the settings switch is off until the phone permission is granted. Fixed 2026-12-10 (review F-12): permission granted in the phone settings registers the token when the app returns to the foreground. Fixed 2026-12-10 (review F-28): a signed-out phone stops receiving pushes even when the token could not be removed on the server.
 Read first: `AGENTS.md`, `docs/specs/00-overview.md`, and specs `05` to `07`.
 
 ## 1. Goal
@@ -102,6 +102,8 @@ The phone must show "Nowe zaproszenie: Kelner, <date>" and the row must become `
 
 ### 5.4 Sign-out
 Before signing out, call `unregister_push_token` for the current token (best effort, give up after 3 seconds), then sign out as before.
+
+Whenever the app is signed out (sign-out, expired or revoked session), it also deletes the device's push registration: `setAutoServerRegistrationEnabledAsync(false)`, then `unregisterForNotificationsAsync()`. This needs no session, so it covers a token that could not be removed above. Offline it fails and is tried again when the app returns to the foreground while still signed out. The next sign-in registers again.
 
 ### 5.5 Settings screen (`(app)/settings.tsx`)
 - Reachable from an icon in the home header (both roles).

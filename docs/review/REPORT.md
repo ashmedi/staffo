@@ -11,7 +11,7 @@ The first run (commit `29b9323`) found F-01 to F-22 and Q-01 to Q-04; F-01 to F-
 | Blocker | 0 | 1 |
 | High | 0 | 1 |
 | Medium | 2 | 7 |
-| Low | 28 | 1 |
+| Low | 27 | 2 |
 | Question | 0 | 4 (+2 won't fix) |
 
 **Verdict: ready for testers after fixes.** Phases 4-6 found no secret in the app or its git history, no way for phone numbers to leak through the app, and no blocker or high. One thing is left to fix before testers: the placeholder support address (F-08). F-25 and F-26 were fixed after the review.
@@ -19,8 +19,7 @@ The first run (commit `29b9323`) found F-01 to F-22 and Q-01 to Q-04; F-01 to F-
 **Most important open problems**
 
 1. **F-08 (Medium):** unverified employers are told to write to `support@example.com`.
-2. **F-28 (Low):** a phone can keep receiving a user's pushes after that user's session has ended, including after signing out offline.
-3. **F-27 (Medium):** lists of up to 200 items render all at once.
+2. **F-27 (Medium):** lists of up to 200 items render all at once.
 
 ## Baseline (Phase 1)
 
@@ -96,7 +95,7 @@ File and line references of fixed findings point to commit `29b9323`.
 | F-25 | Medium | Forms, data loss | `app/(app)/profile/edit.tsx:31`; `features/employer/components/CompanyForm.tsx:30` | The edit screens show the error view whenever `isError` is true, even though data is loaded. A failed refetch (for example on returning to the app while offline) unmounts the form and discards what the user typed. | Code reading; TanStack Query keeps `data` when a refetch fails. Same pattern as F-06. Not reproduced on a device. | Show the error view only when there is no data. | S | Fixed: the form stays when data is loaded (tested; not on a device) |
 | F-26 | Medium | Session | `features/auth/api.ts:30`; `features/auth/hooks.ts:21-34`; `features/onboarding/components/SignOutButton.tsx:7-18`; `features/employer/components/AwaitingVerification.tsx:59-65` | `signOut()` uses the default `global` scope: if the server cannot be reached, the session stays and the user remains signed in. The onboarding and awaiting-verification screens show no message; the homes show "unknown error". The query cache is cleared anyway. | `@supabase/auth-js` `_signOut` in `node_modules`; Supabase `signOut` docs. AGENTS.md: every screen handles the error state. | Depends on Q-05. With `scope: 'local'` sign-out always succeeds on the device. | S | Fixed: `scope: 'local'`, so sign-out works offline (tested with a mock; not on a device) |
 | F-27 | Medium | Performance | `features/matching/components/WorkersList.tsx:168`; `features/requests/components/RequestsSection.tsx:48`; `features/invitations/components/WorkerInvitations.tsx:76` | Lists are `map` inside a `ScrollView`: up to 200 requests, 100 invitations and 50 worker cards are all rendered at once, and rows are not memoised. | Review Phase 6: `FlatList` for lists. Not profiled. | Use `FlatList` with the rest of the screen as its header. | M | Open |
-| F-28 | Low | Push, privacy | `features/auth/hooks.ts:25-28`; `features/push/unregister.ts:10-23` | The push token is removed only by "Sign out" on that phone while online. If the session ends another way (expired, revoked, signed out from another device) or removal fails, the phone keeps receiving that user's notifications (first name, position, date) until another account registers on it. | Code reading; `register_push_token` is the only thing that moves a token. | Client alone cannot fix an expired session. Option: delete the user's tokens server-side when sessions are revoked. | M | Open |
+| F-28 | Low | Push, privacy | `features/auth/hooks.ts:25-28`; `features/push/unregister.ts:10-23` | The push token is removed only by "Sign out" on that phone while online. If the session ends another way (expired, revoked, signed out from another device) or removal fails, the phone keeps receiving that user's notifications (first name, position, date) until another account registers on it. | Code reading; `register_push_token` is the only thing that moves a token. | Client alone cannot fix an expired session. Option: delete the user's tokens server-side when sessions are revoked. | M | Fixed: a signed-out app deletes the device registration (`features/push/revoke.ts`; tests; confirmed on a phone by the user) |
 | F-29 | Low | Security, config | `app.json:15-25` | `android.allowBackup` is not set, so it is `true`: app data, including the stored session, can be included in Android backups. | Generated manifest (`expo config --type introspect`); Expo config docs: "Defaults to the Android default, which is `true`". Session storage: `lib/supabase.ts:11`. | Set `"allowBackup": false`. | S | Open |
 | F-30 | Low | Config, permissions | `app.json:15-25` | The Android manifest asks for `SYSTEM_ALERT_WINDOW`, `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE`, which the app does not use. | Generated manifest and local `android/app/src/main/AndroidManifest.xml`. Review Phase 6: permissions limited to what is needed. | Add them to `android.blockedPermissions`; check that the dev client still works. | S | Open |
 | F-31 | Low | Backend, consent | `supabase/migrations/20261204161446_initial_schema.sql:287`, `:299` | Any signed-in user can insert rows into `consents` directly, with any kind, version and date, so the table is weak evidence of what was accepted. | The app records consents only through `complete_onboarding`. | Backend: `revoke insert on public.consents from authenticated`. | S | Open |
@@ -323,7 +322,7 @@ For Phase 4 (noticed, not assessed): `authenticated` can still insert into `cons
 | Ignored files | Pass. `.env*`, `google-services.json`, `firebase-service-account.json` (present in the project root, never committed), `supabase/.temp/`. The old `review-fixes` branch is gone from GitHub |
 | Logging | Pass. Six `console.warn` calls, all with codes or key names only |
 | Phone numbers | Pass. Not in route params, query keys, storage, logs or push payloads; shown only in accepted-invitation contact views. `private_contacts` cannot be written directly |
-| Session and cache | Cache is cleared when the account ends or changes. Gaps: F-28, F-29 |
+| Session and cache | Cache is cleared when the account ends or changes. Gaps: F-29 |
 | Route guards | Pass. `resolveArea` plus `Stack.Protected`; role screens guarded in `app/(app)/_layout.tsx`. Unknown roles fall through to the app area, where role screens stay closed |
 | Input handling | Pass. Route params and notification data validated; `tel:`, `sms:`, `wa.me` built only from valid E.164 numbers |
 | Consent and legal | Pass in the app (one RPC, draft badge on legal text). Backend gap: F-31 |
