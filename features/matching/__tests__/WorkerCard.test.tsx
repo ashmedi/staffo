@@ -15,6 +15,15 @@ describe('WorkerCard', () => {
     expect(screen.getByTestId('worker-confirmed-w1')).toHaveTextContent(/Ostatnio potwierdzono:.*2026/);
   });
 
+  it('shows the photo when there is one, and initials otherwise', async () => {
+    const { rerender } = await render(<WorkerCard worker={worker()} pending={null} onInvite={noop} onDismiss={noop} />);
+    expect(screen.getByTestId('worker-avatar-w1-initial', { includeHiddenElements: true })).toHaveTextContent('M');
+    await rerender(
+      <WorkerCard worker={worker()} avatarUrl="https://signed/w1" pending={null} onInvite={noop} onDismiss={noop} />,
+    );
+    expect(screen.getByLabelText('Zdjęcie: Michał')).toBeOnTheScreen();
+  });
+
   it('shows "Rate not specified" without a minimum rate', async () => {
     await render(<WorkerCard worker={worker({ rate_min: null })} pending={null} onInvite={noop} onDismiss={noop} />);
     expect(screen.getByTestId('worker-rate-w1')).toHaveTextContent(/Stawka do ustalenia/);

@@ -3,7 +3,8 @@ import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, View } from 'react-native';
 
-import { Badge, Button, Text } from '@/components/ui';
+import { Avatar, Badge, Button, Text } from '@/components/ui';
+import { useAvatarUrls } from '@/features/avatars/hooks';
 import { colors } from '@/theme/tokens';
 
 import { ContactCard } from '@/features/invitations/components/ContactCard';
@@ -20,6 +21,7 @@ export function InvitationsSection({ requestId, headcount }: { requestId: string
   const router = useRouter();
   const invitations = useRequestInvitations(requestId);
   const contacts = useRequestContacts(requestId);
+  const avatars = useAvatarUrls(invitations.data?.map((i) => i.worker_id) ?? []);
   const withdraw = useWithdrawInvitation(requestId);
   const [errorKey, setErrorKey] = useState<MatchingErrorKey | null>(null);
 
@@ -90,6 +92,14 @@ export function InvitationsSection({ requestId, headcount }: { requestId: string
               className="mb-3 rounded-card border border-border p-4"
             >
               <View className="flex-row items-center justify-between">
+                <View className="mr-3">
+                  <Avatar
+                    testID={`invitation-avatar-${invitation.match_id}`}
+                    uri={avatars[invitation.worker_id]}
+                    name={invitation.first_name}
+                    size="sm"
+                  />
+                </View>
                 <Text variant="heading" className="mr-3 flex-1">
                   {invitation.first_name}
                 </Text>

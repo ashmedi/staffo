@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Button, ExpandableText, Text } from '@/components/ui';
+import { Avatar, Button, ExpandableText, Text } from '@/components/ui';
 import { experienceMonthsToKey } from '@/features/worker/mappers';
 import { colors } from '@/theme/tokens';
 
@@ -18,6 +18,8 @@ const statusColor = {
 
 export type WorkerCardProps = {
   worker: SearchWorker;
+  /** Signed URL of the worker's photo, when there is one. */
+  avatarUrl?: string;
   /** The action that is running for this worker; both buttons are disabled while it runs. */
   pending: 'invite' | 'dismiss' | null;
   onInvite: (workerId: string) => void;
@@ -25,19 +27,26 @@ export type WorkerCardProps = {
 };
 
 /** A matching worker: no phone number, surname, distance or match percentage. */
-export function WorkerCard({ worker, pending, onInvite, onDismiss }: WorkerCardProps) {
+export function WorkerCard({ worker, avatarUrl, pending, onInvite, onDismiss }: WorkerCardProps) {
   const { t, i18n } = useTranslation();
   const rate = rateFrom(worker);
   const id = worker.worker_id;
 
   return (
     <View testID={`worker-card-${id}`} className="mb-4 rounded-card border border-border bg-background p-4">
-      <Text variant="heading" testID={`worker-name-${id}`}>
-        {worker.first_name}
-      </Text>
-      <Text variant="caption" className="mt-1">
-        {t('matching.card.experience', { range: t(`worker.experience.${experienceMonthsToKey(worker.experience_months)}`) })}
-      </Text>
+      <View className="flex-row items-center">
+        <Avatar testID={`worker-avatar-${id}`} uri={avatarUrl} name={worker.first_name} size="md" />
+        <View className="ml-3 flex-1">
+          <Text variant="heading" testID={`worker-name-${id}`}>
+            {worker.first_name}
+          </Text>
+          <Text variant="caption" className="mt-1">
+            {t('matching.card.experience', {
+              range: t(`worker.experience.${experienceMonthsToKey(worker.experience_months)}`),
+            })}
+          </Text>
+        </View>
+      </View>
 
       <View className="mt-3 flex-row items-center">
         <View

@@ -21,6 +21,7 @@ Flows in this folder drive the real app against a real Supabase backend.
 | `worker-respond.yaml` | sign in as an invited worker, accept the invitation, see the employer phone (see "Seeding for worker-respond..." below) |
 | `employer-sees-contact.yaml` | sign in as the employer, open the request, see the accepted worker phone and "Accepted: n of N" |
 | `worker-setup.yaml` | register, choose worker, accept consents, complete the four setup steps, see the summary, toggle visibility, confirm availability |
+| `worker-photo-placeholder.yaml` | register a worker, finish the setup, see the avatar with the edit badge on home, open the photo screen (the system photo picker cannot be automated, see spec 09) |
 
 ## Run against Expo Go
 

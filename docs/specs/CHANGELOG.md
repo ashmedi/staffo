@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Iteration 9: worker profile photo (implemented 2026-12-10, manual check pending)
+- Worker home: a large avatar (photo or initial) with an edit badge opens the new screen `(app)/photo`: choose from the gallery, take a photo, remove (with confirmation). The picture is cropped square, scaled to at most 512 px and saved as JPEG (quality 0.8, then 0.6; over 1 MB shows a message).
+- Employers see the photo on worker cards and on invitation rows (including accepted ones); without a photo, or when it fails to load, the initial is shown. Pull-to-refresh reloads photos.
+- New `features/avatars` (api, hooks, processing, errors, schemas, screen) and `components/ui/Avatar`. One `get_worker_avatars` and one `createSignedUrls` call per list; query key `['avatars', ids]`, stale after 45 minutes. Photo paths and URLs are never logged.
+- Beyond the spec: a picture the picker did not crop square is cropped to its centre; i18n keys `photo.change`, `photo.cancel`, `photo.openSettings`; the microphone permission is blocked in the image picker plugin.
+- New dependencies: `expo-image` ~58.0.19, `expo-image-manipulator` ~58.0.16, `expo-image-picker` ~58.0.10. A new development build is required.
+- Backend: migration `20261210210000_worker_avatars.sql` (already applied on the hosted project); `types/database.ts` regenerated.
+- Fixed during the first phone test: the resized picture was read with `fetch`, which returned 404 on the phone, so the text "File not found" was uploaded as the photo. The bytes now come from the image manipulator, and anything that is not a JPEG is refused. Failed photo steps are logged in development (without paths or URLs).
+- Deferred: the manual checklist (spec section 9, including the Storage access checks), running the Maestro flow. Out of scope as listed in spec section 5 (among others: cleanup of orphaned files, deleting photos with the account).
+
 ### Review fix F-41 (2026-12-10)
 - Push: while signed in, the app registered its push token over and over without stopping, because reading the token fired the "token changed" event. It now registers once at start and again only when the token really changes. Confirmed on a phone.
 

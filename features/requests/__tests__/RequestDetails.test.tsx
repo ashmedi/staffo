@@ -17,6 +17,11 @@ jest.mock('expo-router', () => ({
 }));
 let mockInvitations: Invitation[] = [];
 const mockWithdraw = jest.fn();
+let mockAvatars: Record<string, string> = {};
+jest.mock('@/features/avatars/hooks', () => ({
+  useAvatarUrls: () => mockAvatars,
+  useRefreshAvatars: () => jest.fn(),
+}));
 let mockContacts: { match_id: string; worker_id: string; first_name: string; phone: string }[] = [];
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
 jest.mock('@/features/matching/hooks', () => ({
@@ -76,9 +81,21 @@ describe('RequestDetails', () => {
     mockRefetch.mockReset();
     mockInvitations = [];
     mockContacts = [];
+    mockAvatars = {};
     mockRequest = { data: request(), isPending: false, isError: false };
   });
   afterEach(() => jest.restoreAllMocks());
+
+  it('shows the photo on an invitation row, and initials without one', async () => {
+    mockAvatars = { w1: 'https://signed/w1' };
+    mockInvitations = [
+      invitation({ status: 'accepted' }),
+      invitation({ match_id: 'm2', worker_id: 'w2', first_name: 'Ola' }),
+    ];
+    await renderDetails(ID);
+    expect(screen.getByLabelText('Zdjęcie: Michał')).toBeOnTheScreen();
+    expect(screen.getByTestId('invitation-avatar-m2-initial', { includeHiddenElements: true })).toHaveTextContent('O');
+  });
 
   it('shows the request data and the status', async () => {
     await renderDetails(ID);

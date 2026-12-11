@@ -42,6 +42,15 @@
       "expo-localization",
       "@react-native-community/datetimepicker",
       "expo-notifications",
+      "expo-image",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Staffo potrzebuje dostępu do aparatu, aby zrobić zdjęcie profilowe.",
+          "photosPermission": "Staffo potrzebuje dostępu do zdjęć, aby ustawić zdjęcie profilowe.",
+          "microphonePermission": false
+        }
+      ],
       "expo-status-bar"
     ],
     "experiments": {

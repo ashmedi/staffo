@@ -1,0 +1,70 @@
+# Register a worker, finish the setup, see the avatar with the edit badge on home and open the
+# photo screen (spec 09). Maestro cannot drive the system photo picker, so no photo is added.
+# Run: see .maestro/README.md
+appId: ${APP_ID}
+env:
+  APP_ID: host.exp.exponent          # Expo Go. Development build: com.ashmedi.staffo
+  APP_URL: exp://127.0.0.1:8081       # Expo Go URL from `npx expo start`. Development build: staffo://
+  EMAIL_DOMAIN: example.com
+  PASSWORD: maestro-pass-123
+  FIRST_NAME: Maestro
+---
+- evalScript: ${output.email = 'maestro+' + Date.now() + '@' + EMAIL_DOMAIN}
+
+- launchApp:
+    clearState: true
+- openLink: ${APP_URL}
+
+- extendedWaitUntil:
+    visible:
+      id: login-submit
+    timeout: 60000
+- tapOn:
+    id: go-to-register
+- tapOn:
+    id: register-first-name
+- inputText: ${FIRST_NAME}
+- tapOn:
+    id: register-email
+- inputText: ${output.email}
+- tapOn:
+    id: register-password
+- inputText: ${PASSWORD}
+- tapOn:
+    id: register-password-repeat
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: register-submit
+
+# Onboarding (spec 02)
+- extendedWaitUntil:
+    visible:
+      id: role-card-worker
+    timeout: 15000
+- tapOn:
+    id: role-card-worker
+- tapOn:
+    id: role-continue
+- tapOn:
+    id: consent-terms
+- tapOn:
+    id: consent-privacy
+- tapOn:
+    id: consent-adult
+- tapOn:
+    id: consent-finish
+
+- runFlow: subflows/worker-wizard.yaml
+
+- scrollUntilVisible:
+    element:
+      id: avatar-edit
+- tapOn:
+    id: avatar-edit
+- assertVisible:
+    id: photo-gallery
+- assertVisible:
+    id: photo-camera
+- assertNotVisible:
+    id: photo-remove

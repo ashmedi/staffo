@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, RefreshControl, View } from 'react-native';
 
 import { Button, Screen, Text } from '@/components/ui';
+import { useRefreshAvatars } from '@/features/avatars/hooks';
 import { usePositionLabel } from '@/features/catalog/usePositionLabel';
 import { InvitationsSection } from '@/features/matching/components/InvitationsSection';
 import { contactsKey, invitationsKey } from '@/features/matching/hooks';
@@ -98,6 +99,7 @@ function Details({
   refreshErrorKey: RequestErrorKey | null;
 }) {
   const queryClient = useQueryClient();
+  const refreshAvatars = useRefreshAvatars();
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const positionLabel = usePositionLabel();
@@ -133,6 +135,7 @@ function Details({
             void onRefresh();
             void queryClient.invalidateQueries({ queryKey: invitationsKey(request.id) });
             void queryClient.invalidateQueries({ queryKey: contactsKey(request.id) });
+            void refreshAvatars();
           }}
         />
       }

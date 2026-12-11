@@ -530,5 +530,25 @@
       "openSettings": "Open settings",
       "unavailable": "Notifications are not available in Expo Go, on an emulator or on iPhone. They work in a development build on an Android phone."
     }
+  },
+  "photo": {
+    "title": "Profile photo",
+    "add": "Add a photo",
+    "change": "Change photo",
+    "fromGallery": "Choose from gallery",
+    "takePhoto": "Take a photo",
+    "remove": "Remove photo",
+    "confirmRemove": "Remove the photo?",
+    "cancel": "Cancel",
+    "note": "Employers will see your photo.",
+    "uploading": "Uploading…",
+    "label": "Photo: {{name}}",
+    "openSettings": "Open settings",
+    "errors": {
+      "tooLarge": "The photo is too large. Choose another one.",
+      "camera": "No access to the camera.",
+      "upload": "Could not upload the photo. Try again.",
+      "noProfile": "Complete your profile first."
+    }
   }
 }

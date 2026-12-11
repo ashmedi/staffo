@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, RefreshControl, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, View } from 'react-native';
 
-import { Button, Logo, Screen, Switch, Text } from '@/components/ui';
-import { useSignOut } from '@/features/auth/hooks';
+import { Avatar, Button, Logo, Screen, Switch, Text } from '@/components/ui';
+import { useSession, useSignOut } from '@/features/auth/hooks';
+import { useAvatarUrls, useRefreshAvatars } from '@/features/avatars/hooks';
 import { usePositions } from '@/features/catalog/hooks';
 import { WorkerInvitations } from '@/features/invitations/components/WorkerInvitations';
 import { useMyInvitations } from '@/features/invitations/hooks';
@@ -30,6 +31,7 @@ export function WorkerHome({ firstName, role }: { firstName: string | undefined;
   const setVisibility = useSetVisibility();
   const confirm = useConfirmAvailability();
   const invitations = useMyInvitations();
+  const refreshAvatars = useRefreshAvatars();
 
   const data = profile.data;
   const formatDateTime = (iso: string) =>
@@ -43,6 +45,7 @@ export function WorkerHome({ firstName, role }: { firstName: string | undefined;
           onRefresh={() => {
             void profile.refetch();
             void invitations.refetch();
+            void refreshAvatars();
           }}
         />
       }
@@ -72,7 +75,7 @@ export function WorkerHome({ firstName, role }: { firstName: string | undefined;
           <View className="mt-6">
             <WorkerInvitations />
           </View>
-          <Summary data={data} />
+          <Summary data={data} firstName={firstName ?? ''} />
 
           <View className="mt-6 flex-row items-center justify-between">
             <View className="mr-4 flex-1">
@@ -139,8 +142,11 @@ export function WorkerHome({ firstName, role }: { firstName: string | undefined;
 
 }
 
-function Summary({ data }: { data: WorkerProfileResponse }) {
+function Summary({ data, firstName }: { data: WorkerProfileResponse; firstName: string }) {
   const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const userId = useSession().session?.user.id ?? '';
+  const photo = useAvatarUrls([userId])[userId];
   const positions = usePositions();
   const positionName = (id: number) => {
     const p = positions.data?.find((x) => x.id === id);
@@ -157,6 +163,18 @@ function Summary({ data }: { data: WorkerProfileResponse }) {
 
   return (
     <View testID="worker-summary" className="mt-6 rounded-card border border-border bg-surface p-4">
+      <Pressable
+        testID="avatar-edit"
+        accessibilityRole="button"
+        accessibilityLabel={t(photo ? 'photo.change' : 'photo.add')}
+        onPress={() => router.push('/photo')}
+        className="mb-3 self-center active:opacity-80"
+      >
+        <Avatar testID="home-avatar" uri={photo} name={firstName} size="lg" />
+        <View className="absolute bottom-0 right-0 h-8 w-8 items-center justify-center rounded-full border border-border bg-primary">
+          <Text className="text-sm text-primary-foreground">✎</Text>
+        </View>
+      </Pressable>
       <Text variant="heading">{data.city}</Text>
       <Text variant="caption">{t('worker.home.distance', { km: data.max_distance_km })}</Text>
 

@@ -15,3 +15,4 @@ export declare const spacing: { 1: number; 2: number; 3: number; 4: number; 6: n
 export declare const radius: { control: number; card: number };
 export declare const fontSize: { xs: number; sm: number; base: number; lg: number; xl: number };
 export declare const touchTarget: number;
+export declare const avatarSize: { sm: number; md: number; lg: number };

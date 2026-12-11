@@ -25,6 +25,11 @@ jest.mock('@/features/requests/hooks', () => ({
 type Search = { data: SearchWorker[] | undefined; isPending: boolean; isError: boolean; error?: unknown; isRefetching: boolean; refetch: jest.Mock };
 let mockSearch: Search;
 const mockInvite = jest.fn();
+let mockAvatars: Record<string, string> = {};
+jest.mock('@/features/avatars/hooks', () => ({
+  useAvatarUrls: () => mockAvatars,
+  useRefreshAvatars: () => jest.fn(),
+}));
 const mockDismiss = jest.fn();
 jest.mock('../hooks', () => ({
   useSearchWorkers: () => mockSearch,
@@ -39,6 +44,14 @@ describe('WorkersList', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockSearch = loaded(two);
+    mockAvatars = {};
+  });
+
+  it('shows the photo of a worker who has one, and initials otherwise', async () => {
+    mockAvatars = { w1: 'https://signed/w1' };
+    await render(<WorkersList id={RID} />);
+    expect(screen.getByLabelText('Zdjęcie: Michał')).toBeOnTheScreen();
+    expect(screen.getByTestId('worker-avatar-w2-initial', { includeHiddenElements: true })).toHaveTextContent('O');
   });
 
   it('shows a summary of the request and a card per worker', async () => {

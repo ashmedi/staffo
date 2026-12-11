@@ -22,7 +22,10 @@ const radius = { control: 12, card: 16 };
 
 const fontSize = { xs: 12, sm: 14, base: 16, lg: 20, xl: 28 };
 
+/** Diameters of the profile photo (pt). */
+const avatarSize = { sm: 40, md: 56, lg: 96 };
+
 /** Minimum touch target (pt). */
 const touchTarget = 44;
 
-module.exports = { colors, spacing, radius, fontSize, touchTarget };
+module.exports = { colors, spacing, radius, fontSize, touchTarget, avatarSize };

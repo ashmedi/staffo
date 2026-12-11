@@ -530,5 +530,25 @@
       "openSettings": "Otwórz ustawienia",
       "unavailable": "Powiadomienia są niedostępne w Expo Go, na emulatorze i na iPhonie. Działają w aplikacji deweloperskiej na telefonie z Androidem."
     }
+  },
+  "photo": {
+    "title": "Zdjęcie profilowe",
+    "add": "Dodaj zdjęcie",
+    "change": "Zmień zdjęcie",
+    "fromGallery": "Z galerii",
+    "takePhoto": "Zrób zdjęcie",
+    "remove": "Usuń zdjęcie",
+    "confirmRemove": "Usunąć zdjęcie?",
+    "cancel": "Anuluj",
+    "note": "Twoje zdjęcie będą widzieć pracodawcy.",
+    "uploading": "Wysyłanie…",
+    "label": "Zdjęcie: {{name}}",
+    "openSettings": "Otwórz ustawienia",
+    "errors": {
+      "tooLarge": "Zdjęcie jest za duże. Wybierz inne.",
+      "camera": "Brak dostępu do aparatu.",
+      "upload": "Nie udało się wysłać zdjęcia. Spróbuj ponownie.",
+      "noProfile": "Najpierw uzupełnij profil."
+    }
   }
 }

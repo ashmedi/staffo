@@ -26,3 +26,10 @@ jest.mock('expo-notifications', () => ({
 }));
 // Tests run as a "development build"; the Expo Go case is tested with its own mock.
 jest.mock('expo', () => ({ ...jest.requireActual('expo'), isRunningInExpoGo: () => false }));
+
+// Photos (iteration 9): `expo-image` renders as a plain view, so tests can read its props and fire `error`.
+jest.mock('expo-image', () => {
+  const { createElement } = jest.requireActual('react');
+  const { View } = jest.requireActual('react-native');
+  return { Image: (props: object) => createElement(View, props) };
+});

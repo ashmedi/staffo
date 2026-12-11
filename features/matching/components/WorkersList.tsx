@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, RefreshControl, View } from 'react-native';
 
 import { Button, Screen, Text, Toast } from '@/components/ui';
+import { useAvatarUrls, useRefreshAvatars } from '@/features/avatars/hooks';
 import { usePositionLabel } from '@/features/catalog/usePositionLabel';
 import { formatSchedule } from '@/features/requests/format';
 import { useMyRequest } from '@/features/requests/hooks';
@@ -25,6 +26,8 @@ export function WorkersList({ id }: { id: string | undefined }) {
   const request = useMyRequest(requestId);
   const positionLabel = usePositionLabel();
   const search = useSearchWorkers(requestId);
+  const avatars = useAvatarUrls(search.data?.map((w) => w.worker_id) ?? []);
+  const refreshAvatars = useRefreshAvatars();
   const invite = useInviteWorker(requestId ?? '');
   const dismiss = useDismissWorker(requestId ?? '');
 
@@ -132,7 +135,15 @@ export function WorkersList({ id }: { id: string | undefined }) {
 
   return (
     <Screen
-      refreshControl={<RefreshControl refreshing={search.isRefetching} onRefresh={() => void search.refetch()} />}
+      refreshControl={
+        <RefreshControl
+          refreshing={search.isRefetching}
+          onRefresh={() => {
+            void search.refetch();
+            void refreshAvatars();
+          }}
+        />
+      }
     >
       {header}
       {toast ? (
@@ -169,6 +180,7 @@ export function WorkersList({ id }: { id: string | undefined }) {
             <WorkerCard
               key={worker.worker_id}
               worker={worker}
+              avatarUrl={avatars[worker.worker_id]}
               pending={pending[worker.worker_id] ?? null}
               onInvite={(workerId) => void run(workerId, 'invite', nameOf(workerId))}
               onDismiss={(workerId) => void run(workerId, 'dismiss', nameOf(workerId))}
