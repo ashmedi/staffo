@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Specs synced with the code (2026-12-11)
+- Documentation only, no behaviour change. Specs 00-09 updated where the code differs on purpose: `supabase/` paths and migration names, the backend contract in the overview, the separate "read" buttons on the consents step, superseded "coming soon" and auto-fill text, which iteration 6 functions require a verified company, push setup and module layout, photo processing details.
+- Places where the code does not meet a spec are marked "As built" and stay open: review F-09, F-10, F-46.
+- New reports: `docs/reports/mvp-business-report.md` and `docs/reports/mvp-technical-report.md`.
+
 ### Iteration 9: worker profile photo (implemented 2026-12-10, manual check pending)
 - Worker home: a large avatar (photo or initial) with an edit badge opens the new screen `(app)/photo`: choose from the gallery, take a photo, remove (with confirmation). The picture is cropped square, scaled to at most 512 px and saved as JPEG (quality 0.8, then 0.6; over 1 MB shows a message).
 - Employers see the photo on worker cards and on invitation rows (including accepted ones); without a photo, or when it fails to load, the initial is shown. Pull-to-refresh reloads photos.

@@ -19,8 +19,9 @@ Remote push on Android does not work in Expo Go (per the Expo docs). From this i
 
 ## 3. Backend prerequisites (not part of the app code)
 
-1. Apply `backend/20261209120000_push_notifications.sql`. It adds `profiles.push_enabled`, hardens `push_tokens` (direct client writes revoked), adds the queue table `notifications`, and triggers that queue notifications. Then regenerate `types/database.ts`.
-2. Deploy the Edge Function `backend/functions/push/index.ts` and create the database webhook (section 4, steps 8 to 10).
+1. Apply `supabase/migrations/20261209120001_push_notifications.sql`. It adds `profiles.push_enabled`, hardens `push_tokens` (direct client writes revoked), adds the queue table `notifications`, and triggers that queue notifications. Then regenerate `types/database.ts`.
+2. Apply `supabase/migrations/20261210000000_push_service_role_grants.sql`. Without these grants the Edge Function cannot read tokens and notifications stay `pending` on a hosted project.
+3. Deploy the Edge Function `supabase/functions/push/index.ts` and create the database webhook (section 4, steps 8 to 10).
 
 ### RPC contract
 
@@ -38,7 +39,7 @@ A notification is queued only if the recipient has `push_enabled = true` and at 
 | Company invites a worker | the worker | `invitation_received` |
 | Worker accepts | every member of the company | `invitation_accepted` |
 | Worker declines | every member of the company | `invitation_declined` |
-| Pending invitation withdrawn (by the employer, by auto-fill, by cancel or mark filled) | the worker | `invitation_withdrawn` |
+| Pending invitation withdrawn (by the employer, by cancel or mark filled) | the worker | `invitation_withdrawn` |
 | Request cancelled | workers who had accepted | `request_cancelled` |
 
 Texts are Polish only for now and contain no phone numbers or addresses (the Edge Function renders them). The push `data` payload contains only `kind`, `match_id` and `request_id`.
@@ -50,9 +51,9 @@ Do these before or while implementing; steps 1 to 7 are done by you, not by the 
 1. **Expo account and CLI:** `npm i -g eas-cli`, then `eas login`.
 2. **Link the project:** in the app folder run `eas init`. It writes the `projectId` into `app.json` (`extra.eas.projectId`).
 3. **Install libraries:** `npx expo install expo-notifications expo-device expo-constants expo-dev-client`. Add `"expo-notifications"` to `plugins` in `app.json`.
-4. **Firebase project (free):** open the Firebase console, create a project, add an **Android app** with package name `com.ashmedi.staffo`, download `google-services.json` into the project root and set `"android": { "googleServicesFile": "./google-services.json" }` in `app.json`. Do not commit service account keys.
+4. **Firebase project (free):** open the Firebase console, create a project, add an **Android app** with package name `com.ashmedi.staffo`, download `google-services.json` into the project root. The file is git-ignored; `app.config.js` uses it for local builds. For EAS builds, upload it as a file environment variable named `GOOGLE_SERVICES_JSON` in each environment you build (`eas.json` names one per profile). Do not commit service account keys.
 5. **FCM V1 credentials:** Firebase console, Project settings, Service accounts, **Generate new private key** (a JSON file; keep it out of git). Then run `eas credentials`, choose Android, the `development` profile, Google Service Account, "Manage your Google Service Account Key for Push Notifications (FCM V1)", and upload the JSON.
-6. **Build a development build:** `eas build:configure` (creates `eas.json`), make sure the `development` profile has `"developmentClient": true`, `"distribution": "internal"` and `"android": { "buildType": "apk" }`, then run `eas build --profile development --platform android`. Install the APK on the phone from the link or QR code.
+6. **Build a development build:** `eas build:configure` (creates `eas.json`), make sure the `development` profile has `"developmentClient": true` and `"distribution": "internal"` (the committed `eas.json` sets no `android.buildType`), then run `eas build --profile development --platform android`. Install the APK on the phone from the link or QR code.
 7. **Run the app:** `npx expo start --dev-client`, open the installed Staffo dev app, and connect to the dev server. (The phone must reach your Supabase URL; see the networking notes from iteration 1, or use a hosted project.)
 8. **Use a hosted Supabase project for this iteration** (recommended, the free tier is enough): the database webhook and the Edge Function are simplest there. Apply all migrations to it (`supabase db push` or paste them in the SQL editor in order) and point `.env.local` at it. Running everything locally is possible (`supabase functions serve`, webhook URL `http://host.docker.internal:54321/functions/v1/push`) but I have not verified that path.
 9. **Secrets and deploy:**
@@ -89,7 +90,7 @@ The phone must show "Nowe zaproszenie: Kelner, <date>" and the row must become `
 - On a simulator or emulator without Google services (`Device.isDevice` false) do nothing and do not crash.
 
 ### 5.2 Asking for permission
-- Shown **once, after onboarding is finished**: for a worker after the profile wizard is saved, for an employer after the company is registered. A calm full screen `notifications/prompt`: title, one-sentence benefit, **"Włącz powiadomienia"** and **"Nie teraz"**.
+- Shown **once, after onboarding is finished**: for a worker after the profile wizard is saved, for an employer after the company is registered (also while awaiting verification). It is not shown if the permission is already granted or can no longer be asked. A calm full screen, route `(notifications)/prompt`: title, one-sentence benefit, **"Włącz powiadomienia"** and **"Nie teraz"**.
 - "Włącz" calls the system permission prompt (Android 13+ shows it only after the channel exists). On grant: get the token, call `register_push_token`, and make sure `push_enabled` is true.
 - "Nie teraz": remember the choice per user (use the existing `localStorage` polyfill) and do not ask again automatically. The settings screen stays available.
 - Users who already finished onboarding before this iteration (testers) see the prompt once at the next app start.
@@ -122,13 +123,18 @@ Pure function `notificationTarget(data, role)` returns a route or `null`:
 | `invitation_accepted`, `invitation_declined` | employer | `/requests/<request_id>` |
 | anything else, missing or non-UUID ids, wrong role | any | `null` (open home) |
 
-Handle taps when the app is in the background (`addNotificationResponseReceivedListener`) and when it was closed (`getLastNotificationResponseAsync`, handled once, then cleared). If the user is signed out, ignore the target (normal login flow applies). The route guard from earlier iterations still decides what the user may see.
+Handle taps when the app is in the background (`addNotificationResponseReceivedListener`) and when it was closed (`getLastNotificationResponse`, handled once, then cleared; the `Async` form is deprecated in the installed version). If the user is signed out, ignore the target (normal login flow applies). The route guard from earlier iterations still decides what the user may see.
+
+**As built (2026-12-11):** for a `null` target the running app stays on the current screen instead of opening home. Open gap (review F-46).
 
 ### 5.7 Data layer
 - `features/push/api.ts`: `registerPushToken`, `unregisterPushToken`, `setPushEnabled`, `getPushEnabled`.
 - `features/push/hooks.ts`: `usePushEnabled`, `useSetPushEnabled`.
-- `features/push/registration.ts`: permission, token and channel helpers (isolates `expo-notifications` for tests).
-- `features/push/navigation.ts`: `notificationTarget` and the listeners.
+- `features/push/registration.ts`: permission, token and channel helpers.
+- `features/push/notifications.ts`: loads `expo-notifications` lazily, and not at all in Expo Go.
+- `features/push/navigation.ts`: `notificationTarget` and the query invalidation.
+- `features/push/components/PushController.tsx`: the received and tap listeners.
+- `features/push/setup.ts`, `storage.ts`, `unregister.ts`, `revoke.ts`: start-up setup, the "Not now" flag, token removal at sign-out, and deleting the device registration while signed out.
 
 ## 6. Out of scope
 

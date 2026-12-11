@@ -9,7 +9,7 @@ A user who chose the **employer** role registers their company and first venue a
 
 ## 2. Backend prerequisites (not part of this iteration)
 
-Apply `backend/20261209080000_employer_company.sql` after the earlier migrations (`...060000` role, `...070000` worker profile). It:
+Apply `supabase/migrations/20261209080000_employer_company.sql` after the earlier migrations (`...060000` role, `...070000` worker profile), and later `20261210010000_company_manager_access.sql` (managers can view and edit the company). The first one:
 - adds `locations.city_id` and `locations.created_at`,
 - **removes the client's direct write access** to `companies`, `company_members` and `locations`,
 - **drops the old function `create_company`** (replaced by `register_company`),
@@ -83,7 +83,7 @@ One form instance in the wizard layout; going back keeps the answers. **Nothing 
 
 **Step 1: company** (`company.tsx`)
 - **Company name** (required, 2-100 characters).
-- **NIP** (required). The field accepts digits with spaces or dashes and normalises to 10 digits. Validate length and checksum on the client (same algorithm as the backend).
+- **NIP** (required). The field accepts digits with spaces, dashes or dots and an optional leading "PL", and normalises to 10 digits. Validate length and checksum on the client (same algorithm as the backend).
 - **Industry:** shown as read-only "Gastronomia" / "Gastronomy" (not sent to the backend).
 
 **Step 2: first venue** (`location.tsx`)
@@ -106,7 +106,7 @@ One form instance in the wizard layout; going back keeps the answers. **Nothing 
 - Nothing else is reachable for an unverified employer.
 
 ### 3.4 Edit company (shared form)
-- `components`: one `CompanyForm` used by the setup wizard fields, `(awaiting-verification)/edit.tsx` and `(app)/company/edit.tsx`, prefilled from `get_my_company()` (first venue).
+- `components`: the field groups (`sections.tsx`) are shared by the setup wizard and by one `CompanyForm`, which `(awaiting-verification)/edit.tsx` and `(app)/company/edit.tsx` use, prefilled from `get_my_company()` (first venue).
 - Both edit screens call `update_my_company`.
 - **When verified**, name and NIP are shown but disabled, with the helper text "Aby zmienić nazwę lub NIP, skontaktuj się z nami." / "To change the name or tax ID, contact us.".
 - On success refetch the company and go back.
@@ -115,7 +115,7 @@ One form instance in the wizard layout; going back keeps the answers. **Nothing 
 - Greeting and role label as before.
 - **Company card:** name, NIP, "Zweryfikowana firma" / "Verified company" badge, venue name, address and city.
 - **"Edytuj dane firmy" / "Edit company details"** opens `company/edit`.
-- A short note that searching for workers is coming soon (a placeholder for iterations 5 and 6).
+- ~~A short note that searching for workers is coming soon.~~ Removed in iteration 5, which added "New request" and "My requests" here.
 - "Sign out" stays available.
 
 ### 3.6 Data layer
@@ -174,7 +174,6 @@ New namespace: `employer`. Provide `pl` and `en`; Polish is the reference. Minim
 | `employer.awaiting.support` | Pytania? Napisz: {{email}} | Questions? Write to: {{email}} |
 | `employer.home.verified` | Zweryfikowana firma | Verified company |
 | `employer.home.edit` | Edytuj dane firmy | Edit company details |
-| `employer.home.comingSoon` | Wyszukiwanie pracowników pojawi się wkrótce | Searching for workers is coming soon |
 | `employer.edit.locked` | Aby zmienić nazwę lub NIP, skontaktuj się z nami. | To change the name or tax ID, contact us. |
 
 The agent completes the rest (including validation messages). The user reviews Polish copy.
@@ -229,7 +228,7 @@ The agent completes the rest (including validation messages). The user reviews P
 | After verification | Name and NIP are locked; address, venue name, city and phone stay editable |
 | Limits | One venue, one owner, no manager invitations, no "rejected" state, no push when verified |
 | Writes | Company data is written only through `register_company` and `update_my_company` |
-| Backend for iteration 5 | Blocking unverified employers from creating requests must be enforced in the backend; the current rules still allow it |
+| Backend for iteration 5 | Blocking unverified employers from creating requests must be enforced in the backend (done in iteration 5: `create_request` returns `company_not_verified`) |
 
 ## 10. Definition of done
 

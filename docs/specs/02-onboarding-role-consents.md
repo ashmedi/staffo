@@ -9,7 +9,7 @@ Right after the first sign-in, a new user chooses **one role** (worker or employ
 
 ## 2. Backend prerequisites (not part of this iteration)
 
-Apply the migration `backend/20261209060000_profile_role_and_onboarding.sql` (copy it into the Supabase `migrations` folder and apply it). It:
+Apply the migration `supabase/migrations/20261209060000_profile_role_and_onboarding.sql`. It:
 - adds the enum `app_role` (`worker`, `employer`) and the nullable column `profiles.role`,
 - adds a unique constraint on `consents (user_id, kind, version)`,
 - removes the client's right to write `profiles.role` directly (the client may only write `first_name` and `avatar_path`),
@@ -56,8 +56,8 @@ app/
 
 ### 3.3 Step 2: consents (`consents.tsx`)
 - Three checkboxes, all required:
-  1. "I accept the Terms of Service" (with a link to `legal/terms`)
-  2. "I have read the Privacy Policy" (with a link to `legal/privacy`)
+  1. "I accept the Terms of Service" (followed by a separate text button that opens `legal/terms`)
+  2. "I have read the Privacy Policy" (followed by a separate text button that opens `legal/privacy`)
   3. "I confirm that I am at least 18 years old"
 - "Finish" is disabled until all three are checked and while a request is running (no double submit).
 - Submit calls `supabase.rpc('complete_onboarding', { p_role, p_legal_version: LEGAL_VERSION })`.
@@ -80,7 +80,7 @@ app/
 
 ### 3.7 UI primitives to add (`components/ui/`)
 - `SelectableCard` (selected state, accessibility role `radio`).
-- `Checkbox` with a label that can contain a tappable link (accessibility role `checkbox`).
+- `Checkbox` with a label that can contain a tappable link (accessibility role `checkbox`). The consents screen does not use inline links: it shows separate "read" buttons (changed 2026-12-09, test ids `consent-terms-link`, `consent-privacy-link`).
 - `StepIndicator` ("1 / 2").
 
 ## 4. Out of scope

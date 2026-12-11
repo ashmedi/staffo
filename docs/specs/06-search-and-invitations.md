@@ -11,7 +11,7 @@ Workers cannot respond yet (iteration 7), and showing phone numbers after accept
 
 ## 2. Backend prerequisites (not part of this iteration)
 
-Apply `backend/20261209100000_search_and_invitations.sql` after the earlier migrations. It:
+Apply `supabase/migrations/20261209100000_search_and_invitations.sql` after the earlier migrations. It:
 - **replaces `search_workers`** with a version that returns richer data and excludes more cases,
 - **hardens `invite_worker`**,
 - adds `dismiss_worker`, `withdraw_invitation` and `list_request_invitations`,
@@ -21,7 +21,7 @@ Then regenerate `types/database.ts`. If the functions are missing from the types
 
 ### RPC contract
 
-All functions require a member of the request's **verified** company, and (for search and invite) an **open request that has not started**.
+All functions require a member of the request's company. `search_workers` and `invite_worker` also require that the company is **verified** and the request is **open and has not started**. `dismiss_worker`, `withdraw_invitation` and `list_request_invitations` check membership only.
 
 **`search_workers(p_request)`** returns a JSON array of at most 50 workers, freshest availability confirmation first, then most experience. A worker is returned only if all of this is true:
 - visible, and status is not `unavailable`;
@@ -102,7 +102,8 @@ app/(app)/requests/
   - first name;
   - status badge: `pending` "Oczekuje" (with "Wygasa: <date and time>"), `accepted` "Zaakceptowano", `declined` "Odrzucono", `withdrawn` "Wycofano", `expired` "Wygasło";
   - for a **pending** invitation sent by the company: a **"Wycofaj" / "Withdraw"** button with a confirmation dialog, calling `withdraw_invitation`;
-  - for `accepted`: a caption "Dane kontaktowe pojawią się wkrótce" / "Contact details coming soon" (iteration 7 replaces it).
+  - for `accepted`: the worker's contact (iteration 7 replaced the original "Contact details coming soon" caption).
+  - Each row also shows the worker's photo or initial (iteration 9).
   - Rows with `initiated_by` other than `company` show the same badge and no actions (they appear in a later iteration).
 - Empty state: "Nie wysłano jeszcze zaproszeń".
 - The invitations refetch on pull-to-refresh and when the screen regains focus. No polling.
@@ -117,13 +118,13 @@ app/(app)/requests/
 
 ### 3.5 UI primitives
 Reuse the existing ones. Add:
-- `WorkerCard` (the content and actions above).
+- `WorkerCard` (the content and actions above; it lives in `features/matching/components/`, and shows the photo since iteration 9).
 - `Toast` (or the simplest accessible message component) for the short confirmations.
 - `ExpandableText` (three lines, "Więcej").
 
 ## 4. Out of scope
 
-Swipe gestures, "Save for later" and saved workers, undo for dismissals, filters or sorting controls beyond the request, a match percentage, distance, pagination, worker photos, contact details of workers (iteration 7), worker responses and the worker's inbox (iteration 7), push notifications (iteration 8), the worker applying to a request, editing invitations, messages inside invitations, invitation limits tied to a subscription.
+Swipe gestures, "Save for later" and saved workers, undo for dismissals, filters or sorting controls beyond the request, a match percentage, distance, pagination, worker photos (added later, iteration 9), contact details of workers (iteration 7), worker responses and the worker's inbox (iteration 7), push notifications (iteration 8), the worker applying to a request, editing invitations, messages inside invitations, invitation limits tied to a subscription.
 
 ## 5. Error mapping
 
@@ -171,7 +172,6 @@ New namespace: `matching`. Provide `pl` and `en`; Polish is the reference. Minim
 | `matching.invitations.expires` | Wygasa: {{date}} | Expires: {{date}} |
 | `matching.invitations.withdraw` | Wycofaj | Withdraw |
 | `matching.invitations.confirmWithdraw` | Wycofać zaproszenie? | Withdraw this invitation? |
-| `matching.invitations.contactSoon` | Dane kontaktowe pojawią się wkrótce | Contact details coming soon |
 
 The agent completes the rest (including error messages). The user reviews Polish copy.
 

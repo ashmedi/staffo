@@ -5,11 +5,11 @@ Read first: `AGENTS.md`, `docs/specs/00-overview.md`, and specs `03`, `06`, `07`
 
 ## 1. Goal
 
-A worker can add an **optional profile photo**. Employers see it on the worker cards in search results, on their invitation rows, and in the accepted contact view. Workers without a photo get a placeholder with their initials. The photo can be replaced or removed at any time.
+A worker can add an **optional profile photo**. Employers see it on the worker cards in search results and on their invitation rows, including accepted rows with the contact. Workers without a photo get a placeholder with the first letter of their first name (called "initials" below). The photo can be replaced or removed at any time.
 
 ## 2. Backend prerequisites (not part of this iteration)
 
-Apply `backend/20261210210000_worker_avatars.sql`. It adds:
+Apply `supabase/migrations/20261210210000_worker_avatars.sql`. It adds:
 - `worker_profiles.avatar_path` (written only through RPCs);
 - the **private** Storage bucket `avatars` (JPEG only, at most 1 MB) with policies: a user writes and deletes only inside their own folder `<user id>/`; reading follows the same rule as the worker's other data (the worker, a verified employer for visible workers, or a company that has a match with the worker);
 - RPCs `set_avatar`, `remove_avatar`, `get_worker_avatars`.
@@ -33,9 +33,9 @@ Then regenerate `types/database.ts`. If the functions or the bucket are missing,
 - `photo.tsx` shows the current photo and actions: **"Z galerii" / "Choose from gallery"**, **"Zrób zdjęcie" / "Take a photo"**, and, when a photo exists, **"Usuń zdjęcie" / "Remove photo"** (with a confirmation dialog).
 - A short note above the actions: **"Twoje zdjęcie będą widzieć pracodawcy."** (placeholder wording, see section 9).
 - **Picking:** `expo-image-picker` with images only, `allowsEditing: true` and a 1:1 aspect (square crop). Gallery needs no extra permission on current Android (system photo picker); the camera asks for permission when used. A cancelled picker is not an error. A denied camera permission shows a message with "Otwórz ustawienia" (`Linking.openSettings()`).
-- **Processing:** `expo-image-manipulator`: resize to at most 512 px wide (keep square), save as JPEG with quality 0.8. If the result is over 1 MB, compress once more at quality 0.6; if it is still too large show `photo.errors.tooLarge`.
+- **Processing:** `expo-image-manipulator`: crop to the centre square if the picker did not return a square, resize to at most 512 px (never upscale), save as JPEG with quality 0.8. If the result is over 1 MB, compress once more at quality 0.6; if it is still too large show `photo.errors.tooLarge`.
 - **Upload sequence:**
-  1. upload to `avatars/<user id>/avatar-<timestamp>.jpg` (content type `image/jpeg`, no upsert; read the file as an `ArrayBuffer`, check the Supabase docs for the installed version for the exact React Native upload call);
+  1. upload to `avatars/<user id>/avatar-<timestamp>.jpg` (content type `image/jpeg`, no upsert). The `ArrayBuffer` is decoded from the base64 output of the image manipulator, and anything that is not a JPEG is refused (reading the saved file with `fetch` failed on a real phone);
   2. call `set_avatar(path)`;
   3. delete the previous file returned by `set_avatar` (best effort, errors only logged without the path);
   4. update the caches.
@@ -65,7 +65,7 @@ Then regenerate `types/database.ts`. If the functions or the bucket are missing,
 
 ## 4. Libraries and build
 
-Add with `npx expo install`: `expo-image-picker`, `expo-image-manipulator`, `expo-image`. Add the `expo-image-picker` config plugin to `app.json` with Polish permission texts for camera and photos (check the plugin options in the docs for the installed version). These contain native code, so **a new development build is required** (`eas build --profile development --platform android`). Report the installed versions.
+Add with `npx expo install`: `expo-image-picker`, `expo-image-manipulator`, `expo-image`. Add the `expo-image-picker` config plugin to `app.json` with Polish permission texts for camera and photos, and the microphone permission turned off (check the plugin options in the docs for the installed version). These contain native code, so **a new development build is required** (`eas build --profile development --platform android`). Report the installed versions.
 
 ## 5. Out of scope
 
@@ -107,7 +107,7 @@ New namespace: `photo`. Provide `pl` and `en`; Polish is the reference.
 | `photo.errors.upload` | Nie udało się wysłać zdjęcia. Spróbuj ponownie. | Could not upload the photo. Try again. |
 | `photo.errors.noProfile` | Najpierw uzupełnij profil. | Complete your profile first. |
 
-The agent completes the rest. The user reviews Polish copy.
+The agent completes the rest (added: `photo.change`, `photo.cancel`, `photo.openSettings`). The user reviews Polish copy.
 
 ## 8. Acceptance criteria
 

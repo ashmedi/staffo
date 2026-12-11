@@ -25,7 +25,7 @@ If a prerequisite is missing, stop and tell the user.
 3. `lib/env.ts`: reads and validates the two env variables, throws a clear error if missing.
 4. `lib/supabase.ts`: Supabase client with persisted session, `autoRefreshToken`, `detectSessionInUrl: false`, and an `AppState` listener that starts and stops auto-refresh.
 5. `lib/queryClient.ts` and a `QueryClientProvider` in the root layout.
-6. `theme/tokens.ts` with the placeholder tokens from `AGENTS.md`, wired into the Tailwind config.
+6. `theme/tokens.js` (types in `theme/tokens.d.ts`; CommonJS so the Tailwind config can load it) with the tokens from `AGENTS.md`, wired into the Tailwind config.
 7. `i18n/` with Polish and English files. Language: follow the device language when it is Polish or English, otherwise fall back to Polish. No in-app language switch. Missing keys must be visible in development (log a warning).
 8. Remove the demo content of the Expo tabs template (`EditScreenInfo`, demo tabs, modal, `Themed` helpers) and replace it with the structure below. Keep light mode only (`userInterfaceStyle: "light"`).
 9. Generate `types/database.ts` from the schema and use it as `createClient<Database>`. If the user cannot run the generator, ask them to.
@@ -37,7 +37,7 @@ If a prerequisite is missing, stop and tell the user.
 - `Text`: variants `title`, `heading`, `body`, `caption`, `error`.
 - `Button`: variants `primary`, `secondary`, `ghost`; loading and disabled states.
 - `TextField`: label, helper and error text, optional show/hide toggle for passwords, `testID` support.
-- `Logo` placeholder component (text only until the brand is confirmed).
+- `Logo` component showing `assets/images/logo.png` (replaced the text placeholder on 2026-12-09).
 
 ### 3.3 Screens and navigation
 
@@ -87,7 +87,7 @@ Email confirmation, password reset, social or phone login, role selection, any p
 | Situation | Supabase signal | Message key |
 |---|---|---|
 | Wrong email or password | `invalid_credentials` | `auth.errors.invalidCredentials` |
-| Email already registered | `user_already_exists` | `auth.errors.emailTaken` |
+| Email already registered | `user_already_exists` or `email_exists` | `auth.errors.emailTaken` |
 | Password too weak | `weak_password` | `auth.errors.weakPassword` |
 | Too many requests | `over_request_rate_limit` / status 429 | `auth.errors.rateLimited` |
 | No connection | fetch or network failure | `common.errors.network` |

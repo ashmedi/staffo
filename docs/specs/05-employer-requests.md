@@ -9,7 +9,7 @@ A **verified employer** describes a concrete need as a request ("a waiter on Sat
 
 ## 2. Backend prerequisites (not part of this iteration)
 
-Apply `backend/20261209090000_requests.sql` after the earlier migrations. It:
+Apply `supabase/migrations/20261209090000_requests.sql` after the earlier migrations. It:
 - **removes the client's direct write access** to `requests` (this also closes the gap where an unverified employer could insert requests),
 - limits `headcount` to at most 20,
 - adds five RPC functions: `create_request`, `cancel_request`, `mark_request_filled`, `list_my_requests`, `get_my_request`.
@@ -61,7 +61,7 @@ app/(app)/
   index.tsx              employer home: company card + "My requests" (extended)
   requests/
     new.tsx              create form; optional param ?from=<request id>
-    [id].tsx             request details
+    [id].tsx             request details (moved to [id]/index.tsx in iteration 6)
 ```
 
 ### 3.2 Employer home (`(app)/index.tsx`, employer only)
@@ -119,7 +119,7 @@ A single scrolling form with the sections below and a sticky "Utwórz zapytanie"
   - **"Anuluj zapytanie" / "Cancel request"** (confirmation dialog, destructive style) calls `cancel_request`.
   - After either action refetch and show the new status; stay on the screen.
 - **Always:** **"Utwórz podobne" / "Create similar"** opens the form prefilled (see 3.3).
-- **"Znajdź pracowników" / "Find workers"**: a **disabled** button with the caption "Wkrótce" / "Coming soon". Iteration 6 enables it.
+- **"Znajdź pracowników" / "Find workers"**: enabled for an open request, disabled otherwise (iteration 6 replaced the original disabled "Coming soon" button).
 - If the server answers `not_open` (the status changed in the meantime), refetch and show the current status with a short message.
 
 ### 3.5 Data layer
@@ -138,7 +138,7 @@ Reuse the existing ones. Add:
 
 ## 4. Out of scope
 
-Editing a request, an urgent flag and the "I need someone right now" feature, searching workers and invitations (iteration 6), automatic marking as filled when enough workers accept (iteration 7), more than one venue, choosing a venue, monthly pay, an end date for permanent work, a scheduled job that expires requests (expiry is calculated when read), limits on the number of active requests, pagination, bottom tabs, push notifications.
+Editing a request, an urgent flag and the "I need someone right now" feature, searching workers and invitations (iteration 6), automatic marking as filled when enough workers accept (dropped for good in iteration 7), more than one venue, choosing a venue, monthly pay, an end date for permanent work, a scheduled job that expires requests (expiry is calculated when read), limits on the number of active requests, pagination, bottom tabs, push notifications.
 
 ## 5. Error mapping
 
@@ -193,7 +193,6 @@ New namespace: `requests`. Provide `pl` and `en`; Polish is the reference. Minim
 | `requests.details.cancel` | Anuluj zapytanie | Cancel request |
 | `requests.details.similar` | Utwórz podobne | Create similar |
 | `requests.details.find` | Znajdź pracowników | Find workers |
-| `requests.details.soon` | Wkrótce | Coming soon |
 | `requests.details.confirmCancel` | Anulować to zapytanie? | Cancel this request? |
 | `requests.details.confirmFilled` | Oznaczyć zapytanie jako obsadzone? | Mark this request as filled? |
 
@@ -209,7 +208,7 @@ The agent completes the rest (including validation messages and the experience l
 6. "Mark as filled" and "Cancel request" ask for confirmation, change the status, and move the request to the archive. Neither action is offered for a request that is not open.
 7. An open request whose start time has passed is shown as "Wygasłe" in the archive, and the actions are not offered.
 8. "Create similar" prefills position, cooperation type, rate, headcount and experience, and leaves dates empty.
-9. The "Find workers" button is visible but disabled.
+9. The "Find workers" button is visible but disabled. (Superseded by iteration 6, criterion 1.)
 10. The client never writes the `requests` table directly; all writes use the RPC functions. Verify in code.
 11. All text is available in Polish and English; the form works on a small phone with the keyboard open.
 12. `npx tsc --noEmit`, `npx expo lint`, `npx jest` and the Maestro flow pass.
@@ -246,7 +245,7 @@ The agent completes the rest (including validation messages and the experience l
 | Pay | Hourly PLN for all types |
 | Limits | Start in the future and at most 90 days ahead; end after start; headcount 1-20; no maximum duration; no limit on active requests |
 | Editing | Not supported; cancel and use "Create similar" |
-| Closing | Employer can mark as filled or cancel; expiry is calculated when read; automatic "filled" comes in iteration 7 |
+| Closing | Employer can mark as filled or cancel; expiry is calculated when read; there is no automatic "filled" (decided in iteration 7) |
 | Urgent flag | Not in the form |
 | Venue | The company's first (only) venue, chosen automatically |
 | Writes | Requests are written only through the RPC functions |

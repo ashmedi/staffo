@@ -12,8 +12,8 @@ Employers are not affected in this iteration: after onboarding they keep the pla
 ## 2. Backend prerequisites (not part of this iteration)
 
 Apply, in this order, after the earlier migrations:
-1. `backend/20261209060000_profile_role_and_onboarding.sql` (iteration 2).
-2. `backend/20261209070000_worker_profile.sql`. It:
+1. `supabase/migrations/20261209060000_profile_role_and_onboarding.sql` (iteration 2).
+2. `supabase/migrations/20261209070000_worker_profile.sql`. It:
    - adds the table `cities` (seeded with **Kraków**) and `worker_profiles.city_id`,
    - **removes the client's direct write access** to `worker_profiles`, `worker_positions`, `worker_weekly_availability` and `private_contacts`. The only exception is the column `worker_profiles.is_visible`, which the client may update,
    - adds three RPC functions: `save_worker_profile`, `confirm_availability`, `get_my_worker_profile`.
@@ -129,6 +129,7 @@ One React Hook Form instance lives in the wizard layout, so going back keeps all
 
 ### 3.4 Worker home (`(app)/index.tsx`, worker only)
 - Keeps the greeting and the role label from earlier iterations.
+- Later iterations added to this screen: the settings button in the header (08), the invitations section above the summary card (07) and the profile photo with an edit badge at the top of the card (09).
 - **Profile summary card:** city, positions with experience labels, availability status (with a colour dot: green `now`, blue `from_date`, amber `side_jobs`, grey `unavailable`) and its details (date or weekdays), minimum rate or "not specified", maximum distance, short description if present. The phone number is not shown on the card.
 - **Visibility switch** "Widoczny dla firm" / "Visible to employers". It updates `worker_profiles.is_visible` for the current user directly (the only direct write allowed) with an optimistic update that rolls back on error. Helper text explains that hiding keeps all data.
 - **"Potwierdź dostępność" / "Confirm availability" button** calls `confirm_availability`. Under it: "Ostatnio potwierdzono: <date>" / "Last confirmed: <date>" (localised date and time). Hide the button when the status is `unavailable`.
@@ -175,6 +176,8 @@ Profile photo, languages, driving licence, other qualifications, GPS location or
 | anything else | `common.errors.unknown` | form error banner |
 
 When a server error maps to a field, the app shows the user the step or field that contains it.
+
+**As built (2026-12-11):** `not_a_worker` is shown as a banner on the form, not as an error view. Open gap (review F-09).
 
 ## 6. i18n
 

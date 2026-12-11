@@ -11,10 +11,10 @@ Workers are not notified yet (push is iteration 8): they see invitations when th
 
 ## 2. Backend prerequisites (not part of this iteration)
 
-Apply `backend/20261209110000_invitation_responses.sql` and then `backend/20261209120000_respond_match_no_autofill.sql` (2026-12-09 change: accepting does not fill the request) after the earlier migrations. Together they:
-- replaces `respond_match` with a checked version (locks the request, checks expiry, that the request is open, the company is verified and there is no overlapping accepted shift; it never fills the request),
-- adds `list_my_invitations`, `get_my_invitation`, `list_request_contacts`,
-- **replaces `get_match_contacts`** (the return type changed: now a JSON array).
+Apply `supabase/migrations/20261209110000_invitation_responses.sql` and then `20261209120000_respond_match_no_autofill.sql` (2026-12-09 change: accepting does not fill the request) after the earlier migrations. Together they:
+- replace `respond_match` with a checked version (locks the request, checks expiry, that the request is open, the company is verified and there is no overlapping accepted shift; it never fills the request),
+- add `list_my_invitations`, `get_my_invitation`, `list_request_contacts`,
+- **replace `get_match_contacts`** (the return type changed: now a JSON array).
 
 Then regenerate `types/database.ts`. If the functions are missing, stop and tell the user.
 
@@ -75,7 +75,7 @@ Worker-only protection works as for the employer routes in iteration 5 (an emplo
   - Buttons are disabled while a request runs. Both answers are final.
 - After accepting: the screen switches to the accepted view (below) and a short success message appears.
 - After declining: go back to the home list; the item moves to History.
-- **Accepted view**: status "Zaakceptowano", a contact card with the employer's contact name and phone from `get_match_contacts` (one card per member), buttons **"Zadzwoń" / "Call"** (`Linking.openURL('tel:<number>')`) and **"Kopiuj" / "Copy"** (clipboard, then a short confirmation). Shift details stay visible.
+- **Accepted view**: status "Zaakceptowano", a contact card with the employer's contact name and phone from `get_match_contacts` (one card per member), buttons **"Zadzwoń" / "Call"** (`Linking.openURL('tel:<number>')`) and **"Kopiuj" / "Copy"** (clipboard, then a short confirmation); iteration 7.1 added WhatsApp and SMS. Shift details stay visible.
 - **Other final statuses**: a status banner and no actions. `cancelled`: "Pracodawca anulował zapytanie", no contact. `expired`, `withdrawn`, `declined`: matching banners.
 - A shift that has already ended still shows the contact while the status is `accepted`.
 - States: loading, error with "Try again", not found (`null` result): message and a back button.
@@ -118,6 +118,8 @@ Workers applying to requests or browsing them (`apply_to_request`), cancelling a
 | `not_authenticated` or status 401 | sign the user out | login screen |
 | network failure | `common.errors.network` | message, keep the screen |
 | anything else | `common.errors.unknown` | message |
+
+**As built (2026-12-11):** on `contact_unavailable` the invitation is refetched and the contact card is hidden, but the `invitations.errors.contactUnavailable` message is never displayed. Open gap (review F-10).
 
 ## 6. i18n
 
@@ -177,7 +179,7 @@ The agent completes the rest (including error messages). The user reviews Polish
 - Employer details: accepted row shows name and phone; "Zaakceptowało: n z N".
 - Error mapping: each row of section 5.
 
-**End-to-end (Maestro):** `.maestro/worker-respond.yaml`: sign in as a worker with a pending invitation (seed with the employer flow from iteration 6), open the invitation, accept, see the employer's phone. `.maestro/employer-sees-contact.yaml`: sign in as the employer, open the request, see the worker's phone. `testID`s: `invitations-segment-pending`, `invitations-segment-history`, `invitation-row-<match id>`, `invitation-accept`, `invitation-confirm`, `invitation-decline`, `contact-phone-<index>`, `contact-call`, `contact-copy`.
+**End-to-end (Maestro):** `.maestro/worker-respond.yaml`: sign in as a worker with a pending invitation (seed with the employer flow from iteration 6), open the invitation, accept, see the employer's phone. `.maestro/employer-sees-contact.yaml`: sign in as the employer, open the request, see the worker's phone. `testID`s: `invitations-segment-pending`, `invitations-segment-history`, `invitation-row-<match id>`, `invitation-accept`, `invitation-decline`, `contact-phone-<id>`, `contact-call-<id>`, `contact-copy-<id>` (`<id>` is the index in the worker view and the match id in the employer view). The confirmation is a native dialog, so it has no test id; the Maestro flow taps it by its text.
 
 **Manual checklist (Expo Go):**
 - [ ] Prepare: a verified employer with an open request (headcount 2) and three invited workers (iteration 6).
