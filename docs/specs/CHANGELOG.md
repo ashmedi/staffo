@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### App icons (2026-12-12, check on a phone pending)
+- The Expo placeholder app icon, Android adaptive and themed icons, splash image and web favicon are replaced by the two-people mark cut out of `assets/images/logo.png`.
+- New `assets/images/notification-icon.png`, set in the `expo-notifications` plugin.
+- A new native build is required.
+
 ### Specs synced with the code (2026-12-11)
 - Documentation only, no behaviour change. Specs 00-09 updated where the code differs on purpose: `supabase/` paths and migration names, the backend contract in the overview, the separate "read" buttons on the consents step, superseded "coming soon" and auto-fill text, which iteration 6 functions require a verified company, push setup and module layout, photo processing details.
 - Places where the code does not meet a spec are marked "As built" and stay open: review F-09, F-10, F-46.
