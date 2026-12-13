@@ -14,9 +14,9 @@ export function SettingsButton() {
       accessibilityRole="button"
       accessibilityLabel={t('notifications.settings.title')}
       onPress={() => router.push('/settings')}
-      className="h-11 w-11 items-center justify-center"
+      className="min-h-touch min-w-touch items-center justify-center rounded-full border border-border bg-surface active:opacity-80"
     >
-      <Text className="text-2xl">⚙</Text>
+      <Text className="text-xl text-text">⚙</Text>
     </Pressable>
   );
 }

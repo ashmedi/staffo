@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Bigger settings button (2026-12-13, review F-42)
+- The gear on both home screens was tiny: its size classes do not exist in the theme. It is now a 44 pt round button with a 28 pt glyph. The status-screen circle from the same finding is unchanged.
+
 ### App icons (2026-12-12, check on a phone pending)
 - The Expo placeholder app icon, Android adaptive and themed icons, splash image and web favicon are replaced by the two-people mark cut out of `assets/images/logo.png`.
 - New `assets/images/notification-icon.png`, set in the `expo-notifications` plugin.
