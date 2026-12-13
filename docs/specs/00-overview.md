@@ -35,9 +35,9 @@ The backend is a Supabase project (Postgres, Auth, RLS). The app talks to it onl
 
 **Auth:** email + password (MVP). New users get a row in `profiles` through a database trigger from `raw_user_meta_data.first_name`.
 
-**Direct table access (subject to RLS), the only cases:** read `profiles` (own row), `cities`, `positions`, `industries`; update the single column `worker_profiles.is_visible`. Everything else goes through RPC functions.
+**Direct table access (subject to RLS), the only cases:** read `profiles` (own row), `consents` (own rows), `cities`, `positions`, `industries`; update the single column `worker_profiles.is_visible`. Everything else goes through RPC functions.
 
-**RPC functions the app calls (28):**
+**RPC functions the app calls (36):**
 
 | Area | Functions |
 |---|---|
@@ -49,8 +49,10 @@ The backend is a Supabase project (Postgres, Auth, RLS). The app talks to it onl
 | Worker invitations | `list_my_invitations`, `get_my_invitation`, `respond_match`, `get_match_contacts` |
 | Push | `register_push_token`, `unregister_push_token`, `set_push_enabled` |
 | Photo | `set_avatar`, `remove_avatar`, `get_worker_avatars` |
+| Legal | `accept_legal` |
+| Report and block | `block_worker`, `unblock_worker`, `block_company`, `unblock_company`, `list_my_blocks`, `report_worker`, `report_company` |
 
-**Storage:** private bucket `avatars`, read through signed URLs. **Edge Function:** `push`, called by a database webhook.
+**Storage:** private bucket `avatars`, read through signed URLs. **Edge Functions:** `push`, called by a database webhook, and `delete-account`, called by the app.
 
 `apply_to_request` still exists in the database but the app does not call it (left callable by decision, review Q-03).
 
@@ -78,10 +80,11 @@ Backend items that iterations depend on are listed in each spec under **Backend 
 | 7.1 | Contact channels: WhatsApp and SMS next to Call and Copy | `07.1-contact-channels.md` | none | implemented, manual check pending |
 | 8 | Push notifications (needs a development build) | `08-push-notifications.md` | migrations `20261209120001`, `20261210000000`, Edge Function `push` and webhook | implemented, manual check pending |
 | 9 | Worker profile photo (needs a new development build) | `09-worker-photo.md` | migration `20261210210000` | implemented, manual check pending |
+| 10 | Account and trust: email codes, legal gate, account deletion, report and block, help | `10-account-and-trust.md` | migration `20261212140000`, functions `delete-account` and `push`, SMTP | implemented, manual check pending |
 
 Order and content may change. Iterations 2-9 were implemented with automated tests only; their manual checklists are still open.
 
-Not scheduled yet (need a decision): worker browsing requests and applying (`apply_to_request`), ratings, saved workers, chat, subscriptions and payments, email confirmation, password reset, social or phone login, account deletion.
+Not scheduled yet (need a decision): worker browsing requests and applying (`apply_to_request`), ratings, saved workers, chat, subscriptions and payments, social or phone login.
 
 ## 6. Out of scope for the MVP
 

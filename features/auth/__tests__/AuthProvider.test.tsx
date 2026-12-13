@@ -8,9 +8,15 @@ import { AuthProvider, useAuthContext } from '../AuthProvider';
 const session = (userId: string) => ({ user: { id: userId } }) as Session;
 
 const mockGetSession = jest.fn();
+const mockSignOut = jest.fn();
+let mockRecoveryFlag = false;
+jest.mock('../recovery', () => ({
+  recoveryFlag: { isSet: () => mockRecoveryFlag, set: (on: boolean) => (mockRecoveryFlag = on) },
+}));
 let mockEmit: (event: AuthChangeEvent, session: Session | null) => void;
 jest.mock('../api', () => ({
   getSession: () => mockGetSession(),
+  signOut: () => mockSignOut(),
   onAuthStateChange: (callback: typeof mockEmit) => {
     mockEmit = callback;
     return { data: { subscription: { unsubscribe: jest.fn() } } };
@@ -63,5 +69,21 @@ describe('AuthProvider: cached data belongs to one account', () => {
     const { cached, emit } = await setup(null);
     await emit('SIGNED_IN', session('user-a'));
     expect(cached()).toEqual({ phone: 'private' });
+  });
+});
+
+describe('AuthProvider: a password reset the app was closed in', () => {
+  afterEach(() => (mockRecoveryFlag = false));
+
+  it('stays locked out and ends the session', async () => {
+    mockRecoveryFlag = true;
+    let finish: () => void = () => {};
+    mockSignOut.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)));
+    const { result } = await setup('user-a');
+    expect(result.current.isRecovering).toBe(true);
+    expect(mockSignOut).toHaveBeenCalledTimes(1);
+    await act(async () => finish());
+    expect(result.current.isRecovering).toBe(false);
+    expect(mockRecoveryFlag).toBe(false);
   });
 });

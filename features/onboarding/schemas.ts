@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { legalDocs } from './legal';
+import { legalDocs } from '@/lib/legal';
 
 export const roleSchema = z.enum(['worker', 'employer']);
 export type Role = z.infer<typeof roleSchema>;

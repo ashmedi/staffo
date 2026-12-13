@@ -66,14 +66,15 @@ describe('RegisterForm', () => {
     });
   });
 
-  it('shows the confirm-email message when no session is returned', async () => {
+  it('asks for the confirmation code when no session is returned', async () => {
     signUp.mockResolvedValue({ user: { id: 'u1' }, session: null } as never);
-    await render(<RegisterForm />, { wrapper: Wrapper });
-    await fill({ name: 'Ania', email: 'ania@example.com', password: 'password1', repeat: 'password1' });
+    const onConfirmationRequired = jest.fn();
+    await render(<RegisterForm onConfirmationRequired={onConfirmationRequired} />, { wrapper: Wrapper });
+    await fill({ name: 'Ania', email: ' Ania@Example.com ', password: 'password1', repeat: 'password1' });
     await fireEvent.press(screen.getByTestId('register-submit'));
 
-    await waitFor(() => expect(screen.getByTestId('register-confirm-email')).toBeOnTheScreen());
-    expect(screen.getByText('Sprawdź skrzynkę')).toBeOnTheScreen();
+    // The address only, never the password.
+    await waitFor(() => expect(onConfirmationRequired.mock.calls).toEqual([['ania@example.com']]));
   });
 
   it('shows a translated, mapped API error', async () => {

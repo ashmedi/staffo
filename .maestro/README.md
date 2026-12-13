@@ -13,6 +13,8 @@ Flows in this folder drive the real app against a real Supabase backend.
 
 | Flow | What it checks |
 |---|---|
+| `auth-code-screens.yaml` | the confirmation-code and forgot-password screens render (needs email confirmation **on**, unlike the other flows) |
+| `block-report.yaml` | as a verified employer with a matching worker: report them, block them, the card disappears |
 | `auth-register-login.yaml` | register a unique user, finish onboarding and the worker setup, see home, sign out, sign in, see home |
 | `onboarding.yaml` | register a unique user, choose the employer role, accept the consents, land in the company setup |
 | `employer-setup.yaml` | register, choose employer, accept consents, complete the three company steps, see the awaiting screen, edit the company there (verification is a manual step, see spec 04) |

@@ -8,7 +8,7 @@ import { requestKey, requestsKey } from '@/features/requests/hooks';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const WORKER_KINDS = ['invitation_received', 'invitation_withdrawn', 'request_cancelled'];
-const EMPLOYER_KINDS = ['invitation_accepted', 'invitation_declined'];
+const EMPLOYER_KINDS = ['invitation_accepted', 'invitation_declined', 'shift_cancelled'];
 
 const uuid = (value: unknown): string | null => (typeof value === 'string' && UUID.test(value) ? value : null);
 

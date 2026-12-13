@@ -1,12 +1,14 @@
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Logo, Screen, Text } from '@/components/ui';
+import { Button, Logo, Screen, Text } from '@/components/ui';
 import { LoginForm } from '@/features/auth/components/LoginForm';
+import { LegalLinks } from '@/features/legal/components/LegalLinks';
 
 export default function LoginScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
 
   return (
     <Screen centered>
@@ -20,9 +22,19 @@ export default function LoginScreen() {
         </Text>
       </View>
 
-      <LoginForm />
+      <LoginForm
+        onUnconfirmed={(email) => router.replace({ pathname: '/verify-email', params: { email } })}
+      />
 
-      <View className="mt-6 flex-row flex-wrap items-center justify-center">
+      <Button
+        testID="go-to-forgot"
+        variant="ghost"
+        title={t('account.forgot.link')}
+        onPress={() => router.push('/forgot-password')}
+        className="mt-2"
+      />
+
+      <View className="mt-4 flex-row flex-wrap items-center justify-center">
         <Text variant="caption">{t('auth.login.noAccount')} </Text>
         <Link href="/register" replace asChild>
           <Text
@@ -34,6 +46,7 @@ export default function LoginScreen() {
           </Text>
         </Link>
       </View>
+      <LegalLinks testIdPrefix="login-legal" />
     </Screen>
   );
 }

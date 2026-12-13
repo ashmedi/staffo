@@ -3,18 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Button, Screen, Text } from '@/components/ui';
+import { LegalDocument } from '@/features/legal/components/LegalDocument';
 import { legalParamsSchema } from '@/features/onboarding/schemas';
 
-type Item = { heading: string; body: string };
-
+/** Public: opened from login, registration, onboarding, the re-acceptance gate and settings. */
 export default function LegalScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const parsed = legalParamsSchema.safeParse(useLocalSearchParams());
-  if (!parsed.success) return <Redirect href="/role" />;
-
-  const { doc } = parsed.data;
-  const items = t(`legal.${doc}.items`, { returnObjects: true }) as Item[];
+  if (!parsed.success) return <Redirect href="/" />;
 
   return (
     <Screen>
@@ -23,16 +20,14 @@ export default function LegalScreen() {
           {t('legal.draftBadge')}
         </Text>
       </View>
-      <Text variant="title" className="mb-4">
-        {t(`legal.${doc}.title`)}
-      </Text>
-      {items.map((item) => (
-        <View key={item.heading} className="mb-4">
-          <Text variant="heading">{item.heading}</Text>
-          <Text className="mt-1">{item.body}</Text>
-        </View>
-      ))}
-      <Button testID="legal-back" variant="secondary" title={t('common.back')} onPress={() => router.back()} />
+      <LegalDocument doc={parsed.data.doc} />
+      <Button
+        testID="legal-back"
+        variant="secondary"
+        title={t('common.back')}
+        onPress={() => router.back()}
+        className="mt-6"
+      />
     </Screen>
   );
 }

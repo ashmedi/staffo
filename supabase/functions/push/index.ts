@@ -21,6 +21,7 @@ function render(kind: string, d: Row['data']): { title: string; body: string } {
     case 'invitation_accepted': return { title: 'Zaproszenie zaakceptowane', body: `${d.worker_first_name ?? 'Pracownik'} zaakceptował(a) zaproszenie: ${what}` };
     case 'invitation_declined': return { title: 'Zaproszenie odrzucone', body: `${d.worker_first_name ?? 'Pracownik'} odrzucił(a) zaproszenie: ${what}` };
     case 'invitation_withdrawn': return { title: 'Zaproszenie nieaktualne', body: what };
+	case 'shift_cancelled': return { title: 'Pracownik nie przyjdzie', body: what };
     case 'request_cancelled': return { title: 'Zapytanie anulowane', body: what };
     default: return { title: 'Staffo', body: '' };
   }

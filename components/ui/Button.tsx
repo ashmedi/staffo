@@ -4,18 +4,20 @@ import { colors } from '@/theme/tokens';
 
 import { Text } from './Text';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 const containerClass: Record<ButtonVariant, string> = {
   primary: 'bg-primary',
   secondary: 'bg-surface border border-border',
   ghost: 'bg-transparent',
+  danger: 'bg-danger',
 };
 
 const labelClass: Record<ButtonVariant, string> = {
   primary: 'text-primary-foreground',
   secondary: 'text-text',
   ghost: 'text-text',
+  danger: 'text-background',
 };
 
 export type ButtonProps = Omit<PressableProps, 'children'> & {
@@ -52,7 +54,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator
           testID={rest.testID ? `${rest.testID}-loading` : undefined}
-          color={colors['primary-foreground']}
+          color={variant === 'danger' ? colors.background : colors['primary-foreground']}
         />
       ) : (
         <Text className={`font-semibold ${labelClass[variant]}`}>{title}</Text>

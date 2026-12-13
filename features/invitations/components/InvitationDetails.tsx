@@ -7,6 +7,7 @@ import { Badge, Button, Screen, Text, Toast } from '@/components/ui';
 import { usePositionLabel } from '@/features/catalog/usePositionLabel';
 import { formatDateTime } from '@/features/matching/format';
 import { formatSchedule } from '@/features/requests/format';
+import { SafetyMenu } from '@/features/safety/components/SafetyMenu';
 import { colors } from '@/theme/tokens';
 
 import { mapInvitationError, type InvitationErrorKey } from '../errors';
@@ -129,7 +130,14 @@ function Details({
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
       <View className="mb-4 flex-row items-center justify-between">
         <Button testID="invitation-back" variant="ghost" title={t('common.back')} onPress={goHome} />
-        <Badge testID="invitation-status" tone={view.tone} label={t(`invitations.status.${status}`)} />
+        <View className="flex-row items-center">
+          <Badge testID="invitation-status" tone={view.tone} label={t(`invitations.status.${status}`)} />
+          <SafetyMenu
+            testID="invitation-menu"
+            target={{ type: 'company', matchId: invitation.match_id, name: invitation.company.name }}
+            onBlocked={goHome}
+          />
+        </View>
       </View>
       <Text variant="title" className="mb-1" testID="invitation-company">
         {invitation.company.name}

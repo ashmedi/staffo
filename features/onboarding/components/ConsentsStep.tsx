@@ -7,7 +7,7 @@ import { Button, Checkbox, Screen, StepIndicator, Text } from '@/components/ui';
 
 import { mapOnboardingError, onboardingErrorKey } from '../errors';
 import { useCompleteOnboarding } from '../hooks';
-import type { LegalDoc } from '../legal';
+import type { LegalDoc } from '@/lib/legal';
 import type { Role } from '../schemas';
 import { SignOutButton } from './SignOutButton';
 

@@ -24,9 +24,7 @@
       "subtitle": "To zajmie tylko chwilę.",
       "submit": "Zarejestruj się",
       "haveAccount": "Masz już konto?",
-      "goToLogin": "Zaloguj się",
-      "confirmEmailTitle": "Sprawdź skrzynkę",
-      "confirmEmailBody": "Wysłaliśmy Ci e-mail z linkiem. Potwierdź adres, a potem się zaloguj."
+      "goToLogin": "Zaloguj się"
     },
     "fields": {
       "firstName": "Imię",
@@ -97,63 +95,12 @@
   },
   "legal": {
     "draftBadge": "Wersja robocza",
-    "terms": {
-      "title": "Regulamin (wersja robocza)",
-      "items": [
-        {
-          "heading": "Czym jest Staffo",
-          "body": "Staffo to aplikacja, która pomaga firmom i osobom szukającym pracy znaleźć się nawzajem, gdy potrzebna jest szybka zmiana lub zastępstwo. Staffo umożliwia kontakt. Nie jest stroną umowy o pracę ani umowy cywilnoprawnej zawieranej między użytkownikami."
-        },
-        {
-          "heading": "Konto",
-          "body": "Konto może założyć osoba pełnoletnia. Podajesz prawdziwe dane i dbasz o bezpieczeństwo hasła."
-        },
-        {
-          "heading": "Dopasowanie",
-          "body": "Wzajemne zainteresowanie (dopasowanie) oznacza zgodę na kontakt. Nie oznacza zatrudnienia. Warunki współpracy, w tym wynagrodzenie, ustalają między sobą użytkownicy."
-        },
-        {
-          "heading": "Zasady korzystania",
-          "body": "Nie podawaj nieprawdziwych informacji, nie nękaj innych użytkowników i nie wykorzystuj aplikacji do celów niezgodnych z prawem."
-        },
-        {
-          "heading": "Dostępność usługi",
-          "body": "Dokładamy starań, aby aplikacja działała poprawnie, ale nie gwarantujemy, że zawsze znajdziesz pracownika lub pracę."
-        },
-        {
-          "heading": "Zmiany i kontakt",
-          "body": "Regulamin może się zmieniać. O istotnych zmianach poinformujemy w aplikacji. Kontakt: [adres e-mail do uzupełnienia]."
-        }
-      ]
-    },
-    "privacy": {
-      "title": "Polityka prywatności (wersja robocza)",
-      "items": [
-        {
-          "heading": "Administrator danych",
-          "body": "[Nazwa i adres administratora do uzupełnienia]."
-        },
-        {
-          "heading": "Jakie dane zbieramy",
-          "body": "Adres e-mail, imię, wybraną rolę (pracownik lub pracodawca) oraz, w kolejnych krokach, dane potrzebne do działania aplikacji, takie jak lokalizacja, stanowiska, dostępność i numer telefonu."
-        },
-        {
-          "heading": "Po co ich używamy",
-          "body": "Aby prowadzić konto, dopasowywać pracowników i firmy oraz wysyłać powiadomienia związane z aplikacją."
-        },
-        {
-          "heading": "Komu je pokazujemy",
-          "body": "Numer telefonu jest widoczny dla drugiej strony dopiero po zaakceptowaniu dopasowania. Profil pracownika widzą wyłącznie zweryfikowane firmy, gdy pracownik jest widoczny i dostępny."
-        },
-        {
-          "heading": "Jak długo",
-          "body": "Dane przechowujemy, dopóki masz konto. [Szczegóły okresów przechowywania do uzupełnienia]."
-        },
-        {
-          "heading": "Twoje prawa",
-          "body": "Możesz żądać dostępu do danych, ich poprawienia, usunięcia lub ograniczenia przetwarzania. [Podstawy prawne i dane kontaktowe do uzupełnienia]."
-        }
-      ]
+    "terms": "Regulamin",
+    "privacy": "Polityka prywatności",
+    "update": {
+      "title": "Zmieniły się nasze zasady",
+      "body": "Przeczytaj i zaakceptuj dokumenty, aby korzystać z aplikacji.",
+      "accept": "Akceptuję"
     }
   },
   "positions": {
@@ -549,6 +496,117 @@
       "camera": "Brak dostępu do aparatu.",
       "upload": "Nie udało się wysłać zdjęcia. Spróbuj ponownie.",
       "noProfile": "Najpierw uzupełnij profil."
+    }
+  },
+  "account": {
+    "verify": {
+      "title": "Potwierdź adres e-mail",
+      "body": "Wysłaliśmy 6-cyfrowy kod na {{email}}.",
+      "code": "Kod z e-maila",
+      "codeLength": "Kod ma 6 cyfr",
+      "hint": "Sprawdź też folder spam. Jeśli masz już konto, zaloguj się.",
+      "confirm": "Potwierdź",
+      "resend": "Wyślij kod ponownie",
+      "resendIn": "Ponownie za {{seconds}} s",
+      "changeEmail": "Zmień adres e-mail"
+    },
+    "errors": {
+      "codeInvalid": "Kod jest nieprawidłowy lub wygasł.",
+      "tooManyRequests": "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.",
+      "password": "Wybierz inne, silniejsze hasło.",
+      "wrongPassword": "Nieprawidłowe hasło.",
+      "deleteFailed": "Nie udało się usunąć konta. Spróbuj ponownie."
+    },
+    "forgot": {
+      "link": "Nie pamiętasz hasła?",
+      "title": "Resetowanie hasła",
+      "body": "Podaj adres e-mail, a wyślemy Ci kod.",
+      "send": "Wyślij kod",
+      "sent": "Jeśli konto istnieje, wysłaliśmy kod."
+    },
+    "reset": {
+      "password": "Nowe hasło",
+      "submit": "Zmień hasło",
+      "cancel": "Anuluj"
+    },
+    "delete": {
+      "title": "Usuń konto",
+      "warning": "Tej operacji nie można cofnąć.",
+      "password": "Potwierdź hasłem",
+      "confirm": "Usuń konto",
+      "done": "Konto zostało usunięte.",
+      "items": {
+        "worker": "Twój profil, zdjęcie, zaproszenia i umówione zmiany.",
+        "employer": "Twoje konto i zaproszenia.",
+        "company": "Jeśli jesteś jedyną osobą w firmie, także firma, lokal i zapytania.",
+        "notifications": "Ustawienia powiadomień.",
+        "workerNotified": "Firmy, z którymi masz umówione zmiany, dostaną powiadomienie.",
+        "employerNotified": "Jeśli firma zostanie usunięta, zaproszeni pracownicy dostaną powiadomienie.",
+        "generic": "Twoje konto i dane osobowe."
+      }
+    },
+    "sections": {
+      "account": "Konto",
+      "information": "Informacje",
+      "version": "Wersja {{version}}"
+    }
+  },
+  "safety": {
+    "more": "Więcej: {{name}}",
+    "report": "Zgłoś",
+    "block": "Zablokuj",
+    "reportCompany": "Zgłoś firmę",
+    "blockCompany": "Zablokuj firmę",
+    "unblock": "Odblokuj",
+    "unblockLabel": "Odblokuj: {{name}}",
+    "cancel": "Anuluj",
+    "close": "Zamknij",
+    "reportTitle": "Zgłoszenie: {{name}}",
+    "details": "Szczegóły (opcjonalnie)",
+    "send": "Wyślij zgłoszenie",
+    "reported": "Dziękujemy. Sprawdzimy zgłoszenie.",
+    "confirmBlockWorker": "Zablokować: {{name}}?",
+    "confirmBlockCompany": "Zablokować firmę {{name}}?",
+    "blockWorkerBody": "Ten pracownik nie pojawi się już w Twoich wyszukiwaniach.",
+    "blockCompanyBody": "Firma nie będzie mogła Cię znaleźć ani zapraszać.",
+    "blockedTitle": "Zablokowani",
+    "blockedEmpty": "Nikogo nie zablokowano",
+    "reasons": {
+      "spam": "Spam",
+      "fake_profile": "Fałszywy profil",
+      "inappropriate_photo": "Nieodpowiednie zdjęcie",
+      "harassment": "Nękanie",
+      "scam": "Oszustwo",
+      "other": "Inne"
+    },
+    "errors": {
+      "reportLimit": "Osiągnięto limit zgłoszeń. Spróbuj jutro.",
+      "invalid": "Sprawdź powód i opis zgłoszenia.",
+      "notFound": "Nie można już tego zrobić. Odśwież listę."
+    }
+  },
+  "help": {
+    "title": "Pomoc",
+    "contact": "Napisz do nas",
+    "subject": "Staffo: pomoc",
+    "mailFailed": "Nie udało się otworzyć poczty. Napisz na {{email}}.",
+    "faq": {
+      "visibility": {
+        "question": "Kto widzi mój profil pracownika?",
+        "answer": "Zweryfikowane firmy, gdy profil jest widoczny, oraz firmy, z którymi masz zaproszenie."
+      },
+      "verification": {
+        "question": "Dlaczego firma czeka na weryfikację?",
+        "answer": "Sprawdzamy firmy ręcznie. Do tego czasu nie można szukać ani zapraszać pracowników."
+      },
+      "phone": {
+        "question": "Kiedy druga strona widzi mój telefon?",
+        "answer": "Dopiero po zaakceptowaniu zaproszenia."
+      },
+      "expiry": {
+        "question": "Jak długo ważne jest zaproszenie?",
+        "answer": "24 godziny albo do rozpoczęcia zmiany, jeśli zacznie się wcześniej."
+      }
     }
   }
 }

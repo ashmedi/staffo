@@ -72,6 +72,40 @@ export type Database = {
           },
         ]
       }
+      company_blocked_workers: {
+        Row: {
+          company_id: string
+          created_at: string
+          worker_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          worker_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_blocked_workers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_blocked_workers_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "worker_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       company_members: {
         Row: {
           company_id: string
@@ -419,6 +453,51 @@ export type Database = {
           },
         ]
       }
+      reports: {
+        Row: {
+          created_at: string
+          details: string | null
+          id: string
+          match_id: string | null
+          reason: string
+          reporter_id: string | null
+          status: string
+          target_id: string
+          target_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          match_id?: string | null
+          reason: string
+          reporter_id?: string | null
+          status?: string
+          target_id: string
+          target_type: string
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          match_id?: string | null
+          reason?: string
+          reporter_id?: string | null
+          status?: string
+          target_id?: string
+          target_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       request_dismissals: {
         Row: {
           request_id: string
@@ -518,6 +597,40 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "positions"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      worker_blocked_companies: {
+        Row: {
+          company_id: string
+          created_at: string
+          worker_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          worker_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_blocked_companies_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "worker_blocked_companies_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "worker_profiles"
+            referencedColumns: ["user_id"]
           },
         ]
       }
@@ -648,7 +761,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_legal: { Args: { p_legal_version: string }; Returns: undefined }
       apply_to_request: { Args: { p_request: string }; Returns: string }
+      block_company: { Args: { p_match: string }; Returns: undefined }
+      block_worker: { Args: { p_worker: string }; Returns: undefined }
       cancel_request: { Args: { p_request: string }; Returns: undefined }
       complete_onboarding: {
         Args: {
@@ -687,11 +803,13 @@ export type Database = {
         Args: { p_request: string; p_worker: string }
         Returns: string
       }
+      list_my_blocks: { Args: Record<PropertyKey, never>; Returns: Json }
       list_my_invitations: { Args: Record<PropertyKey, never>; Returns: Json }
       list_my_requests: { Args: Record<PropertyKey, never>; Returns: Json }
       list_request_contacts: { Args: { p_request: string }; Returns: Json }
       list_request_invitations: { Args: { p_request: string }; Returns: Json }
       mark_request_filled: { Args: { p_request: string }; Returns: undefined }
+      prepare_account_deletion: { Args: { p_user: string }; Returns: undefined }
       register_company: {
         Args: {
           p_address: string
@@ -708,6 +826,14 @@ export type Database = {
         Returns: undefined
       }
       remove_avatar: { Args: Record<PropertyKey, never>; Returns: string }
+      report_company: {
+        Args: { p_details?: string; p_match: string; p_reason: string }
+        Returns: undefined
+      }
+      report_worker: {
+        Args: { p_details?: string; p_reason: string; p_worker: string }
+        Returns: undefined
+      }
       respond_match: {
         Args: { p_accept: boolean; p_match: string }
         Returns: undefined
@@ -729,6 +855,8 @@ export type Database = {
       search_workers: { Args: { p_request: string }; Returns: Json }
       set_avatar: { Args: { p_path: string }; Returns: string }
       set_push_enabled: { Args: { p_enabled: boolean }; Returns: undefined }
+      unblock_company: { Args: { p_company: string }; Returns: undefined }
+      unblock_worker: { Args: { p_worker: string }; Returns: undefined }
       unregister_push_token: { Args: { p_token: string }; Returns: undefined }
       update_my_company: {
         Args: {

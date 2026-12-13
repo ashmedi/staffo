@@ -10,6 +10,8 @@ export default function AppLayout() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="settings" />
+      <Stack.Screen name="help" />
+      <Stack.Screen name="blocked" />
       <Stack.Protected guard={role === 'worker'}>
         <Stack.Screen name="profile/edit" />
         <Stack.Screen name="invitations/[id]" />

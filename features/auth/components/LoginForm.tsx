@@ -4,16 +4,24 @@ import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { Button, TextField, type TextFieldHandle } from '@/components/ui';
+import { mapCodeError, type CodeErrorKey } from '@/features/account/errors';
+import { useResendSignupCode } from '@/features/account/hooks';
 
 import { mapAuthError, type AuthErrorKey } from '../errors';
 import { useSignIn } from '../hooks';
 import { loginSchema, type LoginInput, type LoginValues } from '../schemas';
 import { FormError } from './FormError';
 
-export function LoginForm() {
+export type LoginFormProps = {
+  /** Called when the address is not confirmed yet, after a new code was requested. */
+  onUnconfirmed?: (email: string) => void;
+};
+
+export function LoginForm({ onUnconfirmed }: LoginFormProps) {
   const { t } = useTranslation();
   const signIn = useSignIn();
-  const [formError, setFormError] = useState<AuthErrorKey | null>(null);
+  const resend = useResendSignupCode();
+  const [formError, setFormError] = useState<AuthErrorKey | CodeErrorKey | null>(null);
   const passwordRef = useRef<TextFieldHandle>(null);
 
   const { control, handleSubmit, formState } = useForm<LoginInput, unknown, LoginValues>({
@@ -28,13 +36,31 @@ export function LoginForm() {
       await signIn.mutateAsync(values);
       // On success the auth listener updates the session and the route guard opens the app.
     } catch (error) {
-      setFormError(mapAuthError(error));
+      if ((error as { code?: unknown } | null)?.code === 'email_not_confirmed') {
+        await confirmAddress(values.email);
+      } else {
+        setFormError(mapAuthError(error));
+      }
     }
   });
 
+  const confirmAddress = async (email: string) => {
+    try {
+      await resend.mutateAsync(email);
+    } catch (error) {
+      const key = mapCodeError(error);
+      // Rate limited means a code went out moments ago: the user can still type it.
+      if (key !== 'account.errors.tooManyRequests') {
+        setFormError(key);
+        return;
+      }
+    }
+    onUnconfirmed?.(email);
+  };
+
   const onSubmit = () => void submit();
 
-  const busy = formState.isSubmitting || signIn.isPending;
+  const busy = formState.isSubmitting || signIn.isPending || resend.isPending;
 
   return (
     <>

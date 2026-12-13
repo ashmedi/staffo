@@ -21,6 +21,13 @@ let mockProfile: { id: string; first_name: string; role: string | null } | null 
   role: 'worker',
 };
 let mockProfileError = false;
+// The legal gate (spec 10) is passed: the current documents are accepted.
+let mockLegalAccepted = true;
+jest.mock('@/features/legal/hooks', () => ({
+  useAcceptLegal: () => ({ mutate: jest.fn(), isPending: false, isError: false }),
+  useLegalAcceptance: () => ({ data: mockLegalAccepted, isPending: false, isError: false, isFetching: false, refetch: jest.fn() }),
+}));
+
 jest.mock('@/features/profile/hooks', () => ({
   useMyProfile: () => ({
     data: mockProfile,
@@ -340,5 +347,36 @@ describe('route guard', () => {
       await renderRouter('./app', { initialUrl: '/' });
       expect(screen.queryByTestId('request-tab-active')).toBeNull();
     });
+  });
+});
+
+describe('route guard: legal documents and account (spec 10)', () => {
+  beforeEach(() => {
+    mockProfile = { id: 'user-1', first_name: 'Ania', role: 'worker' };
+    mockProfileError = false;
+    mockWorkerProfile = workerData;
+    mockLegalAccepted = true;
+  });
+
+  it('shows only the re-acceptance screen until the documents are accepted', async () => {
+    mockSession = signedInSession;
+    mockLegalAccepted = false;
+    const router = await renderRouter('./app', { initialUrl: '/settings' });
+    expect(screen.getByTestId('legal-accept')).toBeOnTheScreen();
+    expect(screen.queryByTestId('settings-title')).toBeNull();
+    expect(router.getPathname()).toBe('/');
+  });
+
+  it.each(['/legal/terms', '/legal/privacy'])('lets signed-out users read %s', async (url) => {
+    mockSession = null;
+    const router = await renderRouter('./app', { initialUrl: url });
+    expect(router.getPathname()).toBe(url);
+    expect(screen.getByTestId('legal-back')).toBeOnTheScreen();
+  });
+
+  it('does not offer account deletion to signed-out users', async () => {
+    mockSession = null;
+    await renderRouter('./app', { initialUrl: '/delete-account' });
+    expect(screen.queryByTestId('delete-submit')).toBeNull();
   });
 });

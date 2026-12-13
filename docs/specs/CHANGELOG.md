@@ -7,6 +7,18 @@
 - New `assets/images/notification-icon.png`, set in the `expo-notifications` plugin.
 - A new native build is required.
 
+### Iteration 10: account and trust basics (implemented 2026-12-12, manual check pending)
+- **Email confirmation (code):** new `(auth)/verify-email` (resend after 60 s, change email, sign in); an unconfirmed login sends a new code and opens it. Replaces the "we sent you a link" message.
+- **Password reset (code):** "Forgot password?" on login, `forgot-password` and `reset-password`; a stored recovery flag keeps the app closed until the new password is saved (`resolveArea`: `recovery`).
+- **Legal:** texts in `content/legal`, `LEGAL_VERSION` in `lib/legal.ts`, public `legal/[doc]` linked from login, registration, consents and settings; re-acceptance gate (`resolveArea`: `legal-update`).
+- **Settings:** account (email, blocked, delete), information (terms, privacy, help), sign out, version. New help screen with a prefilled email.
+- **Delete account:** password check, `delete-account` function, goodbye screen; offered in settings, onboarding, setup and awaiting verification.
+- **Report and block:** "⋯" on worker cards, invitation rows and the worker's invitation details; "Blocked" list with unblock.
+- Push: `shift_cancelled` opens the request.
+- Backend (maintained separately): migration `20261212140000_account_trust.sql` (applied), functions `delete-account` and `push`, email templates; `types/database.ts` regenerated.
+- Added beyond the spec: `Button` variant `danger`; a "sign in" button on the code screen. Decisions and differences: spec section 4.10.
+- Deferred: the manual checklist, running the Maestro flows.
+
 ### Specs synced with the code (2026-12-11)
 - Documentation only, no behaviour change. Specs 00-09 updated where the code differs on purpose: `supabase/` paths and migration names, the backend contract in the overview, the separate "read" buttons on the consents step, superseded "coming soon" and auto-fill text, which iteration 6 functions require a verified company, push setup and module layout, photo processing details.
 - Places where the code does not meet a spec are marked "As built" and stay open: review F-09, F-10, F-46.

@@ -8,6 +8,7 @@ import { useAvatarUrls } from '@/features/avatars/hooks';
 import { colors } from '@/theme/tokens';
 
 import { ContactCard } from '@/features/invitations/components/ContactCard';
+import { SafetyMenu } from '@/features/safety/components/SafetyMenu';
 
 import { mapMatchingError, type MatchingErrorKey } from '../errors';
 import { formatDateTime } from '../format';
@@ -107,6 +108,10 @@ export function InvitationsSection({ requestId, headcount }: { requestId: string
                   testID={`invitation-status-${invitation.match_id}`}
                   tone={view.tone}
                   label={t(`matching.invitations.status.${invitation.status}`)}
+                />
+                <SafetyMenu
+                  testID={`invitation-menu-${invitation.match_id}`}
+                  target={{ type: 'worker', id: invitation.worker_id, name: invitation.first_name }}
                 />
               </View>
               {view.showExpires ? (

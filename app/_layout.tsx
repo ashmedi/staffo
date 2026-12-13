@@ -12,6 +12,7 @@ import { useSession, useSignOutOnSessionError } from '@/features/auth/hooks';
 import { resolveArea } from '@/features/auth/resolveArea';
 import { ProfileErrorView } from '@/features/profile/components/ProfileErrorView';
 import { useMyCompany } from '@/features/employer/hooks';
+import { useLegalAcceptance } from '@/features/legal/hooks';
 import { useMyProfile } from '@/features/profile/hooks';
 import { PushController } from '@/features/push/components/PushController';
 import { usePushPrompt } from '@/features/push/hooks';
@@ -41,7 +42,7 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-  const { session, isLoading } = useSession();
+  const { session, isLoading, isRecovering } = useSession();
   useSignOutOnSessionError();
   const profile = useMyProfile();
   // The worker profile is loaded only for workers.
@@ -50,6 +51,7 @@ function RootNavigator() {
   // The company is loaded only for employers.
   const isEmployer = profile.data?.role === 'employer';
   const company = useMyCompany({ enabled: isEmployer });
+  const legal = useLegalAcceptance({ enabled: Boolean(profile.data?.role) });
   const baseArea = isLoading
     ? 'loading'
     : resolveArea(
@@ -57,6 +59,8 @@ function RootNavigator() {
         { isPending: profile.isPending, isError: profile.isError, data: profile.data },
         { isPending: workerProfile.isPending, isError: workerProfile.isError, data: workerProfile.data },
         { isPending: company.isPending, isError: company.isError, data: company.data },
+        { isPending: legal.isPending, isError: legal.isError, data: legal.data },
+        isRecovering,
       );
 
   // Once, after onboarding (worker profile saved, company registered), the notification prompt comes first.
@@ -77,11 +81,14 @@ function RootNavigator() {
           void profile.refetch();
           if (isWorker) void workerProfile.refetch();
           if (isEmployer) void company.refetch();
+          if (profile.data?.role) void legal.refetch();
         }}
-        retrying={profile.isFetching || workerProfile.isFetching || company.isFetching}
+        retrying={profile.isFetching || workerProfile.isFetching || company.isFetching || legal.isFetching}
       />
     );
   }
+
+  const signedIn = area !== 'auth' && area !== 'recovery';
 
   return (
     <>
@@ -110,9 +117,18 @@ function RootNavigator() {
         <Stack.Protected guard={area === 'awaiting-verification'}>
           <Stack.Screen name="(awaiting-verification)" />
         </Stack.Protected>
-        <Stack.Protected guard={area === 'auth'}>
+        <Stack.Protected guard={area === 'legal-update'}>
+          <Stack.Screen name="(legal-update)" />
+        </Stack.Protected>
+        {/* The reset screen stays mounted while its code has already created a session. */}
+        <Stack.Protected guard={area === 'auth' || area === 'recovery'}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="delete-account" />
+        </Stack.Protected>
+        <Stack.Screen name="legal/[doc]" />
+        <Stack.Screen name="goodbye" />
       </Stack>
     </>
   );

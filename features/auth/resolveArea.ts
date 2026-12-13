@@ -6,6 +6,8 @@ export type Area =
   | 'worker-setup'
   | 'employer-setup'
   | 'awaiting-verification'
+  | 'legal-update'
+  | 'recovery'
   | 'app'
   | 'loading'
   | 'profile-error';
@@ -30,6 +32,14 @@ export type CompanyState = {
   data: { is_verified: boolean } | null | undefined;
 };
 
+/** Whether the current terms and privacy policy are accepted (spec 10, section 4.3). */
+export type LegalState = {
+  isPending: boolean;
+  isError: boolean;
+  data: boolean | undefined;
+};
+
+const accepted: LegalState = { isPending: false, isError: false, data: true };
 const idleWorkerProfile: WorkerProfileState = { isPending: false, isError: false, data: undefined };
 const idleCompany: CompanyState = { isPending: false, isError: false, data: undefined };
 
@@ -44,12 +54,20 @@ export function resolveArea(
   profile: ProfileState,
   workerProfile: WorkerProfileState = idleWorkerProfile,
   company: CompanyState = idleCompany,
+  legal: LegalState = accepted,
+  isRecovering = false,
 ): Area {
   if (!session) return 'auth';
+  if (isRecovering) return 'recovery';
   if (!profile.data) {
     if (profile.isPending) return 'loading';
     // Query failed, or it succeeded but the row does not exist.
     return 'profile-error';
+  }
+  // Without a role the consents are recorded by onboarding itself.
+  if (profile.data.role !== null && legal.data !== true) {
+    if (legal.data === false) return 'legal-update';
+    return legal.isError ? 'profile-error' : 'loading';
   }
   switch (profile.data.role) {
     case null:

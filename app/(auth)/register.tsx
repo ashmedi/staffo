@@ -1,12 +1,14 @@
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Logo, Screen, Text } from '@/components/ui';
 import { RegisterForm } from '@/features/auth/components/RegisterForm';
+import { LegalLinks } from '@/features/legal/components/LegalLinks';
 
 export default function RegisterScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
 
   return (
     <Screen centered>
@@ -20,7 +22,9 @@ export default function RegisterScreen() {
         </Text>
       </View>
 
-      <RegisterForm />
+      <RegisterForm
+        onConfirmationRequired={(email) => router.replace({ pathname: '/verify-email', params: { email } })}
+      />
 
       <View className="mt-6 flex-row flex-wrap items-center justify-center">
         <Text variant="caption">{t('auth.register.haveAccount')} </Text>
@@ -34,6 +38,7 @@ export default function RegisterScreen() {
           </Text>
         </Link>
       </View>
+      <LegalLinks testIdPrefix="register-legal" />
     </Screen>
   );
 }

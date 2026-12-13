@@ -15,7 +15,7 @@ describe('notificationTarget', () => {
     },
   );
 
-  it.each(['invitation_accepted', 'invitation_declined'])('%s opens the request for an employer', (kind) => {
+  it.each(['invitation_accepted', 'invitation_declined', 'shift_cancelled'])('%s opens the request for an employer', (kind) => {
     expect(notificationTarget({ kind, match_id: MATCH, request_id: REQUEST }, 'employer')).toBe(`/requests/${REQUEST}`);
   });
 

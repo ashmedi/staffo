@@ -7,7 +7,6 @@ export default function OnboardingLayout() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="role" />
       <Stack.Screen name="consents" />
-      <Stack.Screen name="legal/[doc]" />
     </Stack>
   );
 }

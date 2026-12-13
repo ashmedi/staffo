@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Avatar, Button, ExpandableText, Text } from '@/components/ui';
+import { SafetyMenu } from '@/features/safety/components/SafetyMenu';
 import { experienceMonthsToKey } from '@/features/worker/mappers';
 import { colors } from '@/theme/tokens';
 
@@ -46,6 +47,7 @@ export function WorkerCard({ worker, avatarUrl, pending, onInvite, onDismiss }: 
             })}
           </Text>
         </View>
+        <SafetyMenu testID={`worker-menu-${id}`} target={{ type: 'worker', id, name: worker.first_name }} />
       </View>
 
       <View className="mt-3 flex-row items-center">

@@ -24,9 +24,7 @@
       "subtitle": "It only takes a moment.",
       "submit": "Sign up",
       "haveAccount": "Already have an account?",
-      "goToLogin": "Sign in",
-      "confirmEmailTitle": "Check your inbox",
-      "confirmEmailBody": "We sent you an email with a link. Confirm your address, then sign in."
+      "goToLogin": "Sign in"
     },
     "fields": {
       "firstName": "First name",
@@ -97,63 +95,12 @@
   },
   "legal": {
     "draftBadge": "Draft",
-    "terms": {
-      "title": "Terms of Service (draft)",
-      "items": [
-        {
-          "heading": "What Staffo is",
-          "body": "Staffo is an app that helps businesses and people looking for work find each other when a quick shift or replacement is needed. Staffo enables contact. It is not a party to any employment or other contract concluded between users."
-        },
-        {
-          "heading": "Account",
-          "body": "Only adults can create an account. You provide true information and keep your password secure."
-        },
-        {
-          "heading": "Matching",
-          "body": "Mutual interest (a match) means consent to be contacted. It does not mean employment. Users agree the terms of cooperation, including pay, between themselves."
-        },
-        {
-          "heading": "Rules of use",
-          "body": "Do not provide false information, harass other users or use the app for unlawful purposes."
-        },
-        {
-          "heading": "Availability",
-          "body": "We work to keep the app running well, but we do not guarantee that you will always find a worker or a job."
-        },
-        {
-          "heading": "Changes and contact",
-          "body": "These terms may change. We will announce important changes in the app. Contact: [email address to be added]."
-        }
-      ]
-    },
-    "privacy": {
-      "title": "Privacy Policy (draft)",
-      "items": [
-        {
-          "heading": "Data controller",
-          "body": "[Name and address to be added]."
-        },
-        {
-          "heading": "Data we collect",
-          "body": "Email address, first name, your chosen role (worker or employer) and, in later steps, data the app needs to work, such as location, positions, availability and phone number."
-        },
-        {
-          "heading": "Why we use it",
-          "body": "To run your account, match workers and businesses, and send app-related notifications."
-        },
-        {
-          "heading": "Who sees it",
-          "body": "Your phone number is visible to the other side only after a match is accepted. A worker's profile is visible only to verified businesses, while the worker is visible and available."
-        },
-        {
-          "heading": "How long",
-          "body": "We keep your data while you have an account. [Retention details to be added]."
-        },
-        {
-          "heading": "Your rights",
-          "body": "You can ask for access, correction, deletion or restriction of processing. [Legal bases and contact details to be added]."
-        }
-      ]
+    "terms": "Terms of service",
+    "privacy": "Privacy policy",
+    "update": {
+      "title": "Our terms have changed",
+      "body": "Read and accept the documents to keep using the app.",
+      "accept": "I accept"
     }
   },
   "positions": {
@@ -549,6 +496,117 @@
       "camera": "No access to the camera.",
       "upload": "Could not upload the photo. Try again.",
       "noProfile": "Complete your profile first."
+    }
+  },
+  "account": {
+    "verify": {
+      "title": "Confirm your email",
+      "body": "We sent a 6-digit code to {{email}}.",
+      "code": "Code from the email",
+      "codeLength": "The code has 6 digits",
+      "hint": "Check your spam folder too. If you already have an account, sign in.",
+      "confirm": "Confirm",
+      "resend": "Send the code again",
+      "resendIn": "Again in {{seconds}} s",
+      "changeEmail": "Change email"
+    },
+    "errors": {
+      "codeInvalid": "The code is wrong or has expired.",
+      "tooManyRequests": "Too many attempts. Wait a moment and try again.",
+      "password": "Choose a different, stronger password.",
+      "wrongPassword": "Wrong password.",
+      "deleteFailed": "Could not delete the account. Try again."
+    },
+    "forgot": {
+      "link": "Forgot your password?",
+      "title": "Reset password",
+      "body": "Enter your email and we will send you a code.",
+      "send": "Send code",
+      "sent": "If an account exists, we sent a code."
+    },
+    "reset": {
+      "password": "New password",
+      "submit": "Change password",
+      "cancel": "Cancel"
+    },
+    "delete": {
+      "title": "Delete account",
+      "warning": "This cannot be undone.",
+      "password": "Confirm with your password",
+      "confirm": "Delete account",
+      "done": "Your account has been deleted.",
+      "items": {
+        "worker": "Your profile, photo, invitations and agreed shifts.",
+        "employer": "Your account and invitations.",
+        "company": "If you are the only person in the company, also the company, venue and requests.",
+        "notifications": "Notification settings.",
+        "workerNotified": "Companies you have agreed shifts with will be notified.",
+        "employerNotified": "If the company is deleted, invited workers will be notified.",
+        "generic": "Your account and personal data."
+      }
+    },
+    "sections": {
+      "account": "Account",
+      "information": "Information",
+      "version": "Version {{version}}"
+    }
+  },
+  "safety": {
+    "more": "More: {{name}}",
+    "report": "Report",
+    "block": "Block",
+    "reportCompany": "Report company",
+    "blockCompany": "Block company",
+    "unblock": "Unblock",
+    "unblockLabel": "Unblock: {{name}}",
+    "cancel": "Cancel",
+    "close": "Close",
+    "reportTitle": "Report: {{name}}",
+    "details": "Details (optional)",
+    "send": "Send report",
+    "reported": "Thank you. We will review the report.",
+    "confirmBlockWorker": "Block {{name}}?",
+    "confirmBlockCompany": "Block {{name}}?",
+    "blockWorkerBody": "This worker will not appear in your searches any more.",
+    "blockCompanyBody": "The company will not be able to find or invite you.",
+    "blockedTitle": "Blocked",
+    "blockedEmpty": "Nobody is blocked",
+    "reasons": {
+      "spam": "Spam",
+      "fake_profile": "Fake profile",
+      "inappropriate_photo": "Inappropriate photo",
+      "harassment": "Harassment",
+      "scam": "Scam",
+      "other": "Other"
+    },
+    "errors": {
+      "reportLimit": "Report limit reached. Try again tomorrow.",
+      "invalid": "Check the reason and the description.",
+      "notFound": "This is no longer possible. Refresh the list."
+    }
+  },
+  "help": {
+    "title": "Help",
+    "contact": "Contact us",
+    "subject": "Staffo: help",
+    "mailFailed": "Could not open your mail app. Write to {{email}}.",
+    "faq": {
+      "visibility": {
+        "question": "Who can see my worker profile?",
+        "answer": "Verified companies while your profile is visible, and companies you have an invitation with."
+      },
+      "verification": {
+        "question": "Why is my company waiting for verification?",
+        "answer": "We check companies by hand. Until then you cannot search for or invite workers."
+      },
+      "phone": {
+        "question": "When can the other side see my phone number?",
+        "answer": "Only after an invitation is accepted."
+      },
+      "expiry": {
+        "question": "How long is an invitation valid?",
+        "answer": "24 hours, or until the shift starts if that is sooner."
+      }
     }
   }
 }

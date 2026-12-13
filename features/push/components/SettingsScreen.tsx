@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, View } from 'react-native';
+import type { ReactNode } from 'react';
 
 import { Button, Screen, Switch, Text } from '@/components/ui';
 import { colors } from '@/theme/tokens';
@@ -10,7 +11,8 @@ import { mapPushError } from '../errors';
 import { pushPermissionKey, usePushEnabled, usePushPermission, useRegisterToken, useSetPushEnabled } from '../hooks';
 import { isPushSupported, requestPermission } from '../registration';
 
-export function SettingsScreen() {
+/** `children` are the other settings sections, below Notifications. */
+export function SettingsScreen({ children }: { children?: ReactNode }) {
   const { t } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -101,6 +103,8 @@ export function SettingsScreen() {
           ) : null}
         </View>
       )}
+
+      {children}
 
       <Button
         testID="settings-back"

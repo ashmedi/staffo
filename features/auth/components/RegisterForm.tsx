@@ -2,9 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRef, useState } from 'react';
 import { Controller, useForm, type FieldPath } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { View, type TextInputProps } from 'react-native';
+import type { TextInputProps } from 'react-native';
 
-import { Button, Text, TextField, type TextFieldHandle } from '@/components/ui';
+import { Button, TextField, type TextFieldHandle } from '@/components/ui';
 
 import { mapAuthError, type AuthErrorKey } from '../errors';
 import { useSignUp } from '../hooks';
@@ -13,7 +13,7 @@ import { FormError } from './FormError';
 
 export type RegisterFormProps = {
   /** Called when sign-up succeeded but no session was returned (email confirmation enabled). */
-  onConfirmationRequired?: () => void;
+  onConfirmationRequired?: (email: string) => void;
 };
 
 type FieldConfig = {
@@ -64,7 +64,6 @@ export function RegisterForm({ onConfirmationRequired }: RegisterFormProps) {
   const { t } = useTranslation();
   const signUp = useSignUp();
   const [formError, setFormError] = useState<AuthErrorKey | null>(null);
-  const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const refs = useRef<(TextFieldHandle | null)[]>([]);
 
   const { control, handleSubmit, formState } = useForm<RegisterInput, unknown, RegisterValues>({
@@ -77,10 +76,7 @@ export function RegisterForm({ onConfirmationRequired }: RegisterFormProps) {
     setFormError(null);
     try {
       const { session } = await signUp.mutateAsync(values);
-      if (!session) {
-        setNeedsConfirmation(true);
-        onConfirmationRequired?.();
-      }
+      if (!session) onConfirmationRequired?.(values.email);
       // With a session, the auth listener updates state and the route guard opens the app.
     } catch (error) {
       setFormError(mapAuthError(error));
@@ -88,17 +84,6 @@ export function RegisterForm({ onConfirmationRequired }: RegisterFormProps) {
   });
 
   const onSubmit = () => void submit();
-
-  if (needsConfirmation) {
-    return (
-      <View testID="register-confirm-email" accessibilityLiveRegion="polite">
-        <Text variant="heading" className="mb-2">
-          {t('auth.register.confirmEmailTitle')}
-        </Text>
-        <Text variant="body">{t('auth.register.confirmEmailBody')}</Text>
-      </View>
-    );
-  }
 
   const busy = formState.isSubmitting || signUp.isPending;
 

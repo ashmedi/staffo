@@ -10,6 +10,11 @@ jest.mock('@/features/auth/AuthProvider', () => ({
   AuthProvider: ({ children }: { children: ReactNode }) => children,
   useAuthContext: () => ({ session: { user: { id: 'user-1' } } as Session, isLoading: false }),
 }));
+// The legal gate (spec 10) is passed: the current documents are accepted.
+jest.mock('@/features/legal/hooks', () => ({
+  useLegalAcceptance: () => ({ data: true, isPending: false, isError: false, isFetching: false, refetch: jest.fn() }),
+}));
+
 jest.mock('@/features/profile/hooks', () => ({
   useMyProfile: () => ({
     data: { id: 'user-1', first_name: 'Ania', role: 'employer' },

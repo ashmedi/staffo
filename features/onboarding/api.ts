@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 
-import { LEGAL_VERSION } from './legal';
+import { LEGAL_VERSION } from '@/lib/legal';
 import type { Role } from './schemas';
 
 /** The only place the role is written: one RPC sets it and records the three consents. */

@@ -1,0 +1,58 @@
+# Employer reports and blocks a worker from the search results (spec 10, section 10).
+# Sign in as a verified employer with an open request and at least one matching worker (see README).
+#   maestro test .maestro/block-report.yaml -e EMAIL=<email> -e PASSWORD=<password>
+appId: ${APP_ID}
+env:
+  APP_ID: host.exp.exponent
+  APP_URL: exp://127.0.0.1:8081
+---
+- launchApp:
+    clearState: true
+- openLink: ${APP_URL}
+- extendedWaitUntil:
+    visible:
+      id: login-submit
+    timeout: 60000
+- tapOn:
+    id: login-email
+- inputText: ${EMAIL}
+- tapOn:
+    id: login-password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login-submit
+- extendedWaitUntil:
+    visible:
+      id: request-row-.*
+    timeout: 15000
+- tapOn:
+    id: request-row-.*
+    index: 0
+- tapOn:
+    id: request-find
+- extendedWaitUntil:
+    visible:
+      id: worker-menu-.*
+    timeout: 15000
+- copyTextFrom:
+    id: worker-name-.*
+    index: 0
+- tapOn:
+    id: worker-menu-.*
+    index: 0
+- tapOn:
+    id: safety-report
+- tapOn:
+    id: report-reason-spam
+- tapOn:
+    id: report-send
+- tapOn:
+    id: report-done
+- tapOn:
+    id: worker-menu-.*
+    index: 0
+- tapOn:
+    id: safety-block
+- tapOn: "Zablokuj|Block"
+- assertNotVisible: ${maestro.copiedText}

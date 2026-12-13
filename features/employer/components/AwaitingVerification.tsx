@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, AppState, RefreshControl } from 'react-native';
 
 import { Badge, Button, Screen, StatusView, Text } from '@/components/ui';
+import { DeleteAccountLink } from '@/features/account/components/DeleteAccountLink';
 import { useSignOut } from '@/features/auth/hooks';
 import { SUPPORT_EMAIL } from '@/lib/config';
 import { colors } from '@/theme/tokens';
@@ -63,6 +64,7 @@ export function AwaitingVerification() {
               loading={signOut.isPending}
               onPress={() => signOut.mutate()}
             />
+            <DeleteAccountLink />
           </>
         }
       >
