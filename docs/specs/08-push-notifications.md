@@ -1,5 +1,7 @@
 # 08. Push notifications
 
+> Changed by [iteration 11](11-my-shifts-and-tabs.md): new kind `shift_removed` (worker); the notifications switch is on Profil / Firma, not on the settings screen.
+
 Status: **implemented, awaiting manual verification** (2026-12-09; automated checks green; needs an Android development build and the setup in section 4). Fixed 2026-12-10 (review F-03): a notification tapped while signed out is discarded. Changed 2026-12-10 (review Q-02): the settings switch is off until the phone permission is granted. Fixed 2026-12-10 (review F-12): permission granted in the phone settings registers the token when the app returns to the foreground. Fixed 2026-12-10 (review F-28): a signed-out phone stops receiving pushes even when the token could not be removed on the server. Fixed 2026-12-10 (review F-41): the token-change listener no longer registers in an endless loop (confirmed on a phone).
 Read first: `AGENTS.md`, `docs/specs/00-overview.md`, and specs `05` to `07`.
 

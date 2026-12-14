@@ -244,6 +244,52 @@ export type Database = {
           },
         ]
       }
+      match_cancellations: {
+        Row: {
+          cancelled_at: string
+          cancelled_by: string
+          cancelled_user: string | null
+          late: boolean
+          match_id: string
+          note: string | null
+          reason: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancelled_at?: string
+          cancelled_by: string
+          cancelled_user?: string | null
+          late: boolean
+          match_id: string
+          note?: string | null
+          reason: string
+        }
+        Update: {
+          cancelled_at?: string
+          cancelled_by?: string
+          cancelled_user?: string | null
+          late?: boolean
+          match_id?: string
+          note?: string | null
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_cancellations_cancelled_user_fkey"
+            columns: ["cancelled_user"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_cancellations_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: true
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       matches: {
         Row: {
           created_at: string
@@ -766,6 +812,10 @@ export type Database = {
       block_company: { Args: { p_match: string }; Returns: undefined }
       block_worker: { Args: { p_worker: string }; Returns: undefined }
       cancel_request: { Args: { p_request: string }; Returns: undefined }
+      cancel_shift: {
+        Args: { p_match: string; p_note?: string; p_reason: string }
+        Returns: undefined
+      }
       complete_onboarding: {
         Args: {
           p_legal_version: string
@@ -806,8 +856,10 @@ export type Database = {
       list_my_blocks: { Args: Record<PropertyKey, never>; Returns: Json }
       list_my_invitations: { Args: Record<PropertyKey, never>; Returns: Json }
       list_my_requests: { Args: Record<PropertyKey, never>; Returns: Json }
+      list_my_shifts: { Args: { p_scope: string }; Returns: Json }
       list_request_contacts: { Args: { p_request: string }; Returns: Json }
       list_request_invitations: { Args: { p_request: string }; Returns: Json }
+      list_upcoming_shifts: { Args: Record<PropertyKey, never>; Returns: Json }
       mark_request_filled: { Args: { p_request: string }; Returns: undefined }
       prepare_account_deletion: { Args: { p_user: string }; Returns: undefined }
       register_company: {
@@ -883,6 +935,7 @@ export type Database = {
         | "declined"
         | "withdrawn"
         | "expired"
+        | "cancelled"
       member_role: "owner" | "manager"
       request_status: "open" | "filled" | "cancelled" | "expired"
     }
@@ -1016,7 +1069,14 @@ export const Constants = {
       availability_status: ["now", "from_date", "side_jobs", "unavailable"],
       cooperation_type: ["single_shift", "casual", "permanent"],
       match_side: ["company", "worker"],
-      match_status: ["pending", "accepted", "declined", "withdrawn", "expired"],
+      match_status: [
+        "pending",
+        "accepted",
+        "declined",
+        "withdrawn",
+        "expired",
+        "cancelled",
+      ],
       member_role: ["owner", "manager"],
       request_status: ["open", "filled", "cancelled", "expired"],
     },

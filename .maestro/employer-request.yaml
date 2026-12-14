@@ -80,7 +80,9 @@ env:
 - tapOn:
     id: request-back
 
-# It is in "Active" on home
+# It is in "Active" on the "Zapytania" tab
+- tapOn:
+    id: tab-requests
 - extendedWaitUntil:
     visible:
       id: request-tab-active

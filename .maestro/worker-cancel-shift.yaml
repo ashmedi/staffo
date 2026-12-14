@@ -1,0 +1,80 @@
+# As a worker with a PENDING invitation: accept it, see the shift in "Zmiany" and cancel it (spec 11).
+# Then check the employer side with employer-sees-reopened.yaml.
+# Run: maestro test .maestro/worker-cancel-shift.yaml -e EMAIL=<worker email> -e PASSWORD=<password>
+appId: ${APP_ID}
+env:
+  APP_ID: host.exp.exponent          # Expo Go. Development build: com.ashmedi.staffo
+  APP_URL: exp://127.0.0.1:8081       # Expo Go URL from `npx expo start`. Development build: staffo://
+  EMAIL: ""                           # required
+  PASSWORD: ""                        # required
+---
+- launchApp:
+    clearState: true
+- openLink: ${APP_URL}
+
+- extendedWaitUntil:
+    visible:
+      id: login-submit
+    timeout: 60000
+- tapOn:
+    id: login-email
+- inputText: ${EMAIL}
+- tapOn:
+    id: login-password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login-submit
+
+- extendedWaitUntil:
+    visible:
+      id: tab-invitations
+    timeout: 20000
+- tapOn:
+    id: tab-invitations
+- tapOn:
+    id: invitation-row-.*
+    index: 0
+- tapOn:
+    id: invitation-accept
+- tapOn: "Potwierdź|Confirm"
+- extendedWaitUntil:
+    visible:
+      id: invitation-contacts
+    timeout: 15000
+- tapOn:
+    id: invitation-back
+
+# The shift is in "Zmiany"
+- tapOn:
+    id: tab-shifts
+- extendedWaitUntil:
+    visible:
+      id: shift-card-.*
+    timeout: 15000
+- tapOn:
+    id: shift-card-.*
+    index: 0
+
+# Cancel: a reason is required
+- scrollUntilVisible:
+    element:
+      id: shift-cancel
+- tapOn:
+    id: shift-cancel
+- tapOn:
+    id: cancel-reason-sick
+- scrollUntilVisible:
+    element:
+      id: cancel-confirm
+- tapOn:
+    id: cancel-confirm
+- extendedWaitUntil:
+    visible: "Udział anulowany|Shift cancelled"
+    timeout: 15000
+- tapOn: "OK"
+
+# It moved to "Past"
+- tapOn:
+    id: shifts-segment-past
+- assertVisible: "Anulowana przez Ciebie|Cancelled by you"

@@ -81,6 +81,8 @@ export function useRespondMatch() {
     // Whatever the result, the status may have changed (expired, filled, cancelled...).
     onSettled: (_data, _error, { id }) =>
       Promise.all([
+        // An accepted invitation is a new shift.
+        queryClient.invalidateQueries({ queryKey: ['shifts'] }),
         queryClient.invalidateQueries({ queryKey: invitationsKey }),
         queryClient.invalidateQueries({ queryKey: invitationKey(id) }),
       ]),

@@ -8,6 +8,8 @@ export const invitation = (over: Partial<MyInvitation> = {}): MyInvitation => ({
   expires_at: '2030-03-04T10:00:00+01:00',
   created_at: '2030-03-03T10:00:00+01:00',
   responded_at: null,
+  cancel_reason: null,
+  cancelled_at: null,
   request: {
     id: 'r1', position_id: 1, cooperation: 'single_shift',
     starts_at: '2030-03-05T15:00:00+01:00', ends_at: '2030-03-05T23:00:00+01:00', rate: 35,

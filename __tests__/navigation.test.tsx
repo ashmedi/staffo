@@ -84,6 +84,15 @@ jest.mock('@/features/employer/hooks', () => ({
   useUpdateMyCompany: () => ({ mutateAsync: jest.fn(), isPending: false }),
 }));
 
+jest.mock('@/features/shifts/hooks', () => ({
+  shiftsKey: ['shifts'],
+  useMyShifts: () => ({ data: [], isPending: false, isError: false, isRefetching: false, refetch: jest.fn() }),
+  useUpcomingShifts: () => ({ data: [], isPending: false, isError: false, isRefetching: false, refetch: jest.fn() }),
+  useCancelShift: () => ({ mutateAsync: jest.fn(), isPending: false, isError: false, error: null }),
+}));
+// The notifications switch is tested on its own (features/push).
+jest.mock('@/features/push/components/PushSettings', () => ({ PushSettings: () => null }));
+
 jest.mock('@react-native-community/datetimepicker', () => ({
   __esModule: true,
   default: () => null,
@@ -204,10 +213,12 @@ describe('route guard', () => {
     expect(screen.getByTestId('employer-home-company')).toBeOnTheScreen();
   });
 
-  it('shows the worker summary on home', async () => {
+  it('shows availability and the next shift on the worker Start tab', async () => {
     mockSession = signedInSession;
     await renderRouter('./app', { initialUrl: '/' });
-    expect(screen.getByTestId('worker-summary')).toBeOnTheScreen();
+    expect(screen.getByTestId('availability-card')).toBeOnTheScreen();
+    expect(screen.getByTestId('next-shift-empty')).toBeOnTheScreen();
+    expect(screen.queryByTestId('invitations-teaser')).toBeNull();
     expect(screen.getByTestId('home-role')).toHaveTextContent('Pracownik');
     expect(screen.queryByText(/500100200/)).toBeNull();
   });
@@ -254,9 +265,14 @@ describe('route guard', () => {
       expect(screen.queryByText(/500100200/)).toBeNull();
     });
 
-    it('shows "New request" and "My requests" on the verified employer home', async () => {
+    it('shows "New request" and the upcoming shifts on the employer Start tab', async () => {
       await renderRouter('./app', { initialUrl: '/' });
       expect(screen.getByTestId('new-request')).toBeOnTheScreen();
+      expect(screen.getByTestId('upcoming-shifts-empty')).toBeOnTheScreen();
+    });
+
+    it('shows "My requests" on the Zapytania tab', async () => {
+      await renderRouter('./app', { initialUrl: '/requests' });
       expect(screen.getByTestId('request-tab-active')).toBeOnTheScreen();
       expect(screen.getByTestId('request-tab-archive')).toBeOnTheScreen();
       expect(screen.getByTestId('requests-empty-active')).toBeOnTheScreen();
@@ -291,7 +307,7 @@ describe('route guard', () => {
       mockCompany = null;
       const router = await renderRouter('./app', { initialUrl: '/company' });
       expect(router.getPathname()).toBe('/');
-      expect(screen.getByTestId('worker-summary')).toBeOnTheScreen();
+      expect(screen.getByTestId('availability-card')).toBeOnTheScreen();
     });
   });
 
@@ -302,7 +318,7 @@ describe('route guard', () => {
         mockSession = signedInSession;
         const router = await renderRouter('./app', { initialUrl: url });
         expect(router.getPathname()).toBe('/');
-        expect(screen.getByTestId('worker-summary')).toBeOnTheScreen();
+        expect(screen.getByTestId('availability-card')).toBeOnTheScreen();
         expect(screen.queryByTestId('new-request')).toBeNull();
         expect(screen.queryByTestId('request-tab-active')).toBeNull();
       },
@@ -317,9 +333,9 @@ describe('route guard', () => {
       expect(screen.getByTestId('employer-home-company')).toBeOnTheScreen();
     });
 
-    it('shows the invitations section on the worker home', async () => {
+    it('shows the invitations inbox on the Zaproszenia tab', async () => {
       mockSession = signedInSession;
-      await renderRouter('./app', { initialUrl: '/' });
+      await renderRouter('./app', { initialUrl: '/invitations' });
       expect(screen.getByTestId('worker-invitations')).toBeOnTheScreen();
       expect(screen.getByTestId('invitations-segment-pending')).toBeOnTheScreen();
       expect(screen.getByTestId('invitations-empty-pending')).toBeOnTheScreen();
@@ -347,6 +363,79 @@ describe('route guard', () => {
       await renderRouter('./app', { initialUrl: '/' });
       expect(screen.queryByTestId('request-tab-active')).toBeNull();
     });
+  });
+});
+
+describe('bottom tabs (spec 11)', () => {
+  const workerTabs = ['tab-start', 'tab-shifts', 'tab-invitations', 'tab-profile'];
+  const employerTabs = ['tab-start', 'tab-requests', 'tab-company'];
+  const asEmployer = () => {
+    mockProfile = { id: 'user-1', first_name: 'Ania', role: 'employer' };
+    mockWorkerProfile = undefined;
+  };
+
+  beforeEach(() => {
+    mockSession = signedInSession;
+    mockProfile = { id: 'user-1', first_name: 'Ania', role: 'worker' };
+    mockProfileError = false;
+    mockWorkerProfile = workerData;
+    mockCompany = companyData;
+    mockLegalAccepted = true;
+  });
+
+  const expectTabs = (shown: string[]) => {
+    for (const id of new Set([...workerTabs, ...employerTabs])) {
+      if (shown.includes(id)) expect(screen.getByTestId(id)).toBeOnTheScreen();
+      else expect(screen.queryByTestId(id)).toBeNull();
+    }
+  };
+
+  it('shows the four worker tabs', async () => {
+    await renderRouter('./app', { initialUrl: '/' });
+    expectTabs(workerTabs);
+  });
+
+  it('shows the three employer tabs', async () => {
+    asEmployer();
+    await renderRouter('./app', { initialUrl: '/' });
+    expectTabs(employerTabs);
+  });
+
+  it('switches to the profile tab, with the summary and the account actions', async () => {
+    const router = await renderRouter('./app', { initialUrl: '/' });
+    await fireEvent.press(screen.getByTestId('tab-profile'));
+    expect(router.getPathname()).toBe('/profile');
+    expect(screen.getByTestId('worker-summary')).toBeOnTheScreen();
+    expect(screen.getByTestId('open-settings')).toBeOnTheScreen();
+    expect(screen.getByTestId('home-sign-out')).toBeOnTheScreen();
+  });
+
+  it('shows the company tab to an employer', async () => {
+    asEmployer();
+    await renderRouter('./app', { initialUrl: '/' });
+    await fireEvent.press(screen.getByTestId('tab-company'));
+    expect(screen.getByTestId('company-tab-summary')).toBeOnTheScreen();
+    expect(screen.getByTestId('company-blocked')).toBeOnTheScreen();
+  });
+
+  it.each(['/shifts', '/invitations', '/profile'])('redirects an employer from %s to Start', async (url) => {
+    asEmployer();
+    const router = await renderRouter('./app', { initialUrl: url });
+    expect(router.getPathname()).toBe('/');
+    expect(screen.getByTestId('employer-home-company')).toBeOnTheScreen();
+  });
+
+  it('redirects a worker from the requests tab to Start', async () => {
+    const router = await renderRouter('./app', { initialUrl: '/requests' });
+    expect(router.getPathname()).toBe('/');
+    expect(screen.getByTestId('availability-card')).toBeOnTheScreen();
+  });
+
+  it('goes back to Start from details opened directly (a notification cold start)', async () => {
+    const router = await renderRouter('./app', { initialUrl: '/invitations/5b0c1f3e-7d44-4a52-9e1b-3c8a6d2f9e10' });
+    await fireEvent.press(screen.getByTestId('invitation-back'));
+    expect(router.getPathname()).toBe('/');
+    expect(screen.getByTestId('availability-card')).toBeOnTheScreen();
   });
 });
 

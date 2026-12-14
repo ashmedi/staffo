@@ -8,6 +8,10 @@ import { usePositionLabel } from '@/features/catalog/usePositionLabel';
 import { formatDateTime } from '@/features/matching/format';
 import { formatSchedule } from '@/features/requests/format';
 import { SafetyMenu } from '@/features/safety/components/SafetyMenu';
+import { CancelShiftDialog } from '@/features/shifts/components/CancelShiftDialog';
+import { ShiftActions } from '@/features/shifts/components/ShiftActions';
+import type { ShiftErrorKey } from '@/features/shifts/errors';
+import { hasNotStarted } from '@/features/shifts/mappers';
 import { colors } from '@/theme/tokens';
 
 import { mapInvitationError, type InvitationErrorKey } from '../errors';
@@ -92,7 +96,8 @@ function Details({
   const router = useRouter();
   const positionLabel = usePositionLabel();
   const respond = useRespondMatch();
-  const [errorKey, setErrorKey] = useState<InvitationErrorKey | null>(null);
+  const [errorKey, setErrorKey] = useState<InvitationErrorKey | ShiftErrorKey | null>(null);
+  const [cancelling, setCancelling] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const hideToast = useCallback(() => setToast(null), []);
 
@@ -100,6 +105,9 @@ function Details({
   const view = statusView(status);
   const contacts = useMatchContacts(invitation.match_id, view.showContact);
   const id = invitation.match_id;
+  const position = positionLabel(invitation.request.position_id);
+  const address = `${invitation.location.address}, ${invitation.location.city}`;
+  const isActiveShift = status === 'accepted' && hasNotStarted(invitation.request.starts_at);
 
   // Contact details are gone (the server said so): show what the invitation really is now.
   const contactsGone = contacts.isError && mapInvitationError(contacts.error).hideContact;
@@ -155,6 +163,11 @@ function Details({
       {view.banner ? (
         <View testID="invitation-banner" className="mb-4 rounded-card border border-border bg-surface p-4">
           <Text className="font-semibold">{t(`invitations.banner.${view.banner}`)}</Text>
+          {invitation.cancel_reason ? (
+            <Text className="mt-1" testID="invitation-cancel-reason">
+              {t('cancel.reasonShown', { reason: t(`cancel.reasons.${invitation.cancel_reason}`) })}
+            </Text>
+          ) : null}
         </View>
       ) : null}
 
@@ -227,6 +240,38 @@ function Details({
           )}
         </View>
       ) : null}
+
+      {isActiveShift ? (
+        <ShiftActions
+          event={{
+            title: `${position} · ${invitation.company.name}`,
+            startsAt: invitation.request.starts_at,
+            endsAt: invitation.request.ends_at,
+            location: address,
+            notes: t('shifts.calendarNote', { venue: invitation.location.name }),
+          }}
+          address={address}
+          onCancel={() => {
+            setErrorKey(null);
+            setCancelling(true);
+          }}
+        />
+      ) : null}
+
+      <CancelShiftDialog
+        side="worker"
+        target={cancelling ? { matchId: id, startsAt: invitation.request.starts_at } : null}
+        onClose={() => setCancelling(false)}
+        onCancelled={() => {
+          setCancelling(false);
+          goHome();
+          Alert.alert(t('cancel.done.worker'));
+        }}
+        onGone={(key) => {
+          setCancelling(false);
+          setErrorKey(key);
+        }}
+      />
     </Screen>
   );
 }

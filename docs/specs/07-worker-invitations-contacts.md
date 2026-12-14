@@ -1,5 +1,7 @@
 # 07. Worker invitations and contacts
 
+> Changed by [iteration 11](11-my-shifts-and-tabs.md): the inbox is on the Zaproszenia tab; new statuses `worker_cancelled` and `company_cancelled`; an accepted shift can be cancelled from the details.
+
 Status: **implemented, awaiting manual verification** (2026-12-09). Automated checks pass (tsc, lint, Jest). Not yet done: the manual checklist in Expo Go (needs a verified employer, a request with headcount 2 and three invited workers) and the Maestro runs (`worker-respond.yaml`, `employer-sees-contact.yaml`, see `.maestro/README.md`).
 Read first: `AGENTS.md`, `docs/specs/00-overview.md`, and specs `01` to `06`.
 

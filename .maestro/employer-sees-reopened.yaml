@@ -1,0 +1,53 @@
+# After worker-cancel-shift.yaml: the employer sees the request open again, with the missing place
+# and who cancelled (spec 11).
+# Run: maestro test .maestro/employer-sees-reopened.yaml -e EMAIL=<employer email> -e PASSWORD=<password>
+appId: ${APP_ID}
+env:
+  APP_ID: host.exp.exponent          # Expo Go. Development build: com.ashmedi.staffo
+  APP_URL: exp://127.0.0.1:8081       # Expo Go URL from `npx expo start`. Development build: staffo://
+  EMAIL: ""                           # required
+  PASSWORD: ""                        # required
+---
+- launchApp:
+    clearState: true
+- openLink: ${APP_URL}
+
+- extendedWaitUntil:
+    visible:
+      id: login-submit
+    timeout: 60000
+- tapOn:
+    id: login-email
+- inputText: ${EMAIL}
+- tapOn:
+    id: login-password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login-submit
+
+# The request list is on the "Zapytania" tab
+- extendedWaitUntil:
+    visible:
+      id: tab-requests
+    timeout: 20000
+- tapOn:
+    id: tab-requests
+- extendedWaitUntil:
+    visible:
+      id: request-row-.*
+    timeout: 15000
+- tapOn:
+    id: request-row-.*
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: request-missing
+    timeout: 15000
+- assertVisible:
+    id: request-status
+    text: Aktywne|Active
+- scrollUntilVisible:
+    element:
+      id: invitation-reason-.*
+- assertVisible: "Odwołał\\(a\\) udział|Withdrew from the shift"

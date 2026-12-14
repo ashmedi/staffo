@@ -11,7 +11,7 @@ import { RequestRow } from './RequestRow';
 
 type Tab = 'active' | 'archive';
 
-/** "My requests" on the employer home: Active / Archive. Pull-to-refresh is done by the screen. */
+/** "My requests" on the employer's Zapytania tab: Active / Archive. Pull-to-refresh is done by the screen. */
 export function RequestsSection() {
   const { t } = useTranslation();
   const requests = useMyRequests();

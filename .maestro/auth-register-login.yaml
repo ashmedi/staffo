@@ -63,7 +63,12 @@ env:
     id: home-greeting
     text: .*${FIRST_NAME}.*
 
-# Sign out
+# Sign out (on the "Profil" tab)
+- tapOn:
+    id: tab-profile
+- scrollUntilVisible:
+    element:
+      id: home-sign-out
 - tapOn:
     id: home-sign-out
 - extendedWaitUntil:

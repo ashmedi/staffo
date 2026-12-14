@@ -2,66 +2,42 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, RefreshControl, View } from 'react-native';
 
-import { Avatar, Button, Logo, Screen, Switch, Text } from '@/components/ui';
-import { useSession, useSignOut } from '@/features/auth/hooks';
+import { Avatar, Button, Screen, Switch, Text } from '@/components/ui';
+import { AccountMenu } from '@/features/account/components/AccountMenu';
+import { useSession } from '@/features/auth/hooks';
 import { useAvatarUrls, useRefreshAvatars } from '@/features/avatars/hooks';
 import { usePositions } from '@/features/catalog/hooks';
-import { WorkerInvitations } from '@/features/invitations/components/WorkerInvitations';
-import { useMyInvitations } from '@/features/invitations/hooks';
-import { SettingsButton } from '@/features/push/components/SettingsButton';
+import { PushSettings } from '@/features/push/components/PushSettings';
 import { colors } from '@/theme/tokens';
 
-import { mapWorkerError } from '../errors';
-import { useConfirmAvailability, useMyWorkerProfile, useSetVisibility } from '../hooks';
-import { experienceMonthsToKey, fromDateString } from '../mappers';
+import { useMyWorkerProfile, useSetVisibility } from '../hooks';
+import { experienceMonthsToKey } from '../mappers';
 import type { WorkerProfileResponse } from '../schemas';
+import { AvailabilityStatus } from './AvailabilityStatus';
 
-const statusColor = {
-  now: colors.success,
-  from_date: colors.info,
-  side_jobs: colors.warning,
-  unavailable: colors['text-muted'],
-} as const;
-
-export function WorkerHome({ firstName, role }: { firstName: string | undefined; role: 'worker' }) {
-  const { t, i18n } = useTranslation();
+/** The worker's Profil tab: summary, edit, visibility, photo, notifications, settings, help, sign out. */
+export function WorkerProfileTab({ firstName }: { firstName: string | undefined }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const profile = useMyWorkerProfile();
-  const signOut = useSignOut();
   const setVisibility = useSetVisibility();
-  const confirm = useConfirmAvailability();
-  const invitations = useMyInvitations();
   const refreshAvatars = useRefreshAvatars();
-
   const data = profile.data;
-  const formatDateTime = (iso: string) =>
-    new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
 
   return (
     <Screen
+      tab
       refreshControl={
         <RefreshControl
-          refreshing={profile.isRefetching || invitations.isRefetching}
+          refreshing={profile.isRefetching}
           onRefresh={() => {
             void profile.refetch();
-            void invitations.refetch();
             void refreshAvatars();
           }}
         />
       }
     >
-      <View>
-        <Logo />
-        <View className="absolute right-0 top-0">
-          <SettingsButton />
-        </View>
-      </View>
-      <Text variant="title" className="mt-6" testID="home-greeting">
-        {firstName ? t('home.greeting', { name: firstName }) : t('home.greetingFallback')}
-      </Text>
-      <Text variant="caption" className="mt-1" testID="home-role">
-        {t(`home.role.${role}`)}
-      </Text>
+      <Text variant="title">{t('tabs.profile')}</Text>
 
       {profile.isPending ? (
         <ActivityIndicator color={colors.text} className="mt-8" accessibilityLabel={t('common.loading')} />
@@ -72,10 +48,14 @@ export function WorkerHome({ firstName, role }: { firstName: string | undefined;
         </View>
       ) : (
         <>
-          <View className="mt-6">
-            <WorkerInvitations />
-          </View>
           <Summary data={data} firstName={firstName ?? ''} />
+
+          <Button
+            testID="edit-profile"
+            title={t('worker.home.edit')}
+            onPress={() => router.push('/profile/edit')}
+            className="mt-4"
+          />
 
           <View className="mt-6 flex-row items-center justify-between">
             <View className="mr-4 flex-1">
@@ -94,56 +74,18 @@ export function WorkerHome({ firstName, role }: { firstName: string | undefined;
               {t('worker.home.visibilityError')}
             </Text>
           ) : null}
-
-          {data.status !== 'unavailable' ? (
-            <View className="mt-6">
-              <Button
-                testID="confirm-availability"
-                variant="secondary"
-                title={t('worker.home.confirm')}
-                loading={confirm.isPending}
-                onPress={() => confirm.mutate()}
-              />
-              {confirm.isError ? (
-                <Text variant="error" className="mt-2">
-                  {t(mapWorkerError(confirm.error).key)}
-                </Text>
-              ) : null}
-            </View>
-          ) : null}
-          <Text variant="caption" className="mt-2" testID="last-confirmed">
-            {t('worker.home.lastConfirmed', { date: formatDateTime(data.availability_confirmed_at) })}
-          </Text>
-
-          <Button
-            testID="edit-profile"
-            title={t('worker.home.edit')}
-            onPress={() => router.push('/profile/edit')}
-            className="mt-6"
-          />
         </>
       )}
 
-      {signOut.isError ? (
-        <Text variant="error" className="mt-2">
-          {t('common.errors.unknown')}
-        </Text>
-      ) : null}
-      <Button
-        testID="home-sign-out"
-        variant="ghost"
-        title={t('home.signOut')}
-        loading={signOut.isPending}
-        onPress={() => signOut.mutate()}
-        className="mt-4"
-      />
+      {/* Outside the profile states: notifications and sign out must work even if the profile does not load. */}
+      <PushSettings />
+      <AccountMenu />
     </Screen>
   );
-
 }
 
 function Summary({ data, firstName }: { data: WorkerProfileResponse; firstName: string }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const router = useRouter();
   const userId = useSession().session?.user.id ?? '';
   const photo = useAvatarUrls([userId])[userId];
@@ -152,14 +94,6 @@ function Summary({ data, firstName }: { data: WorkerProfileResponse; firstName: 
     const p = positions.data?.find((x) => x.id === id);
     return p ? t(`positions.${p.slug}`, { defaultValue: p.name }) : '…';
   };
-  const details =
-    data.status === 'from_date' && data.available_from
-      ? t('worker.home.fromDate', {
-          date: fromDateString(data.available_from).toLocaleDateString(i18n.language, { dateStyle: 'long' }),
-        })
-      : data.status === 'side_jobs'
-        ? data.weekdays.map((d) => t(`worker.weekdays.short.${d}`)).join(', ')
-        : null;
 
   return (
     <View testID="worker-summary" className="mt-6 rounded-card border border-border bg-surface p-4">
@@ -178,15 +112,9 @@ function Summary({ data, firstName }: { data: WorkerProfileResponse; firstName: 
       <Text variant="heading">{data.city}</Text>
       <Text variant="caption">{t('worker.home.distance', { km: data.max_distance_km })}</Text>
 
-      <View className="mt-3 flex-row items-center">
-        <View
-          testID={`status-dot-${data.status}`}
-          style={{ backgroundColor: statusColor[data.status] }}
-          className="mr-2 h-3 w-3 rounded-full"
-        />
-        <Text className="font-semibold">{t(`worker.status.${data.status}`)}</Text>
+      <View className="mt-3">
+        <AvailabilityStatus data={data} />
       </View>
-      {details ? <Text variant="caption">{details}</Text> : null}
 
       <View className="mt-3">
         {data.positions.map((p) => (

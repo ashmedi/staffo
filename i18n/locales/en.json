@@ -383,7 +383,9 @@
         "accepted": "Accepted",
         "declined": "Declined",
         "withdrawn": "Withdrawn",
-        "expired": "Expired"
+        "expired": "Expired",
+        "worker_cancelled": "Withdrew from the shift",
+        "company_cancelled": "Removed by the company"
       },
       "expires": "Expires: {{date}}",
       "withdraw": "Withdraw",
@@ -421,13 +423,17 @@
       "declined": "Declined",
       "withdrawn": "Withdrawn",
       "expired": "Expired",
-      "cancelled": "The employer cancelled the request"
+      "cancelled": "The employer cancelled the request",
+      "worker_cancelled": "Cancelled by you",
+      "company_cancelled": "Cancelled by the company"
     },
     "banner": {
       "declined": "You declined this invitation.",
       "withdrawn": "The employer withdrew this invitation.",
       "expired": "This invitation has expired.",
-      "cancelled": "The employer cancelled the request."
+      "cancelled": "The employer cancelled the request.",
+      "worker_cancelled": "Cancelled by you.",
+      "company_cancelled": "Cancelled by the company."
     },
     "details": {
       "notFound": "Invitation not found",
@@ -607,6 +613,89 @@
         "question": "How long is an invitation valid?",
         "answer": "24 hours, or until the shift starts if that is sooner."
       }
+    }
+  },
+  "tabs": {
+    "start": "Home",
+    "shifts": "Shifts",
+    "invitations": "Invitations",
+    "profile": "Profile",
+    "requests": "Requests",
+    "company": "Company"
+  },
+  "shifts": {
+    "upcoming": "Upcoming",
+    "pastTitle": "Past",
+    "inProgress": "In progress",
+    "emptyUpcoming": "You have no upcoming shifts",
+    "emptyPast": "No past shifts",
+    "past": {
+      "finished": "Finished",
+      "cancelledByYou": "Cancelled by you",
+      "cancelledByCompany": "Cancelled by the company",
+      "requestCancelled": "Request cancelled"
+    },
+    "next": {
+      "title": "Next shift",
+      "empty": "When you accept an invitation, the shift shows up here."
+    },
+    "company": {
+      "title": "Upcoming shifts",
+      "empty": "No shifts in the next 7 days"
+    },
+    "missing": "Missing: {{count}}",
+    "addToCalendar": "Add to calendar",
+    "openInMaps": "Open in maps",
+    "calendarNote": "A Staffo shift. Venue: {{venue}}.",
+    "calendarFailed": "Could not open the calendar.",
+    "mapsFailed": "Could not open maps.",
+    "invitationsTeaser": {
+      "one": "You have {{count}} invitation",
+      "few": "You have {{count}} invitations",
+      "many": "You have {{count}} invitations"
+    }
+  },
+  "cancel": {
+    "title": {
+      "worker": "Cancel your shift?",
+      "company": "Remove this worker?"
+    },
+    "confirm": {
+      "worker": "Cancel shift",
+      "company": "Remove"
+    },
+    "done": {
+      "worker": "Shift cancelled",
+      "company": "The worker was removed"
+    },
+    "reasonLabel": "Reason",
+    "reasonShown": "Reason: {{reason}}",
+    "reasons": {
+      "sick": "Illness",
+      "other_job": "Another job",
+      "personal": "Personal matters",
+      "transport": "Getting there",
+      "other": "Other reason",
+      "plans_changed": "Change of plans",
+      "no_longer_needed": "Staffing needs changed"
+    },
+    "note": "Note (optional)",
+    "noteHelp": {
+      "worker": "The company will not see this note",
+      "company": "The worker will not see this note"
+    },
+    "warning": {
+      "worker": "The shift starts in less than 24 hours. The company may struggle to find a replacement.",
+      "company": "The shift starts in less than 24 hours. The worker may already be on the way."
+    },
+    "remove": "Remove",
+    "removeLabel": "Remove: {{name}}",
+    "errors": {
+      "notAccepted": "This shift is no longer active",
+      "shiftNotActive": "The shift has started or the request was cancelled",
+      "notFound": "Shift not found",
+      "invalidReason": "Choose a reason from the list",
+      "noteTooLong": "The note can be at most 300 characters"
     }
   }
 }

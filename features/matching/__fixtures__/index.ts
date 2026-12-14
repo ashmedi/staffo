@@ -23,5 +23,6 @@ export const invitation = (over: Partial<Invitation> = {}): Invitation => ({
   expires_at: '2030-03-05T10:00:00+01:00',
   created_at: '2030-03-04T10:00:00+01:00',
   responded_at: null,
+  cancel_reason: null,
   ...over,
 });

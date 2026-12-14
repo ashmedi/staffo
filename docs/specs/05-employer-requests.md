@@ -1,5 +1,7 @@
 # 05. Employer requests
 
+> Changed by [iteration 11](11-my-shifts-and-tabs.md): the request list is on the Zapytania tab and its rows show "Brakuje: n"; accepted workers can be removed from the request details.
+
 Status: **implemented, awaiting manual verification** (2026-12-09). Automated checks pass (tsc, lint, Jest: 239 tests). Not yet done: the manual checklist in Expo Go (it needs a verified employer) and the Maestro run (`employer-request.yaml`, see `.maestro/README.md`). Changed 2026-12-10 (review Q-01): a failed load of the request details offers a retry instead of "Request not found".
 Read first: `AGENTS.md`, `docs/specs/00-overview.md`, and specs `01` to `04`.
 

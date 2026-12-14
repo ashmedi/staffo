@@ -2,13 +2,16 @@ import { Stack } from 'expo-router';
 
 import { useMyProfile } from '@/features/profile/hooks';
 
+// The tabs are always underneath, so "back" works after a notification opens details from a cold start.
+export const unstable_settings = { initialRouteName: '(tabs)' };
+
 /** Role-specific screens are protected: other roles are redirected to home (deep link, back navigation). */
 export default function AppLayout() {
   const role = useMyProfile().data?.role;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="index" />
+      <Stack.Screen name="(tabs)" />
       <Stack.Screen name="settings" />
       <Stack.Screen name="help" />
       <Stack.Screen name="blocked" />

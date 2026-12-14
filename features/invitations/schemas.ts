@@ -5,7 +5,17 @@ import { cooperationTypes } from '@/features/requests/constants';
 /** Route param of the invitation details (a match id). Any UUID shape: the id only goes back to the database. */
 export const matchIdSchema = z.guid();
 
-export const invitationStatuses = ['pending', 'accepted', 'declined', 'withdrawn', 'expired', 'cancelled'] as const;
+/** `cancelled`: the whole request; `*_cancelled`: this accepted shift, by that side. */
+export const invitationStatuses = [
+  'pending',
+  'accepted',
+  'declined',
+  'withdrawn',
+  'expired',
+  'cancelled',
+  'worker_cancelled',
+  'company_cancelled',
+] as const;
 export type InvitationStatus = (typeof invitationStatuses)[number];
 
 export const myInvitationSchema = z.object({
@@ -14,6 +24,9 @@ export const myInvitationSchema = z.object({
   expires_at: z.string(),
   created_at: z.string(),
   responded_at: z.string().nullable(),
+  /** Why the shift was cancelled (a reason code). The private note is never returned. */
+  cancel_reason: z.string().nullable(),
+  cancelled_at: z.string().nullable(),
   request: z.object({
     id: z.string().min(1),
     position_id: z.number().int(),

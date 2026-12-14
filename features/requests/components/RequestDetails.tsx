@@ -9,6 +9,7 @@ import { useRefreshAvatars } from '@/features/avatars/hooks';
 import { usePositionLabel } from '@/features/catalog/usePositionLabel';
 import { InvitationsSection } from '@/features/matching/components/InvitationsSection';
 import { contactsKey, invitationsKey } from '@/features/matching/hooks';
+import { hasNotStarted, missingCount } from '@/features/shifts/mappers';
 import { colors } from '@/theme/tokens';
 
 import { mapRequestError, type RequestErrorKey } from '../errors';
@@ -162,6 +163,11 @@ function Details({
       <Row label={t('requests.form.venue')} value={`${venue.name}, ${venue.address}, ${venue.city}`} />
       <Row label={t('requests.form.rate')} value={t('requests.format.rate', { rate: request.rate })} />
       <Row label={t('requests.form.headcount')} value={String(request.headcount)} />
+      {missingCount(request) > 0 ? (
+        <Text className="mb-4 font-semibold" testID="request-missing">
+          {t('shifts.missing', { count: missingCount(request) })}
+        </Text>
+      ) : null}
       <Row
         label={t('requests.form.experience')}
         value={t(`requests.experience.${experienceKeyForMonths(request.min_experience_months)}`)}
@@ -217,7 +223,12 @@ function Details({
         className="mt-2"
       />
 
-      <InvitationsSection requestId={request.id} headcount={request.headcount} />
+      <InvitationsSection
+        requestId={request.id}
+        headcount={request.headcount}
+        startsAt={request.starts_at}
+        canRemove={request.status !== 'cancelled' && hasNotStarted(request.starts_at)}
+      />
     </Screen>
   );
 }

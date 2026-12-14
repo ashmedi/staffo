@@ -57,6 +57,8 @@ env:
 
 - runFlow: subflows/worker-wizard.yaml
 
+- tapOn:
+    id: tab-profile
 - scrollUntilVisible:
     element:
       id: avatar-edit

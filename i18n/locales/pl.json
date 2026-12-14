@@ -383,7 +383,9 @@
         "accepted": "Zaakceptowano",
         "declined": "Odrzucono",
         "withdrawn": "Wycofano",
-        "expired": "Wygasło"
+        "expired": "Wygasło",
+        "worker_cancelled": "Odwołał(a) udział",
+        "company_cancelled": "Odwołany(a) przez firmę"
       },
       "expires": "Wygasa: {{date}}",
       "withdraw": "Wycofaj",
@@ -421,13 +423,17 @@
       "declined": "Odrzucono",
       "withdrawn": "Wycofano",
       "expired": "Wygasło",
-      "cancelled": "Pracodawca anulował zapytanie"
+      "cancelled": "Pracodawca anulował zapytanie",
+      "worker_cancelled": "Anulowana przez Ciebie",
+      "company_cancelled": "Anulowana przez firmę"
     },
     "banner": {
       "declined": "Odrzucono to zaproszenie.",
       "withdrawn": "Pracodawca wycofał to zaproszenie.",
       "expired": "To zaproszenie wygasło.",
-      "cancelled": "Pracodawca anulował zapytanie."
+      "cancelled": "Pracodawca anulował zapytanie.",
+      "worker_cancelled": "Anulowana przez Ciebie.",
+      "company_cancelled": "Anulowana przez firmę."
     },
     "details": {
       "notFound": "Nie znaleziono zaproszenia",
@@ -607,6 +613,89 @@
         "question": "Jak długo ważne jest zaproszenie?",
         "answer": "24 godziny albo do rozpoczęcia zmiany, jeśli zacznie się wcześniej."
       }
+    }
+  },
+  "tabs": {
+    "start": "Start",
+    "shifts": "Zmiany",
+    "invitations": "Zaproszenia",
+    "profile": "Profil",
+    "requests": "Zapytania",
+    "company": "Firma"
+  },
+  "shifts": {
+    "upcoming": "Nadchodzące",
+    "pastTitle": "Minione",
+    "inProgress": "W trakcie",
+    "emptyUpcoming": "Nie masz nadchodzących zmian",
+    "emptyPast": "Brak minionych zmian",
+    "past": {
+      "finished": "Zakończona",
+      "cancelledByYou": "Anulowana przez Ciebie",
+      "cancelledByCompany": "Anulowana przez firmę",
+      "requestCancelled": "Zapytanie anulowane"
+    },
+    "next": {
+      "title": "Najbliższa zmiana",
+      "empty": "Gdy zaakceptujesz zaproszenie, zmiana pojawi się tutaj."
+    },
+    "company": {
+      "title": "Najbliższe zmiany",
+      "empty": "Brak zmian w najbliższych 7 dniach"
+    },
+    "missing": "Brakuje: {{count}}",
+    "addToCalendar": "Dodaj do kalendarza",
+    "openInMaps": "Otwórz w mapach",
+    "calendarNote": "Zmiana ze Staffo. Lokal: {{venue}}.",
+    "calendarFailed": "Nie udało się otworzyć kalendarza.",
+    "mapsFailed": "Nie udało się otworzyć map.",
+    "invitationsTeaser": {
+      "one": "Masz {{count}} zaproszenie",
+      "few": "Masz {{count}} zaproszenia",
+      "many": "Masz {{count}} zaproszeń"
+    }
+  },
+  "cancel": {
+    "title": {
+      "worker": "Anulować udział?",
+      "company": "Odwołać pracownika?"
+    },
+    "confirm": {
+      "worker": "Anuluj udział",
+      "company": "Odwołaj"
+    },
+    "done": {
+      "worker": "Udział anulowany",
+      "company": "Pracownik został odwołany"
+    },
+    "reasonLabel": "Powód",
+    "reasonShown": "Powód: {{reason}}",
+    "reasons": {
+      "sick": "Choroba",
+      "other_job": "Inna praca",
+      "personal": "Sprawy osobiste",
+      "transport": "Dojazd",
+      "other": "Inny powód",
+      "plans_changed": "Zmiana planów",
+      "no_longer_needed": "Zmiana zapotrzebowania"
+    },
+    "note": "Notatka (opcjonalnie)",
+    "noteHelp": {
+      "worker": "Notatka nie będzie widoczna dla firmy",
+      "company": "Notatka nie będzie widoczna dla pracownika"
+    },
+    "warning": {
+      "worker": "Zmiana zaczyna się za mniej niż 24 godziny. Firma może mieć trudność ze znalezieniem zastępstwa.",
+      "company": "Zmiana zaczyna się za mniej niż 24 godziny. Pracownik może już być w drodze."
+    },
+    "remove": "Odwołaj",
+    "removeLabel": "Odwołaj: {{name}}",
+    "errors": {
+      "notAccepted": "Ta zmiana nie jest już aktywna",
+      "shiftNotActive": "Zmiana już się rozpoczęła lub zapytanie anulowano",
+      "notFound": "Nie znaleziono zmiany",
+      "invalidReason": "Wybierz powód z listy",
+      "noteTooLong": "Notatka może mieć maksymalnie 300 znaków"
     }
   }
 }

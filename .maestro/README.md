@@ -25,6 +25,17 @@ Flows in this folder drive the real app against a real Supabase backend.
 | `worker-setup.yaml` | register, choose worker, accept consents, complete the four setup steps, see the summary, toggle visibility, confirm availability |
 | `worker-photo-placeholder.yaml` | register a worker, finish the setup, see the avatar with the edit badge on home, open the photo screen (the system photo picker cannot be automated, see spec 09) |
 
+The flows of spec 11 need the seeding below: `worker-cancel-shift.yaml` (instead of `worker-respond.yaml`,
+with a pending invitation), then `employer-sees-reopened.yaml`; `employer-remove-worker.yaml` needs a request
+with an accepted worker. `worker-cancel-shift.yaml` and `employer-remove-worker.yaml` change real data: run them
+against test accounts only.
+
+| Flow | What it checks |
+|---|---|
+| `worker-cancel-shift.yaml` | accept an invitation, see the shift in "Zmiany", cancel it, see it in "Past" |
+| `employer-sees-reopened.yaml` | the request is open again with "Brakuje: n" and "Odwołał(a) udział" |
+| `employer-remove-worker.yaml` | remove an accepted worker from the request details |
+
 ## Run against Expo Go
 
 1. Start the dev server: `npx expo start`.

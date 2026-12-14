@@ -4,15 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Button, Text } from '@/components/ui';
-import { useSession, useSignOut } from '@/features/auth/hooks';
+import { useSession } from '@/features/auth/hooks';
 import { legalDocs } from '@/lib/legal';
 
-/** Settings below Notifications: account, information, sign out and the app version. */
+/** The settings screen: account, information and the app version. */
 export function AccountSections() {
   const { t } = useTranslation();
   const router = useRouter();
   const email = useSession().session?.user.email;
-  const signOut = useSignOut();
 
   return (
     <View>
@@ -49,17 +48,7 @@ export function AccountSections() {
           className="mb-2"
         />
       ))}
-      <Button testID="settings-help" variant="secondary" title={t('help.title')} onPress={() => router.push('/help')} />
-
-      <Button
-        testID="settings-sign-out"
-        variant="ghost"
-        title={t('home.signOut')}
-        loading={signOut.isPending}
-        onPress={() => signOut.mutate()}
-        className="mt-8"
-      />
-      <Text variant="caption" className="text-center" testID="settings-version">
+      <Text variant="caption" className="mt-8 text-center" testID="settings-version">
         {t('account.sections.version', { version: Constants.expoConfig?.version ?? '' })}
       </Text>
     </View>

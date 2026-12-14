@@ -27,7 +27,15 @@ env:
 - tapOn:
     id: login-submit
 
-# Home: open the first active request
+# The request list is on the "Zapytania" tab
+- extendedWaitUntil:
+    visible:
+      id: tab-requests
+    timeout: 20000
+- tapOn:
+    id: tab-requests
+
+# Open the first active request
 - extendedWaitUntil:
     visible:
       id: request-tab-active

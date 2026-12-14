@@ -31,6 +31,8 @@ function useRequestMutationHandlers() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: requestsKey }),
         queryClient.invalidateQueries({ queryKey: ['request'] }),
+        // The employer's upcoming shifts follow the request's status.
+        queryClient.invalidateQueries({ queryKey: ['shifts'] }),
       ]),
     onError: async (error: unknown) => {
       const info = mapRequestError(error);

@@ -84,7 +84,7 @@ describe('formToRpcParams', () => {
 
 const req = (over: Partial<MyRequest>): MyRequest => ({
   id: 'x', position_id: 1, cooperation: 'single_shift', starts_at: '2030-03-05T15:00:00+01:00', ends_at: '2030-03-05T23:00:00+01:00',
-  rate: 35, headcount: 2, min_experience_months: 12, status: 'open', created_at: '2030-01-01T00:00:00Z',
+  rate: 35, headcount: 2, accepted_count: 0, min_experience_months: 12, status: 'open', created_at: '2030-01-01T00:00:00Z',
   location: { id: 'l', name: 'Kazimierz', address: 'ul. Długa 1', city: 'Kraków' }, ...over,
 });
 

@@ -26,7 +26,15 @@ env:
 - tapOn:
     id: login-submit
 
-# Home: the request with the accepted worker (active unless the last place was taken, then in the archive)
+# The request list is on the "Zapytania" tab
+- extendedWaitUntil:
+    visible:
+      id: tab-requests
+    timeout: 20000
+- tapOn:
+    id: tab-requests
+
+# The request with the accepted worker (active unless the last place was taken, then in the archive)
 - extendedWaitUntil:
     visible:
       id: request-tab-active

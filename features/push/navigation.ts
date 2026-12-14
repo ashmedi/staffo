@@ -4,10 +4,11 @@ import type { QueryClient } from '@tanstack/react-query';
 import { invitationKey, invitationsKey as myInvitationsKey, matchContactsKey } from '@/features/invitations/hooks';
 import { contactsKey, invitationsKey as requestInvitationsKey, workersKey } from '@/features/matching/hooks';
 import { requestKey, requestsKey } from '@/features/requests/hooks';
+import { shiftsKey } from '@/features/shifts/hooks';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const WORKER_KINDS = ['invitation_received', 'invitation_withdrawn', 'request_cancelled'];
+const WORKER_KINDS = ['invitation_received', 'invitation_withdrawn', 'request_cancelled', 'shift_removed'];
 const EMPLOYER_KINDS = ['invitation_accepted', 'invitation_declined', 'shift_cancelled'];
 
 const uuid = (value: unknown): string | null => (typeof value === 'string' && UUID.test(value) ? value : null);
@@ -36,6 +37,7 @@ export function invalidateForNotification(queryClient: QueryClient, data: unknow
 
   void queryClient.invalidateQueries({ queryKey: myInvitationsKey });
   void queryClient.invalidateQueries({ queryKey: requestsKey });
+  void queryClient.invalidateQueries({ queryKey: shiftsKey });
   if (matchId) {
     void queryClient.invalidateQueries({ queryKey: invitationKey(matchId) });
     void queryClient.invalidateQueries({ queryKey: matchContactsKey(matchId) });

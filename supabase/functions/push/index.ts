@@ -16,12 +16,17 @@ function render(kind: string, d: Row['data']): { title: string; body: string } {
     ? new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', timeZone: 'Europe/Warsaw' }).format(new Date(d.starts_at))
     : '';
   const what = [d.position, when].filter(Boolean).join(', ');
+  
+  const reasons: Record<string, string> = { sick: 'choroba', other_job: 'inna praca', personal: 'sprawy osobiste', transport: 'dojazd', other: 'inny powód', plans_changed: 'zmiana planów', no_longer_needed: 'zmiana zapotrzebowania' };
+  const why = d.cancel_reason && reasons[d.cancel_reason] ? ` Powód: ${reasons[d.cancel_reason]}.` : '';
+  
   switch (kind) {
     case 'invitation_received': return { title: 'Nowe zaproszenie', body: what };
     case 'invitation_accepted': return { title: 'Zaproszenie zaakceptowane', body: `${d.worker_first_name ?? 'Pracownik'} zaakceptował(a) zaproszenie: ${what}` };
     case 'invitation_declined': return { title: 'Zaproszenie odrzucone', body: `${d.worker_first_name ?? 'Pracownik'} odrzucił(a) zaproszenie: ${what}` };
     case 'invitation_withdrawn': return { title: 'Zaproszenie nieaktualne', body: what };
-	case 'shift_cancelled': return { title: 'Pracownik nie przyjdzie', body: what };
+	case 'shift_cancelled': return { title: 'Pracownik nie przyjdzie', body: `${what}.${why}` };
+    case 'shift_removed': return { title: 'Zmiana odwołana', body: `${what}.${why}` };
     case 'request_cancelled': return { title: 'Zapytanie anulowane', body: what };
     default: return { title: 'Staffo', body: '' };
   }

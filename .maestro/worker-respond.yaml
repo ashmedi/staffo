@@ -26,7 +26,13 @@ env:
 - tapOn:
     id: login-submit
 
-# Worker home: the pending invitation is in the "Pending" segment
+# The pending invitation is in the "Pending" segment of the "Zaproszenia" tab
+- extendedWaitUntil:
+    visible:
+      id: tab-invitations
+    timeout: 20000
+- tapOn:
+    id: tab-invitations
 - extendedWaitUntil:
     visible:
       id: invitations-segment-pending

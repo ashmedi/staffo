@@ -10,9 +10,11 @@ export type ScreenProps = {
   centered?: boolean;
   /** Pull-to-refresh (scrolling screens only). */
   refreshControl?: ReactElement<RefreshControlProps>;
+  /** A bottom-tab screen: the tab bar already takes the bottom safe area. */
+  tab?: boolean;
 };
 
-export function Screen({ children, scroll = true, centered = false, refreshControl }: ScreenProps) {
+export function Screen({ children, scroll = true, centered = false, refreshControl, tab = false }: ScreenProps) {
   const content = scroll ? (
     <ScrollView
       contentContainerClassName={`grow px-6 py-8 ${centered ? 'justify-center' : ''}`}
@@ -27,7 +29,7 @@ export function Screen({ children, scroll = true, centered = false, refreshContr
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-background">
+    <SafeAreaView className="flex-1 bg-background" edges={tab ? ['top', 'left', 'right'] : undefined}>
       {/* `padding` on both platforms: Android is edge-to-edge, so the window does not shrink for the
           keyboard and `height` leaves the lower fields covered. */}
       <KeyboardAvoidingView className="flex-1" behavior="padding">

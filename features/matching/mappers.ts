@@ -38,6 +38,8 @@ export const invitationTone: Record<InvitationStatus, BadgeTone> = {
   declined: 'neutral',
   withdrawn: 'neutral',
   expired: 'neutral',
+  worker_cancelled: 'warning',
+  company_cancelled: 'neutral',
 };
 
 export type InvitationView = {

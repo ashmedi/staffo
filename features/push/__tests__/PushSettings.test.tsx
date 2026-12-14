@@ -2,10 +2,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 
-import { SettingsScreen } from '../components/SettingsScreen';
+import { PushSettings } from '../components/PushSettings';
 
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
-jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }));
 jest.mock('@/features/auth/hooks', () => ({
   useSession: () => ({ session: { user: { id: 'user-1' } } }),
   useSignOut: () => ({ mutate: jest.fn() }),
@@ -38,14 +37,14 @@ async function renderScreen() {
   clients.push(queryClient);
   return render(
     <QueryClientProvider client={queryClient}>
-      <SettingsScreen />
+      <PushSettings />
     </QueryClientProvider>,
   );
 }
 
 const granted = { status: 'granted', canAskAgain: true };
 
-describe('SettingsScreen', () => {
+describe('PushSettings', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockSupported.mockReturnValue(true);

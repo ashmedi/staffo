@@ -1,5 +1,7 @@
 # 10. Account and trust basics
 
+> Changed by [iteration 11](11-my-shifts-and-tabs.md): Help and Sign out moved from Settings to Profil / Firma; Settings is opened from there (no gear on the home screen).
+
 Status: **implemented, manual check pending** (slices A to E, 2026-12-12). Google sign-in is **not** part of this iteration (it comes as 10.1).
 Read first: `AGENTS.md`, `docs/specs/00-overview.md`, and specs `01`, `02`, `03`, `07`, `08`, `09`.
 

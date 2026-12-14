@@ -31,7 +31,15 @@ export const requestContactSchema = z.object({
 export const requestContactListSchema = z.array(requestContactSchema);
 export type RequestContact = z.infer<typeof requestContactSchema>;
 
-export const invitationStatuses = ['pending', 'accepted', 'declined', 'withdrawn', 'expired'] as const;
+export const invitationStatuses = [
+  'pending',
+  'accepted',
+  'declined',
+  'withdrawn',
+  'expired',
+  'worker_cancelled',
+  'company_cancelled',
+] as const;
 export type InvitationStatus = (typeof invitationStatuses)[number];
 
 export const invitationSchema = z.object({
@@ -43,6 +51,7 @@ export const invitationSchema = z.object({
   expires_at: z.string(),
   created_at: z.string(),
   responded_at: z.string().nullable(),
+  cancel_reason: z.string().nullable(),
 });
 export const invitationListSchema = z.array(invitationSchema);
 export type Invitation = z.infer<typeof invitationSchema>;

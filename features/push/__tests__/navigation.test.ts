@@ -6,7 +6,7 @@ const MATCH = '11111111-1111-4111-8111-111111111111';
 const REQUEST = '22222222-2222-4222-8222-222222222222';
 
 describe('notificationTarget', () => {
-  it.each(['invitation_received', 'invitation_withdrawn', 'request_cancelled'])(
+  it.each(['invitation_received', 'invitation_withdrawn', 'request_cancelled', 'shift_removed'])(
     '%s opens the invitation for a worker',
     (kind) => {
       expect(notificationTarget({ kind, match_id: MATCH, request_id: REQUEST }, 'worker')).toBe(

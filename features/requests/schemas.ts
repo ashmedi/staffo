@@ -86,6 +86,7 @@ export const requestSchema = z.object({
   ends_at: z.string().nullable(),
   rate: z.number(),
   headcount: z.number().int(),
+  accepted_count: z.number().int().nonnegative(),
   min_experience_months: z.number().int(),
   status: z.enum(requestStatuses),
   created_at: z.string(),

@@ -13,7 +13,7 @@ import { InvitationRow } from './InvitationRow';
 
 type Tab = 'pending' | 'history';
 
-/** "Invitations" on the worker home: Pending / History. Pull-to-refresh is done by the screen. */
+/** The invitations inbox: Pending / History. Pull-to-refresh is done by the screen. */
 export function WorkerInvitations() {
   const { t } = useTranslation();
   const invitations = useMyInvitations();

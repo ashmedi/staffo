@@ -15,6 +15,8 @@ export const statusTone: Record<InvitationStatus, BadgeTone> = {
   withdrawn: 'neutral',
   expired: 'neutral',
   cancelled: 'warning',
+  worker_cancelled: 'neutral',
+  company_cancelled: 'warning',
 };
 
 export type StatusView = {
@@ -24,7 +26,7 @@ export type StatusView = {
   /** The employer's contact is shown. */
   showContact: boolean;
   /** A banner explaining a final status (the i18n key part), or null. */
-  banner: 'declined' | 'withdrawn' | 'expired' | 'cancelled' | null;
+  banner: Exclude<InvitationStatus, 'pending' | 'accepted'> | null;
 };
 
 export function statusView(status: InvitationStatus): StatusView {

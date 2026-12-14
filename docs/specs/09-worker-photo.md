@@ -1,5 +1,7 @@
 # 09. Worker profile photo
 
+> Changed by [iteration 11](11-my-shifts-and-tabs.md): the photo screen is opened from the Profil tab.
+
 Status: **implemented, manual check pending** (2026-12-10). It needs a **new development build**, see section 4.
 Read first: `AGENTS.md`, `docs/specs/00-overview.md`, and specs `03`, `06`, `07`.
 

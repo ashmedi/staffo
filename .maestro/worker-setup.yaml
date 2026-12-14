@@ -60,15 +60,21 @@ env:
 - assertVisible:
     id: home-role
     text: Pracownik|Worker
-- assertVisible:
-    id: worker-summary
-
-# Visibility switch and availability confirmation
-- tapOn:
-    id: visibility-switch
-- tapOn:
-    id: visibility-switch
+# Start tab: confirm the availability
 - tapOn:
     id: confirm-availability
+
+# Profile tab: the summary and the visibility switch
+- tapOn:
+    id: tab-profile
+- assertVisible:
+    id: worker-summary
+- scrollUntilVisible:
+    element:
+      id: visibility-switch
+- tapOn:
+    id: visibility-switch
+- tapOn:
+    id: visibility-switch
 - assertVisible:
     id: edit-profile

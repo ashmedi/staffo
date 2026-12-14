@@ -49,6 +49,7 @@ app/                    Expo Router routes only (thin screens)
   _layout.tsx           providers + route guard
   (auth)/               login, register
   (app)/                signed-in area
+    (tabs)/             bottom tabs by role; other screens push on top of them
 components/ui/          design-system primitives (Button, TextField, Screen, Text...)
 features/<feature>/     api.ts (Supabase calls), hooks.ts (TanStack Query), schemas.ts (Zod), components/
 lib/                    supabase.ts, queryClient.ts, env.ts, utils

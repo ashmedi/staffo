@@ -49,7 +49,7 @@ jest.mock('../hooks', () => ({
 const ID = '3f2b8d1e-6c1a-4b53-9a8e-2f6d1c0b7a11';
 const request = (over: Partial<MyRequest> = {}): MyRequest => ({
   id: ID, position_id: 1, cooperation: 'single_shift', starts_at: '2030-03-05T15:00:00+01:00', ends_at: '2030-03-05T23:00:00+01:00',
-  rate: 35, headcount: 2, min_experience_months: 12, status: 'open', created_at: '2030-01-01T00:00:00Z',
+  rate: 35, headcount: 2, accepted_count: 0, min_experience_months: 12, status: 'open', created_at: '2030-01-01T00:00:00Z',
   location: { id: 'l', name: 'Kazimierz', address: 'ul. Długa 1', city: 'Kraków' }, ...over,
 });
 
@@ -68,7 +68,7 @@ const renderDetails = (id: string | undefined) =>
 
 const invitation = (over: Partial<Invitation> = {}): Invitation => ({
   match_id: 'm1', worker_id: 'w1', first_name: 'Michał', initiated_by: 'company', status: 'pending',
-  expires_at: '2030-03-05T10:00:00+01:00', created_at: '2030-03-04T10:00:00+01:00', responded_at: null, ...over,
+  expires_at: '2030-03-05T10:00:00+01:00', created_at: '2030-03-04T10:00:00+01:00', responded_at: null, cancel_reason: null, ...over,
 });
 
 describe('RequestDetails', () => {
@@ -270,5 +270,42 @@ describe('RequestDetails', () => {
     await renderDetails(ID);
     expect(screen.getByTestId('request-position')).toBeOnTheScreen();
     expect(screen.getByTestId('request-refresh-error')).toHaveTextContent(/Brak połączenia z internetem/);
+  });
+});
+
+describe('RequestDetails: removing an accepted worker (spec 11)', () => {
+  beforeEach(() => {
+    mockInvitations = [
+      invitation({ status: 'accepted' }),
+      invitation({ match_id: 'm2', worker_id: 'w2', first_name: 'Ola', status: 'worker_cancelled', cancel_reason: 'sick' }),
+      invitation({ match_id: 'm3', worker_id: 'w3', first_name: 'Jan', status: 'company_cancelled', cancel_reason: 'other' }),
+    ];
+    mockContacts = [];
+    mockRequest = { data: request({ accepted_count: 1 }), isPending: false, isError: false };
+  });
+
+  it('offers "Odwołaj" on accepted rows only, and opens the company dialog', async () => {
+    await renderDetails(ID);
+    expect(screen.queryByTestId('invitation-remove-m2')).toBeNull();
+    expect(screen.queryByTestId('invitation-remove-m3')).toBeNull();
+    await fireEvent.press(screen.getByTestId('invitation-remove-m1'));
+    expect(screen.getByTestId('cancel-reason-plans_changed')).toBeOnTheScreen();
+  });
+
+  it('shows who cancelled, why, and what is missing', async () => {
+    await renderDetails(ID);
+    expect(screen.getByTestId('invitation-status-m2')).toHaveTextContent('Odwołał(a) udział');
+    expect(screen.getByTestId('invitation-status-m3')).toHaveTextContent('Odwołany(a) przez firmę');
+    expect(screen.getByTestId('invitation-reason-m2')).toHaveTextContent('Powód: Choroba');
+    expect(screen.getByTestId('request-missing')).toHaveTextContent('Brakuje: 1');
+  });
+
+  it.each([
+    ['started', { status: 'expired' as const, starts_at: '2020-03-05T15:00:00+01:00' }],
+    ['cancelled', { status: 'cancelled' as const }],
+  ])('offers nothing for a %s request', async (_name, over) => {
+    mockRequest = { data: request(over), isPending: false, isError: false };
+    await renderDetails(ID);
+    expect(screen.queryByTestId('invitation-remove-m1')).toBeNull();
   });
 });

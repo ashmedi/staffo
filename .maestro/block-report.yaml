@@ -22,6 +22,13 @@ env:
 - hideKeyboard
 - tapOn:
     id: login-submit
+# The request list is on the "Zapytania" tab
+- extendedWaitUntil:
+    visible:
+      id: tab-requests
+    timeout: 20000
+- tapOn:
+    id: tab-requests
 - extendedWaitUntil:
     visible:
       id: request-row-.*

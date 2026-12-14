@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { Text } from '@/components/ui';
 import { usePositionLabel } from '@/features/catalog/usePositionLabel';
+import { missingCount } from '@/features/shifts/mappers';
 
 import { formatSchedule } from '../format';
 import type { MyRequest } from '../schemas';
@@ -15,6 +16,7 @@ export function RequestRow({ request }: { request: MyRequest }) {
   const positionLabel = usePositionLabel();
   const position = positionLabel(request.position_id);
   const cooperation = t(`requests.cooperation.${request.cooperation}`);
+  const missing = missingCount(request);
 
   return (
     <Pressable
@@ -35,6 +37,11 @@ export function RequestRow({ request }: { request: MyRequest }) {
       <Text variant="caption" className="mt-1">
         {t('requests.format.rateAndPeople', { rate: request.rate, count: request.headcount })}
       </Text>
+      {missing > 0 ? (
+        <Text className="mt-1 text-sm font-semibold" testID={`request-missing-${request.id}`}>
+          {t('shifts.missing', { count: missing })}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }

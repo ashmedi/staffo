@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Iteration 11: my shifts, cancelling, bottom tabs (implemented and tested 2026-12-14)
+- **Bottom tabs:** worker Start, Zmiany, Zaproszenia (badge), Profil; employer Start, Zapytania, Firma. The single home screens are gone.
+- **Worker:** upcoming and past shifts, next shift on Start, add to calendar, open in maps, cancel an accepted shift.
+- **Employer:** "Najbliższe zmiany" (7 days, no phones), remove an accepted worker, "Brakuje: n".
+- **Settings:** the notifications switch moved to Profil / Firma, with Help and Sign out; the gear is removed.
+- New libraries: `@expo/vector-icons`, `expo-calendar`. **A new development build is required.**
+- Backend (maintained separately): migrations `20261214080000` and `20261214090000` (applied), `types/database.ts` regenerated. The `push` function handles `shift_removed` and names the cancellation reason.
+- Tested by the product owner.
+
 ### Bigger settings button (2026-12-13, review F-42)
 - The gear on both home screens was tiny: its size classes do not exist in the theme. It is now a 44 pt round button with a 28 pt glyph. The status-screen circle from the same finding is unchanged.
 
