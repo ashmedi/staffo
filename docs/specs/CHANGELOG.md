@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Visual consistency: screen headers (2026-12-14, not checked on a device)
+- One rule for every screen: a screen opened from another one shows "Wróć" at the top left (pinned); any other screen shows the logo in the same place. Never both. It is built into `Screen` (`back`, `headerRight`, `logo`).
+- "Wróć" buttons at the bottom of forms, settings, legal texts, account deletion and setup steps moved to the top. The logo is now also on every tab and on setup, gate and error screens.
+- Zapytania has a title ("Moje zapytania"); the Zaproszenia title has the same size as the other tabs.
+- Unchanged: the report/block menu and the cancel dialog keep their buttons at the bottom; the password reset keeps its "cancel" button.
+
 ### Iteration 11: my shifts, cancelling, bottom tabs (implemented and tested 2026-12-14)
 - **Bottom tabs:** worker Start, Zmiany, Zaproszenia (badge), Profil; employer Start, Zapytania, Firma. The single home screens are gone.
 - **Worker:** upcoming and past shifts, next shift on Start, add to calendar, open in maps, cancel an accepted shift.

@@ -27,7 +27,7 @@ export function RequestDetails({ id }: { id: string | undefined }) {
 
   if (validId && request.isPending) {
     return (
-      <Screen scroll={false} centered>
+      <Screen scroll={false} centered back={{ testID: 'request-back', onPress: () => router.back() }}>
         <ActivityIndicator color={colors.text} accessibilityLabel={t('common.loading')} />
       </Screen>
     );
@@ -37,19 +37,12 @@ export function RequestDetails({ id }: { id: string | undefined }) {
   // The request could not be loaded (for example offline): say why and offer a retry.
   if (validId && !request.data && loadError && !loadError.notFound) {
     return (
-      <Screen scroll={false} centered>
+      <Screen scroll={false} centered back={{ testID: 'request-back', onPress: () => router.back() }}>
         <View testID="request-load-error">
           <Text variant="error" className="mb-6">
             {t(loadError.key)}
           </Text>
           <Button testID="request-retry" title={t('common.retry')} onPress={() => void request.refetch()} />
-          <Button
-            testID="request-back"
-            variant="ghost"
-            title={t('common.back')}
-            onPress={() => router.back()}
-            className="mt-2"
-          />
         </View>
       </Screen>
     );
@@ -57,13 +50,12 @@ export function RequestDetails({ id }: { id: string | undefined }) {
   // `null` or an invalid id: "Request not found" with a way back.
   if (!validId || !request.data) {
     return (
-      <Screen scroll={false} centered>
+      <Screen scroll={false} centered back={{ testID: 'request-back', onPress: () => router.back() }}>
         <View testID="request-not-found">
           <Text variant="title">{t('requests.details.notFound')}</Text>
-          <Text variant="caption" className="mb-6 mt-2">
+          <Text variant="caption" className="mt-2">
             {t('requests.details.notFoundBody')}
           </Text>
-          <Button testID="request-back" title={t('common.back')} onPress={() => router.back()} />
         </View>
       </Screen>
     );
@@ -140,11 +132,9 @@ function Details({
           }}
         />
       }
+      back={{ testID: 'request-back', onPress: () => router.back() }}
+      headerRight={<StatusBadge status={request.status} testID="request-status" />}
     >
-      <View className="mb-4 flex-row items-center justify-between">
-        <Button testID="request-back" variant="ghost" title={t('common.back')} onPress={() => router.back()} />
-        <StatusBadge status={request.status} testID="request-status" />
-      </View>
       {refreshErrorKey ? (
         <Text variant="error" className="mb-4" testID="request-refresh-error">
           {t(refreshErrorKey)}

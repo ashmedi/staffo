@@ -35,7 +35,7 @@ export function WorkerInvitations() {
   return (
     <View testID="worker-invitations">
       <View className="mb-3 flex-row items-center">
-        <Text variant="heading" className="mr-2">
+        <Text variant="title" className="mr-2">
           {t('invitations.title')}
         </Text>
         {groups.pending.length > 0 ? (

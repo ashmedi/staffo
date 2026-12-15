@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Button, Logo, Screen, Text } from '@/components/ui';
+import { Button, Screen, Text } from '@/components/ui';
 import { ForgotPasswordForm } from '@/features/account/components/ForgotPasswordForm';
 
 export default function ForgotPasswordScreen() {
@@ -10,10 +10,9 @@ export default function ForgotPasswordScreen() {
   const router = useRouter();
 
   return (
-    <Screen centered>
+    <Screen logo>
       <View className="mb-8">
-        <Logo />
-        <Text variant="title" className="mt-6">
+        <Text variant="title">
           {t('account.forgot.title')}
         </Text>
         <Text variant="caption" className="mt-1">

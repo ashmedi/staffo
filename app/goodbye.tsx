@@ -7,7 +7,7 @@ export default function GoodbyeScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   return (
-    <Screen centered>
+    <Screen logo centered>
       <Text variant="title" className="mb-6" testID="goodbye-title">
         {t('account.delete.done')}
       </Text>

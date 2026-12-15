@@ -14,7 +14,7 @@ export function RoleStep() {
   const [role, setRole] = useState<Role | null>(null);
 
   return (
-    <Screen>
+    <Screen logo>
       <StepIndicator current={1} total={2} />
       <Text variant="title" className="mt-4">
         {t('onboarding.role.title')}

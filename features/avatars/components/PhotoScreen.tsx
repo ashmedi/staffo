@@ -112,15 +112,8 @@ export function PhotoScreen() {
   const working = setPhoto.isPending || removePhoto.isPending;
 
   return (
-    <Screen>
-      <Button
-        testID="photo-back"
-        variant="ghost"
-        title={t('common.back')}
-        onPress={() => router.back()}
-        className="self-start"
-      />
-      <Text variant="title" className="mt-2" testID="photo-title">
+    <Screen back={{ testID: 'photo-back', onPress: () => router.back() }}>
+      <Text variant="title" testID="photo-title">
         {t('photo.title')}
       </Text>
 

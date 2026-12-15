@@ -34,7 +34,7 @@ export function AwaitingVerification() {
   useRefetchOnForeground(refetch);
 
   return (
-    <Screen refreshControl={<RefreshControl refreshing={company.isRefetching} onRefresh={() => void company.refetch()} />}>
+    <Screen logo refreshControl={<RefreshControl refreshing={company.isRefetching} onRefresh={() => void company.refetch()} />}>
       <StatusView
         icon="…"
         title={t('employer.awaiting.title')}

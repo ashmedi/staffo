@@ -1,6 +1,7 @@
 export { Button, type ButtonProps, type ButtonVariant } from './Button';
 export { Avatar, type AvatarProps } from './Avatar';
 export { Logo } from './Logo';
+export { BackButton, type BackButtonProps } from './BackButton';
 export { Screen, type ScreenProps } from './Screen';
 export { Text, type TextProps, type TextVariant } from './Text';
 export { TextField, type TextFieldHandle, type TextFieldProps } from './TextField';

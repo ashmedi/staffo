@@ -19,6 +19,7 @@ export function CompanyTab() {
   return (
     <Screen
       tab
+      logo
       refreshControl={<RefreshControl refreshing={company.isRefetching} onRefresh={() => void company.refetch()} />}
     >
       <Text variant="title">{t('tabs.company')}</Text>

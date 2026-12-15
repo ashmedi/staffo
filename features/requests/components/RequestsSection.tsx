@@ -21,9 +21,6 @@ export function RequestsSection() {
 
   return (
     <View>
-      <Text variant="heading" className="mb-3">
-        {t('requests.home.title')}
-      </Text>
       <SegmentedSwitch
         options={[
           { value: 'active', label: t('requests.home.active'), testID: 'request-tab-active' },

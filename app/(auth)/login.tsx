@@ -2,7 +2,7 @@ import { Link, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Button, Logo, Screen, Text } from '@/components/ui';
+import { Button, Screen, Text } from '@/components/ui';
 import { LoginForm } from '@/features/auth/components/LoginForm';
 import { LegalLinks } from '@/features/legal/components/LegalLinks';
 
@@ -11,10 +11,9 @@ export default function LoginScreen() {
   const router = useRouter();
 
   return (
-    <Screen centered>
+    <Screen logo>
       <View className="mb-8">
-        <Logo />
-        <Text variant="title" className="mt-6">
+        <Text variant="title">
           {t('auth.login.title')}
         </Text>
         <Text variant="caption" className="mt-1">

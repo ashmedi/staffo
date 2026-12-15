@@ -15,14 +15,10 @@ export function BlockedList() {
   const unblock = useUnblock();
 
   return (
-    <Screen refreshControl={<RefreshControl refreshing={blocks.isRefetching} onRefresh={() => void blocks.refetch()} />}>
-      <Button
-        testID="blocked-back"
-        variant="ghost"
-        title={t('common.back')}
-        onPress={() => router.back()}
-        className="self-start"
-      />
+    <Screen
+      back={{ testID: 'blocked-back', onPress: () => router.back() }}
+      refreshControl={<RefreshControl refreshing={blocks.isRefetching} onRefresh={() => void blocks.refetch()} />}
+    >
       <Text variant="title" className="mb-4">
         {t('safety.blockedTitle')}
       </Text>

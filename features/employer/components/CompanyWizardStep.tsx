@@ -27,7 +27,10 @@ export function CompanyWizardStep({ step, title, children, finish }: Props) {
   const valid = issues.length === 0;
 
   return (
-    <Screen>
+    <Screen
+      logo={step === 1}
+      back={step > 1 ? { testID: 'wizard-back', disabled: finish?.loading, onPress: () => router.back() } : undefined}
+    >
       <StepIndicator current={step} total={3} />
       <Text variant="title" className="mb-6 mt-4">
         {title}
@@ -61,15 +64,6 @@ export function CompanyWizardStep({ step, title, children, finish }: Props) {
           className="mt-6"
         />
       )}
-      {step > 1 ? (
-        <Button
-          testID="wizard-back"
-          variant="ghost"
-          title={t('common.back')}
-          disabled={finish?.loading}
-          onPress={() => router.back()}
-        />
-      ) : null}
       <SignOutButton />
     </Screen>
   );

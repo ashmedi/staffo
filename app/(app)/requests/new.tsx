@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator } from 'react-native';
@@ -12,6 +12,7 @@ import { colors } from '@/theme/tokens';
 
 export default function NewRequestScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
   const { from } = useLocalSearchParams<{ from?: string }>();
   const sourceId = requestIdSchema.safeParse(from).success ? from : undefined;
   const source = useMyRequest(sourceId);
@@ -20,7 +21,7 @@ export default function NewRequestScreen() {
   // "Create similar": wait for the source request; if it cannot be loaded, show an empty form.
   if (sourceId && source.isPending) {
     return (
-      <Screen scroll={false} centered>
+      <Screen scroll={false} centered back={{ testID: 'request-cancel-form', onPress: () => router.back() }}>
         <ActivityIndicator color={colors.text} accessibilityLabel={t('common.loading')} />
       </Screen>
     );

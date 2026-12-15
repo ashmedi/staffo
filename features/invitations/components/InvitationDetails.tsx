@@ -39,20 +39,19 @@ export function InvitationDetails({ id }: { id: string | undefined }) {
 
   if (validId && invitation.isPending) {
     return (
-      <Screen scroll={false} centered>
+      <Screen scroll={false} centered back={{ testID: 'invitation-back', onPress: goHome }}>
         <ActivityIndicator color={colors.text} accessibilityLabel={t('common.loading')} />
       </Screen>
     );
   }
   if (validId && invitation.isError) {
     return (
-      <Screen scroll={false} centered>
+      <Screen scroll={false} centered back={{ testID: 'invitation-back', onPress: goHome }}>
         <View testID="invitation-error">
           <Text variant="error" className="mb-4">
             {t(mapInvitationError(invitation.error).key)}
           </Text>
           <Button testID="invitation-retry" title={t('common.retry')} onPress={() => void invitation.refetch()} />
-          <Button testID="invitation-back" variant="ghost" title={t('common.back')} onPress={goHome} className="mt-2" />
         </View>
       </Screen>
     );
@@ -60,13 +59,12 @@ export function InvitationDetails({ id }: { id: string | undefined }) {
   // `null` (it does not exist or is not the caller's) or an invalid id.
   if (!validId || !invitation.data) {
     return (
-      <Screen scroll={false} centered>
+      <Screen scroll={false} centered back={{ testID: 'invitation-back', onPress: goHome }}>
         <View testID="invitation-not-found">
           <Text variant="title">{t('invitations.details.notFound')}</Text>
-          <Text variant="caption" className="mb-6 mt-2">
+          <Text variant="caption" className="mt-2">
             {t('invitations.details.notFoundBody')}
           </Text>
-          <Button testID="invitation-back" title={t('common.back')} onPress={goHome} />
         </View>
       </Screen>
     );
@@ -135,9 +133,10 @@ function Details({
     ]);
 
   return (
-    <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-      <View className="mb-4 flex-row items-center justify-between">
-        <Button testID="invitation-back" variant="ghost" title={t('common.back')} onPress={goHome} />
+    <Screen
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      back={{ testID: 'invitation-back', onPress: goHome }}
+      headerRight={
         <View className="flex-row items-center">
           <Badge testID="invitation-status" tone={view.tone} label={t(`invitations.status.${status}`)} />
           <SafetyMenu
@@ -146,7 +145,8 @@ function Details({
             onBlocked={goHome}
           />
         </View>
-      </View>
+      }
+    >
       <Text variant="title" className="mb-1" testID="invitation-company">
         {invitation.company.name}
       </Text>

@@ -11,6 +11,7 @@ export function InvitationsTab() {
   return (
     <Screen
       tab
+      logo
       refreshControl={
         <RefreshControl refreshing={invitations.isRefetching} onRefresh={() => void invitations.refetch()} />
       }

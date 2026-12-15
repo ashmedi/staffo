@@ -37,7 +37,7 @@ export function DeleteAccountForm({ onCancel }: { onCancel: () => void }) {
     ]);
 
   return (
-    <Screen>
+    <Screen back={{ testID: 'delete-cancel', disabled: busy, onPress: onCancel }}>
       <Text variant="title">{t('account.delete.title')}</Text>
       <Text className="mt-2">{t('account.delete.warning')}</Text>
       <View className="my-4">
@@ -66,14 +66,6 @@ export function DeleteAccountForm({ onCancel }: { onCancel: () => void }) {
         disabled={password.length === 0}
         loading={busy}
         onPress={confirm}
-      />
-      <Button
-        testID="delete-cancel"
-        variant="ghost"
-        title={t('common.back')}
-        disabled={busy}
-        onPress={onCancel}
-        className="mt-2"
       />
     </Screen>
   );

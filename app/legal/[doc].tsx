@@ -2,7 +2,7 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Button, Screen, Text } from '@/components/ui';
+import { Screen, Text } from '@/components/ui';
 import { LegalDocument } from '@/features/legal/components/LegalDocument';
 import { legalParamsSchema } from '@/features/onboarding/schemas';
 
@@ -14,20 +14,13 @@ export default function LegalScreen() {
   if (!parsed.success) return <Redirect href="/" />;
 
   return (
-    <Screen>
+    <Screen back={{ testID: 'legal-back', onPress: () => router.back() }}>
       <View className="mb-4 self-start rounded-control bg-surface px-3 py-1">
         <Text variant="caption" testID="legal-draft-badge">
           {t('legal.draftBadge')}
         </Text>
       </View>
       <LegalDocument doc={parsed.data.doc} />
-      <Button
-        testID="legal-back"
-        variant="secondary"
-        title={t('common.back')}
-        onPress={() => router.back()}
-        className="mt-6"
-      />
     </Screen>
   );
 }

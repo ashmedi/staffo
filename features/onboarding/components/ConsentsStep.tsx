@@ -30,7 +30,7 @@ export function ConsentsStep({ role }: { role: Role }) {
   const openDoc = (doc: LegalDoc) => router.push({ pathname: '/legal/[doc]', params: { doc } });
 
   return (
-    <Screen>
+    <Screen back={{ testID: 'consent-back', disabled: complete.isPending, onPress: () => router.back() }}>
       <StepIndicator current={2} total={2} />
       <Text variant="title" className="mt-4">
         {t('onboarding.consents.title')}
@@ -88,13 +88,6 @@ export function ConsentsStep({ role }: { role: Role }) {
         loading={complete.isPending}
         onPress={finish}
         className="mt-6"
-      />
-      <Button
-        testID="consent-back"
-        variant="ghost"
-        title={t('common.back')}
-        disabled={complete.isPending}
-        onPress={() => router.back()}
       />
       <SignOutButton />
     </Screen>

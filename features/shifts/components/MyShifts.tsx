@@ -21,6 +21,7 @@ export function MyShifts() {
   return (
     <Screen
       tab
+      logo
       refreshControl={<RefreshControl refreshing={shifts.isRefetching} onRefresh={() => void shifts.refetch()} />}
     >
       <Text variant="title" className="mb-4">

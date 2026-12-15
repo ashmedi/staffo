@@ -22,7 +22,7 @@ export function CompanyEditScreen() {
 
   if (company.isPending) {
     return (
-      <Screen scroll={false} centered>
+      <Screen scroll={false} centered back={{ testID: 'company-edit-cancel', onPress: () => router.back() }}>
         <ActivityIndicator color={colors.text} accessibilityLabel={t('common.loading')} />
       </Screen>
     );
@@ -30,10 +30,9 @@ export function CompanyEditScreen() {
   // Only when there is nothing to edit: a failed background refresh must not throw away typed input.
   if (!company.data) {
     return (
-      <Screen scroll={false} centered>
+      <Screen scroll={false} centered back={{ testID: 'company-edit-cancel', onPress: () => router.back() }}>
         <Text variant="error">{t('common.errors.unknown')}</Text>
         <Button variant="ghost" title={t('common.retry')} onPress={() => void company.refetch()} className="self-start" />
-        <Button variant="ghost" title={t('common.back')} onPress={() => router.back()} className="self-start" />
       </Screen>
     );
   }
@@ -78,7 +77,7 @@ function CompanyFormBody({
   });
 
   return (
-    <Screen>
+    <Screen back={{ testID: 'company-edit-cancel', disabled: isPending, onPress: () => router.back() }}>
       <Text variant="title" className="mb-6">
         {t('employer.edit.title')}
       </Text>
@@ -101,13 +100,6 @@ function CompanyFormBody({
       ) : null}
       <View className="mt-4">
         <Button testID="company-edit-save" title={t('employer.edit.save')} loading={isPending} onPress={submit} />
-        <Button
-          testID="company-edit-cancel"
-          variant="ghost"
-          title={t('common.back')}
-          disabled={isPending}
-          onPress={() => router.back()}
-        />
       </View>
     </Screen>
   );

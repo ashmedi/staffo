@@ -18,7 +18,7 @@ export function NotificationPrompt() {
   };
 
   return (
-    <Screen scroll={false} centered>
+    <Screen logo scroll={false} centered>
       <Text variant="title" testID="prompt-title">
         {t('notifications.prompt.title')}
       </Text>

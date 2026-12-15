@@ -73,9 +73,6 @@ export function WorkersList({ id }: { id: string | undefined }) {
 
   const header = (
     <View className="mb-4">
-      <View className="mb-2 flex-row items-center">
-        <Button testID="workers-back" variant="ghost" title={t('common.back')} onPress={() => router.back()} />
-      </View>
       <Text variant="title">{t('matching.workers.title')}</Text>
       {request.data ? (
         <Text variant="caption" className="mt-1" testID="workers-summary">
@@ -90,9 +87,11 @@ export function WorkersList({ id }: { id: string | undefined }) {
 
   if (notFound) return null;
 
+  const back = { testID: 'workers-back', onPress: () => router.back() };
+
   if (search.isPending) {
     return (
-      <Screen>
+      <Screen back={back}>
         {header}
         <ActivityIndicator color={colors.text} className="mt-8" accessibilityLabel={t('common.loading')} />
       </Screen>
@@ -101,7 +100,7 @@ export function WorkersList({ id }: { id: string | undefined }) {
 
   if (searchError?.notOpen) {
     return (
-      <Screen>
+      <Screen back={back}>
         {header}
         <View testID="workers-not-open" className="mt-4">
           <Text variant="heading">{t('matching.workers.notOpen')}</Text>
@@ -117,7 +116,7 @@ export function WorkersList({ id }: { id: string | undefined }) {
   // A failed refresh keeps the list that is already on screen (the message is shown above it).
   if (search.isError && !search.data) {
     return (
-      <Screen>
+      <Screen back={back}>
         {header}
         <View testID="workers-error" className="mt-4">
           <Text variant="error">{t(searchError?.key ?? 'common.errors.unknown')}</Text>
@@ -135,6 +134,7 @@ export function WorkersList({ id }: { id: string | undefined }) {
 
   return (
     <Screen
+      back={back}
       refreshControl={
         <RefreshControl
           refreshing={search.isRefetching}

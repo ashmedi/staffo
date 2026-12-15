@@ -9,7 +9,7 @@ export function ProfileErrorView({ onRetry, retrying }: { onRetry: () => void; r
   const { t } = useTranslation();
   const signOut = useSignOut();
   return (
-    <Screen scroll={false} centered>
+    <Screen logo scroll={false} centered>
       <View testID="profile-error">
         <Text variant="title">{t('profile.error.title')}</Text>
         <Text variant="caption" className="mb-6 mt-2">

@@ -28,8 +28,7 @@ export function Help() {
   };
 
   return (
-    <Screen>
-      <Button testID="help-back" variant="ghost" title={t('common.back')} onPress={() => router.back()} className="self-start" />
+    <Screen back={{ testID: 'help-back', onPress: () => router.back() }}>
       <Text variant="title" className="mb-4">
         {t('help.title')}
       </Text>

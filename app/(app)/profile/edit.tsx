@@ -23,7 +23,7 @@ export default function EditProfileScreen() {
 
   if (profile.isPending) {
     return (
-      <Screen scroll={false} centered>
+      <Screen scroll={false} centered back={{ testID: 'edit-cancel', onPress: () => router.back() }}>
         <ActivityIndicator color={colors.text} accessibilityLabel={t('common.loading')} />
       </Screen>
     );
@@ -31,10 +31,9 @@ export default function EditProfileScreen() {
   // Only when there is nothing to edit: a failed background refresh must not throw away typed input.
   if (!profile.data) {
     return (
-      <Screen scroll={false} centered>
+      <Screen scroll={false} centered back={{ testID: 'edit-cancel', onPress: () => router.back() }}>
         <Text variant="error">{t('common.errors.unknown')}</Text>
         <Button variant="ghost" title={t('common.retry')} onPress={() => void profile.refetch()} className="self-start" />
-        <Button variant="ghost" title={t('common.back')} onPress={() => router.back()} className="self-start" />
       </Screen>
     );
   }
@@ -59,6 +58,7 @@ function EditForm({ initial }: { initial: WorkerFormValues }) {
 
 function EditBody({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
+  const router = useRouter();
   const { submit, isPending, bannerKey } = useSubmitWorkerForm({ onSaved: onDone });
 
   const sections = [
@@ -69,7 +69,7 @@ function EditBody({ onDone }: { onDone: () => void }) {
   ];
 
   return (
-    <Screen>
+    <Screen back={{ testID: 'edit-cancel', disabled: isPending, onPress: () => router.back() }}>
       <Text variant="title" className="mb-6">
         {t('worker.edit.title')}
       </Text>
@@ -87,13 +87,6 @@ function EditBody({ onDone }: { onDone: () => void }) {
         </Text>
       ) : null}
       <Button testID="edit-save" title={t('worker.edit.save')} loading={isPending} onPress={submit} />
-      <BackButton disabled={isPending} />
     </Screen>
   );
-}
-
-function BackButton({ disabled }: { disabled: boolean }) {
-  const { t } = useTranslation();
-  const router = useRouter();
-  return <Button testID="edit-cancel" variant="ghost" title={t('common.back')} disabled={disabled} onPress={() => router.back()} />;
 }

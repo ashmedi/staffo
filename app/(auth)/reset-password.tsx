@@ -2,7 +2,7 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Logo, Screen, Text } from '@/components/ui';
+import { Screen, Text } from '@/components/ui';
 import { ResetPasswordForm } from '@/features/account/components/ResetPasswordForm';
 
 export default function ResetPasswordScreen() {
@@ -13,10 +13,9 @@ export default function ResetPasswordScreen() {
   if (!email) return <Redirect href="/forgot-password" />;
 
   return (
-    <Screen centered>
+    <Screen logo>
       <View className="mb-8">
-        <Logo />
-        <Text variant="title" className="mt-6">
+        <Text variant="title">
           {t('account.forgot.title')}
         </Text>
         <Text variant="caption" className="mt-1" testID="reset-sent">

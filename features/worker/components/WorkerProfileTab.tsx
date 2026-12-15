@@ -27,6 +27,7 @@ export function WorkerProfileTab({ firstName }: { firstName: string | undefined 
   return (
     <Screen
       tab
+      logo
       refreshControl={
         <RefreshControl
           refreshing={profile.isRefetching}

@@ -33,6 +33,7 @@ export function WorkerStart({ firstName }: { firstName: string | undefined }) {
   return (
     <Screen
       tab
+      logo
       refreshControl={
         <RefreshControl
           refreshing={profile.isRefetching || invitations.isRefetching || shifts.isRefetching}

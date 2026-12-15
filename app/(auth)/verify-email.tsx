@@ -2,7 +2,7 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Logo, Screen, Text } from '@/components/ui';
+import { Screen, Text } from '@/components/ui';
 import { VerifyEmailForm } from '@/features/account/components/VerifyEmailForm';
 
 export default function VerifyEmailScreen() {
@@ -14,10 +14,9 @@ export default function VerifyEmailScreen() {
   if (!email) return <Redirect href="/login" />;
 
   return (
-    <Screen centered>
+    <Screen logo>
       <View className="mb-8">
-        <Logo />
-        <Text variant="title" className="mt-6">
+        <Text variant="title">
           {t('account.verify.title')}
         </Text>
         <Text variant="caption" className="mt-1">

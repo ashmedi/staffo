@@ -24,6 +24,7 @@ export function EmployerStart({ firstName }: { firstName: string | undefined }) 
   return (
     <Screen
       tab
+      logo
       refreshControl={
         <RefreshControl
           refreshing={shifts.isRefetching || company.isRefetching}

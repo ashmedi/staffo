@@ -65,7 +65,7 @@ function RequestFormBody() {
   });
 
   return (
-    <Screen scroll={false}>
+    <Screen scroll={false} back={{ testID: 'request-cancel-form', disabled: pending, onPress: () => router.back() }}>
       <Text variant="title" className="mb-4">
         {t('requests.form.title')}
       </Text>
@@ -89,13 +89,6 @@ function RequestFormBody() {
         loading={pending}
         onPress={() => void submit()}
         className="mt-4"
-      />
-      <Button
-        testID="request-cancel-form"
-        variant="ghost"
-        title={t('common.back')}
-        disabled={pending}
-        onPress={() => router.back()}
       />
     </Screen>
   );

@@ -7,7 +7,7 @@ export default function NotFoundScreen() {
   const { t } = useTranslation();
 
   return (
-    <Screen centered scroll={false}>
+    <Screen logo centered scroll={false}>
       <Text variant="title" className="mb-4">
         {t('notFound.title')}
       </Text>

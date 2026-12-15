@@ -24,7 +24,7 @@ export function LegalUpdate() {
   };
 
   return (
-    <Screen centered>
+    <Screen logo centered>
       <Text variant="title" testID="legal-update-title">
         {t('legal.update.title')}
       </Text>
