@@ -20,6 +20,7 @@ import { initPush } from '@/features/push/setup';
 import { useMyWorkerProfile } from '@/features/worker/hooks';
 // Importing i18n also initialises it.
 import i18n, { resolveLanguage } from '@/i18n';
+import { useSyncLanguage } from '@/features/language/hooks';
 import { queryClient } from '@/lib/queryClient';
 
 export { ErrorBoundary } from 'expo-router';
@@ -44,6 +45,7 @@ export default function RootLayout() {
 function RootNavigator() {
   const { session, isLoading, isRecovering } = useSession();
   useSignOutOnSessionError();
+  useSyncLanguage(session?.user.id);
   const profile = useMyProfile();
   // The worker profile is loaded only for workers.
   const isWorker = profile.data?.role === 'worker';

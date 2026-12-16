@@ -460,14 +460,13 @@
       "accepted": "Accepted: {{count}} of {{total}}"
     },
     "errors": {
-      "expired": "This invitation has expired. Showing the current state.",
       "requestNotOpen": "This request is no longer open. Showing the current state.",
       "overlap": "You already accepted a shift at the same time.",
-      "notPending": "This invitation was already answered. Showing the current state.",
       "notVerified": "The company is no longer verified. Try again later.",
       "notFound": "Invitation not found.",
       "contactUnavailable": "The contact details are no longer available."
-    }
+    },
+    "expiredOrGone": "This invitation has expired or is no longer available"
   },
   "notifications": {
     "prompt": {
@@ -697,5 +696,8 @@
       "invalidReason": "Choose a reason from the list",
       "noteTooLong": "The note can be at most 300 characters"
     }
+  },
+  "availability": {
+    "confirmedThanks": "Thank you, availability confirmed"
   }
 }

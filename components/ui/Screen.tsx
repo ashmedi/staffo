@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import { useEffect, useRef, type ComponentRef, type ReactElement, type ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, View, type RefreshControlProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -25,9 +25,16 @@ export type ScreenProps = {
   headerRight?: ReactNode;
   /** Logo at the top of the content. */
   logo?: boolean;
+  /** Scrolls the content to this offset when it is set (scrolling screens only). */
+  scrollToY?: number | null;
 };
 
-export function Screen({ children, scroll = true, centered = false, refreshControl, tab = false, back, headerRight, logo = false }: ScreenProps) {
+export function Screen({ children, scroll = true, centered = false, refreshControl, tab = false, back, headerRight, logo = false, scrollToY = null }: ScreenProps) {
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  useEffect(() => {
+    if (scrollToY !== null) scrollRef.current?.scrollTo({ y: scrollToY, animated: true });
+  }, [scrollToY]);
+
   const padding = `px-6 pb-8 ${back ? 'pt-2' : 'pt-8'}`;
   // With a logo, only what is under it is centred: the logo stays at the top.
   const align = centered && !logo ? 'justify-center' : '';
@@ -43,6 +50,7 @@ export function Screen({ children, scroll = true, centered = false, refreshContr
   );
   const content = scroll ? (
     <ScrollView
+      ref={scrollRef}
       contentContainerClassName={`grow ${padding} ${align}`}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="interactive"

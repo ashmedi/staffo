@@ -2,9 +2,9 @@ import { mapInvitationError } from '../errors';
 
 describe('mapInvitationError', () => {
   it.each([
-    ['invitation_expired', 'invitations.errors.expired'],
+    ['invitation_expired', 'invitations.expiredOrGone'],
     ['request_not_open', 'invitations.errors.requestNotOpen'],
-    ['not_pending', 'invitations.errors.notPending'],
+    ['not_pending', 'invitations.expiredOrGone'],
     ['company_not_verified', 'invitations.errors.notVerified'],
   ])('%s -> %s and a refetch', (message, key) => {
     expect(mapInvitationError({ message })).toEqual({ key, refetch: true });

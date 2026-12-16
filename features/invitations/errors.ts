@@ -1,10 +1,9 @@
 import { isNetworkError } from '@/features/auth/errors';
 
 export type InvitationErrorKey =
-  | 'invitations.errors.expired'
+  | 'invitations.expiredOrGone'
   | 'invitations.errors.requestNotOpen'
   | 'invitations.errors.overlap'
-  | 'invitations.errors.notPending'
   | 'invitations.errors.notVerified'
   | 'invitations.errors.notFound'
   | 'invitations.errors.contactUnavailable'
@@ -30,14 +29,15 @@ export function mapInvitationError(error: unknown): InvitationErrorInfo {
   const message = typeof e.message === 'string' ? e.message : '';
 
   switch (message) {
+    // Since spec 12 an invitation expired by the scheduled job answers `not_pending`: same message.
     case 'invitation_expired':
-      return { key: 'invitations.errors.expired', refetch: true };
+      return { key: 'invitations.expiredOrGone', refetch: true };
     case 'request_not_open':
       return { key: 'invitations.errors.requestNotOpen', refetch: true };
     case 'overlap':
       return { key: 'invitations.errors.overlap' };
     case 'not_pending':
-      return { key: 'invitations.errors.notPending', refetch: true };
+      return { key: 'invitations.expiredOrGone', refetch: true };
     case 'company_not_verified':
       return { key: 'invitations.errors.notVerified', refetch: true };
     case 'match_not_found':

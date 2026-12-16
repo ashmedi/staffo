@@ -1,12 +1,16 @@
 import type { Session } from '@supabase/supabase-js';
 import type { ReactNode } from 'react';
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { router as appRouter } from 'expo-router';
+import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
 // The root layout follows the device language; pin it to Polish (the reference text).
 jest.mock('expo-localization', () => {
   const pl = [{ languageCode: 'pl', languageTag: 'pl-PL' }];
   return { ...jest.requireActual('expo-localization'), getLocales: () => pl, useLocales: () => pl };
 });
+
+const mockSetLanguage = jest.fn((_language: string) => Promise.resolve());
+jest.mock('@/features/language/api', () => ({ setLanguage: (language: string) => mockSetLanguage(language) }));
 
 // Control the session the route guard sees.
 let mockSession: Session | null = null;
@@ -429,6 +433,30 @@ describe('bottom tabs (spec 11)', () => {
     const router = await renderRouter('./app', { initialUrl: '/requests' });
     expect(router.getPathname()).toBe('/');
     expect(screen.getByTestId('availability-card')).toBeOnTheScreen();
+  });
+
+  it('sends the language to the server once after sign-in (spec 12)', async () => {
+    mockSetLanguage.mockClear();
+    await renderRouter('./app', { initialUrl: '/' });
+    expect(mockSetLanguage).toHaveBeenCalledTimes(1);
+    expect(mockSetLanguage).toHaveBeenCalledWith('pl');
+  });
+
+  it('a "still available?" push brings the worker to Start, even from a details screen', async () => {
+    await renderRouter('./app', { initialUrl: '/invitations/5b0c1f3e-7d44-4a52-9e1b-3c8a6d2f9e10' });
+    expect(screen.getByTestId('invitation-back')).toBeOnTheScreen();
+    await act(() => appRouter.navigate({ pathname: '/', params: { highlight: 'availability' } }));
+    expect(screen.getByTestId('availability-card')).toBeOnTheScreen();
+    expect(screen.queryByTestId('invitation-back')).toBeNull();
+  });
+
+  it('confirms availability with one tap and thanks the worker', async () => {
+    mockIdleMutation.mutate.mockImplementationOnce((_variables: unknown, options?: { onSuccess?: () => void }) => options?.onSuccess?.());
+    await renderRouter('./app', { initialUrl: '/?highlight=availability' });
+    expect(screen.queryByTestId('availability-toast')).toBeNull();
+    await fireEvent.press(screen.getByTestId('confirm-availability'));
+    expect(screen.getByTestId('availability-toast')).toHaveTextContent('Dziękujemy, dostępność potwierdzona');
+    expect(mockIdleMutation.mutate).toHaveBeenCalledTimes(1);
   });
 
   it('goes back to Start from details opened directly (a notification cold start)', async () => {

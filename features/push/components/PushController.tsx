@@ -3,7 +3,7 @@ import type { NotificationResponse } from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 
-import { invalidateForNotification, notificationTarget } from '../navigation';
+import { invalidateForNotification, notificationTarget, openNotificationTarget } from '../navigation';
 import { getNotifications } from '../notifications';
 import { usePushRegistration } from '../hooks';
 import { useRevokeWhenSignedOut } from '../revoke';
@@ -48,7 +48,7 @@ export function PushController({
       }
       const target = notificationTarget(response.notification.request.content.data, roleRef.current);
       Notifications.clearLastNotificationResponse();
-      if (target) router.push(target);
+      if (target) openNotificationTarget(router, target);
     };
 
     const received = Notifications.addNotificationReceivedListener((notification) =>
@@ -74,7 +74,7 @@ export function PushController({
     if (!last) return;
     const target = notificationTarget(last.notification.request.content.data, roleRef.current);
     Notifications.clearLastNotificationResponse();
-    if (target) router.push(target);
+    if (target) openNotificationTarget(router, target);
   }, [ready, router]);
 
   return null;

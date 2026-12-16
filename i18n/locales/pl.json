@@ -460,14 +460,13 @@
       "accepted": "Zaakceptowało: {{count}} z {{total}}"
     },
     "errors": {
-      "expired": "To zaproszenie wygasło. Pokazujemy aktualny stan.",
       "requestNotOpen": "To zapytanie nie jest już aktywne. Pokazujemy aktualny stan.",
       "overlap": "Masz już zaakceptowaną zmianę w tym samym czasie.",
-      "notPending": "Na to zaproszenie odpowiedziano już wcześniej. Pokazujemy aktualny stan.",
       "notVerified": "Firma nie jest już zweryfikowana. Spróbuj później.",
       "notFound": "Nie znaleziono zaproszenia.",
       "contactUnavailable": "Dane kontaktowe nie są już dostępne."
-    }
+    },
+    "expiredOrGone": "To zaproszenie wygasło lub nie jest już aktualne"
   },
   "notifications": {
     "prompt": {
@@ -697,5 +696,8 @@
       "invalidReason": "Wybierz powód z listy",
       "noteTooLong": "Notatka może mieć maksymalnie 300 znaków"
     }
+  },
+  "availability": {
+    "confirmedThanks": "Dziękujemy, dostępność potwierdzona"
   }
 }

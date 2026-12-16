@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Iteration 12: scheduled jobs, reminders, fresh availability (implemented 2026-12-15, manual test pending)
+- Language: the app tells the server the language (`set_language`) after sign-in and whenever it changes (it follows the phone language; no switcher was added).
+- Notification taps: `shift_reminder_24h`, `shift_reminder_2h`, `invitation_expiring` open the invitation; `shift_missing_workers` opens the request; `availability_stale` opens the Start tab with the availability card highlighted and scrolled into view.
+- One-tap availability: the confirm button needs no dialog and shows "Dziękujemy, dostępność potwierdzona".
+- Errors: `not_pending` and `invitation_expired` show the same message ("To zaproszenie wygasło lub nie jest już aktualne"); the two older texts were removed.
+- Backend (maintained separately, applied): migrations `20261216090000` and `20261216100000` (needs `pg_cron`), plus `20261216110000_push_language_grant.sql` (lets `push` read `profiles.language`); `push` deployed with Polish and English texts for all twelve kinds; `types/database.ts` regenerated.
+- Deferred: the manual tests of spec section 3.
+
 ### Visual consistency: screen headers (2026-12-14, not checked on a device)
 - One rule for every screen: a screen opened from another one shows "Wróć" at the top left (pinned); any other screen shows the logo in the same place. Never both. It is built into `Screen` (`back`, `headerRight`, `logo`).
 - "Wróć" buttons at the bottom of forms, settings, legal texts, account deletion and setup steps moved to the top. The logo is now also on every tab and on setup, gate and error screens.

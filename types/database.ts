@@ -444,6 +444,7 @@ export type Database = {
           created_at: string
           first_name: string
           id: string
+          language: string
           push_enabled: boolean
           role: Database["public"]["Enums"]["app_role"] | null
         }
@@ -453,6 +454,7 @@ export type Database = {
           created_at?: string
           first_name: string
           id: string
+          language?: string
           push_enabled?: boolean
           role?: Database["public"]["Enums"]["app_role"] | null
         }
@@ -461,6 +463,7 @@ export type Database = {
           created_at?: string
           first_name?: string
           id?: string
+          language?: string
           push_enabled?: boolean
           role?: Database["public"]["Enums"]["app_role"] | null
         }
@@ -492,6 +495,36 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "push_tokens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reminder_log: {
+        Row: {
+          kind: string
+          sent_at: string
+          subject: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          kind: string
+          sent_at?: string
+          subject: string
+          user_id: string
+        }
+        Update: {
+          kind?: string
+          sent_at?: string
+          subject?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reminder_log_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -906,6 +939,7 @@ export type Database = {
       }
       search_workers: { Args: { p_request: string }; Returns: Json }
       set_avatar: { Args: { p_path: string }; Returns: string }
+      set_language: { Args: { p_language: string }; Returns: undefined }
       set_push_enabled: { Args: { p_enabled: boolean }; Returns: undefined }
       unblock_company: { Args: { p_company: string }; Returns: undefined }
       unblock_worker: { Args: { p_worker: string }; Returns: undefined }

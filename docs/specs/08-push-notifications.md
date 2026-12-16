@@ -123,6 +123,9 @@ Pure function `notificationTarget(data, role)` returns a route or `null`:
 |---|---|---|
 | `invitation_received`, `invitation_withdrawn`, `request_cancelled` | worker | `/invitations/<match_id>` |
 | `invitation_accepted`, `invitation_declined` | employer | `/requests/<request_id>` |
+| `shift_reminder_24h`, `shift_reminder_2h`, `invitation_expiring` | worker | `/invitations/<match_id>` (added by iteration 12) |
+| `shift_missing_workers` | employer | `/requests/<request_id>` (added by iteration 12) |
+| `availability_stale` | worker | Start tab with `highlight=availability` (added by iteration 12) |
 | anything else, missing or non-UUID ids, wrong role | any | `null` (open home) |
 
 Handle taps when the app is in the background (`addNotificationResponseReceivedListener`) and when it was closed (`getLastNotificationResponse`, handled once, then cleared; the `Async` form is deprecated in the installed version). If the user is signed out, ignore the target (normal login flow applies). The route guard from earlier iterations still decides what the user may see.

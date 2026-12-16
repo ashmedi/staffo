@@ -7,7 +7,8 @@ const MATCH = '11111111-1111-4111-8111-111111111111';
 const REQUEST = '22222222-2222-4222-8222-222222222222';
 
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+const mockNavigate = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, navigate: mockNavigate }) }));
 jest.mock('../hooks', () => ({ usePushRegistration: jest.fn() }));
 const mockRevoke = jest.fn();
 jest.mock('../revoke', () => ({ useRevokeWhenSignedOut: (signedOut: boolean) => mockRevoke(signedOut) }));
@@ -77,6 +78,23 @@ describe('PushController', () => {
     tapped?.(response({ kind: 'invitation_received', match_id: MATCH }));
     expect(mockPush).toHaveBeenCalledWith(`/invitations/${MATCH}`);
     expect(mockClear).toHaveBeenCalled();
+  });
+
+  it('a reminder tap opens its screen, the availability one the Start tab', async () => {
+    await renderController({ ready: true, role: 'worker' });
+    tapped?.(response({ kind: 'shift_reminder_2h', match_id: MATCH }));
+    expect(mockPush).toHaveBeenCalledWith(`/invitations/${MATCH}`);
+    tapped?.(response({ kind: 'availability_stale' }));
+    expect(mockNavigate).toHaveBeenCalledWith({ pathname: '/', params: { highlight: 'availability' } });
+    expect(mockPush).toHaveBeenCalledTimes(1);
+  });
+
+  it('a reminder that started the closed app opens once the area is ready', async () => {
+    mockLast = response({ kind: 'shift_missing_workers', request_id: REQUEST });
+    const { rerender } = await renderController({ ready: false, role: 'employer' });
+    expect(mockPush).not.toHaveBeenCalled();
+    await rerender({ ready: true, role: 'employer' });
+    expect(mockPush).toHaveBeenCalledWith(`/requests/${REQUEST}`);
   });
 
   it('a wrong role or malformed data opens nothing (home stays)', async () => {

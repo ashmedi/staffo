@@ -37,7 +37,7 @@ The backend is a Supabase project (Postgres, Auth, RLS). The app talks to it onl
 
 **Direct table access (subject to RLS), the only cases:** read `profiles` (own row), `consents` (own rows), `cities`, `positions`, `industries`; update the single column `worker_profiles.is_visible`. Everything else goes through RPC functions.
 
-**RPC functions the app calls (39):**
+**RPC functions the app calls (40):**
 
 | Area | Functions |
 |---|---|
@@ -51,6 +51,7 @@ The backend is a Supabase project (Postgres, Auth, RLS). The app talks to it onl
 | Photo | `set_avatar`, `remove_avatar`, `get_worker_avatars` |
 | Legal | `accept_legal` |
 | Shifts | `cancel_shift`, `list_my_shifts`, `list_upcoming_shifts` |
+| Language | `set_language` |
 | Report and block | `block_worker`, `unblock_worker`, `block_company`, `unblock_company`, `list_my_blocks`, `report_worker`, `report_company` |
 
 **Storage:** private bucket `avatars`, read through signed URLs. **Edge Functions:** `push`, called by a database webhook, and `delete-account`, called by the app.
@@ -82,7 +83,8 @@ Backend items that iterations depend on are listed in each spec under **Backend 
 | 8 | Push notifications (needs a development build) | `08-push-notifications.md` | migrations `20261209120001`, `20261210000000`, Edge Function `push` and webhook | implemented, manual check pending |
 | 9 | Worker profile photo (needs a new development build) | `09-worker-photo.md` | migration `20261210210000` | implemented, manual check pending |
 | 10 | Account and trust: email codes, legal gate, account deletion, report and block, help | `10-account-and-trust.md` | migration `20261212140000`, functions `delete-account` and `push`, SMTP | implemented, manual check pending |
-| 11 | My shifts, cancelling a shift, bottom tabs (needs a new development build) | `11-my-shifts-and-tabs.md` | migrations `20261214080000`, `20261214090000`, updated `push` | implemented, manual check and `push` update pending |
+| 11 | My shifts, cancelling a shift, bottom tabs (needs a new development build) | `11-my-shifts-and-tabs.md` | migrations `20261214080000`, `20261214090000`, updated `push` | implemented and tested |
+| 12 | Scheduled jobs, reminders, fresh availability | `12-scheduled-jobs-and-reminders.md` | migrations `20261216090000`, `20261216100000` (needs `pg_cron`), updated `push` | implemented, manual test pending |
 
 Order and content may change. Iterations 2-9 were implemented with automated tests only; their manual checklists are still open.
 

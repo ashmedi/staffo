@@ -1,8 +1,9 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, RefreshControl, View } from 'react-native';
 
-import { Button, HomeHeader, Screen, Text } from '@/components/ui';
+import { Button, HomeHeader, Screen, Text, Toast } from '@/components/ui';
 import { useMyInvitations } from '@/features/invitations/hooks';
 import { pendingCount } from '@/features/invitations/mappers';
 import { ShiftCard } from '@/features/shifts/components/ShiftCard';
@@ -20,6 +21,12 @@ import { AvailabilityStatus } from './AvailabilityStatus';
 export function WorkerStart({ firstName }: { firstName: string | undefined }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
+  // `highlight=availability`: the "still available?" push opened this tab (spec 12).
+  const { highlight } = useLocalSearchParams<{ highlight?: string }>();
+  const highlighted = highlight === 'availability';
+  const [cardY, setCardY] = useState<number | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const hideToast = useCallback(() => setToast(null), []);
   const profile = useMyWorkerProfile();
   const confirm = useConfirmAvailability();
   const invitations = useMyInvitations();
@@ -30,10 +37,21 @@ export function WorkerStart({ firstName }: { firstName: string | undefined }) {
   const next = shifts.data?.[0];
   const pending = pendingCount(invitations.data ?? []);
 
+  // One tap, no dialog: thank the user and return the card to its normal look.
+  const confirmNow = () =>
+    confirm.mutate(undefined, {
+      onSuccess: () => {
+        setToast(t('availability.confirmedThanks'));
+        if (highlighted) router.setParams({ highlight: undefined });
+      },
+    });
+
   return (
     <Screen
       tab
       logo
+      // The push brings the card into view.
+      scrollToY={highlighted && cardY !== null ? Math.max(0, cardY - 16) : null}
       refreshControl={
         <RefreshControl
           refreshing={profile.isRefetching || invitations.isRefetching || shifts.isRefetching}
@@ -47,6 +65,12 @@ export function WorkerStart({ firstName }: { firstName: string | undefined }) {
     >
       <HomeHeader firstName={firstName} role="worker" />
 
+      {toast ? (
+        <View className="mt-4">
+          <Toast testID="availability-toast" message={toast} onHide={hideToast} />
+        </View>
+      ) : null}
+
       {profile.isPending ? (
         <ActivityIndicator color={colors.text} className="mt-8" accessibilityLabel={t('common.loading')} />
       ) : profile.isError || !data ? (
@@ -55,7 +79,11 @@ export function WorkerStart({ firstName }: { firstName: string | undefined }) {
           <Button variant="ghost" title={t('common.retry')} onPress={() => void profile.refetch()} className="self-start" />
         </View>
       ) : (
-        <View testID="availability-card" className="mt-6 rounded-card border border-border bg-surface p-4">
+        <View
+          testID="availability-card"
+          onLayout={(event) => setCardY(event.nativeEvent.layout.y)}
+          className={`mt-6 rounded-card bg-surface p-4 ${highlighted ? 'border-2 border-primary' : 'border border-border'}`}
+        >
           <AvailabilityStatus data={data} />
           {data.status !== 'unavailable' ? (
             <View className="mt-4">
@@ -63,7 +91,7 @@ export function WorkerStart({ firstName }: { firstName: string | undefined }) {
                 testID="confirm-availability"
                 title={t('worker.home.confirm')}
                 loading={confirm.isPending}
-                onPress={() => confirm.mutate()}
+                onPress={confirmNow}
               />
               {confirm.isError ? (
                 <Text variant="error" className="mt-2">
